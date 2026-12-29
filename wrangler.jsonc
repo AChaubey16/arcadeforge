@@ -1,6 +1,6 @@
 {
   "name": "arcadeforge",
-  "compatibility_date": "2026-12-29",
+  "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
