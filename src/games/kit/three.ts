@@ -88,6 +88,13 @@ export class Stage {
     this.skyU.b.value.set(horizon);
     (this.scene.fog as THREE.Fog).color.set(horizon);
   }
+  /** Swap the sky for a painted screen-filling picture, for cameras that look down. */
+  backdrop(draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, fog: string) {
+    this.dome.visible = false;
+    (this.scene.background as THREE.Texture | null)?.dispose?.();
+    this.scene.background = tex(512, 512, (g) => draw(g, 512, 512));
+    (this.scene.fog as THREE.Fog).color.set(fog);
+  }
   bend(x: number, y: number) {
     bend.value.set(x, y);
   }
@@ -122,6 +129,7 @@ export class Stage {
       const m = o as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();
     });
+    (this.scene.background as THREE.Texture | null)?.dispose?.();
     this.r.dispose();
     this.r.forceContextLoss();
     this.r.domElement.remove();

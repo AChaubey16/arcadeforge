@@ -37,14 +37,16 @@ export interface GameItem {
   skins: Skin[];
 }
 
-export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action";
+export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual";
 export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: string }[] = [
-  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: trains, slopes, snow, traffic and a very hungry hole.", color: "#2fa8ff" },
-  { id: "driving", name: "Driving", blurb: "Free driving games: weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
+  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: karts, trains, zombies, sky-high obstacle courses and a very hungry hole.", color: "#2fa8ff" },
+  { id: "driving", name: "Driving", blurb: "Free driving games: race karts, weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
   { id: "running", name: "Endless", blurb: "Free endless runners. The speed goes up, the mistakes add up, and one more go is always one tap away.", color: "#ffb31a" },
   { id: "skill", name: "Skill", blurb: "Free skill games about timing, nerve and learning from a silly number of failures.", color: "#8a5bff" },
-  { id: "puzzle", name: "Puzzle", blurb: "Free puzzle games with no timers: fit the blocks, merge the fruit, chase the combo.", color: "#23b26d" },
-  { id: "action", name: "Action", blurb: "Free action games: archery duels, city-eating contests and car chases.", color: "#ff3d6e" },
+  { id: "puzzle", name: "Puzzle", blurb: "Free puzzle games with no timers: fit the blocks, pop the bubbles, merge the fruit.", color: "#23b26d" },
+  { id: "action", name: "Action", blurb: "Free action games: zombie swarms, worm arenas, archery duels and car chases.", color: "#ff3d6e" },
+  { id: "sports", name: "Sports", blurb: "Free sports games: penalty shootouts, kart cups, archery and downhill sledding.", color: "#12a5a0" },
+  { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: donuts, bubbles, fruit and blocks.", color: "#e868b0" },
 ];
 
 const s = (id: string, name: string, cost: number, a: string, b: string): Skin => ({ id, name, cost, colors: [a, b] });
@@ -79,7 +81,7 @@ export const GAMES: GameItem[] = [
     search: "level devil troll trap platformer rage", skins: [s("imp", "Imp", 0, "#e8213f", "#ffd23f"), s("ghost", "Ghost", 60, "#ffffff", "#9cc4ff"), s("slime", "Slime", 120, "#5ed13c", "#d4ff3a"), s("void", "Void", 250, "#23203a", "#ff5ac8")],
   },
   {
-    slug: "hole-city", title: "Hole City", cats: ["3d", "action"], color: "#19c8ff", unit: "points",
+    slug: "hole-city", title: "Hole City", cats: ["3d", "action", "casual"], color: "#19c8ff", unit: "points",
     tagline: "You are a hole. Eat the city before the others do.",
     about: ["Start by swallowing cones and people, grow, and work your way up to cars, buses and whole buildings. You have 100 seconds against a street full of rival holes.", "Anything smaller than you is lunch, rival holes included. Anything bigger is a problem."],
     controls: [{ keys: "Mouse", does: "Move towards the pointer" }, { keys: "WASD / arrows", does: "Move" }],
@@ -97,7 +99,7 @@ export const GAMES: GameItem[] = [
     search: "stickman hook swing rope spider", skins: [s("inky", "Inky", 0, "#1d1a2b", "#ff3b5c"), s("mint", "Mint", 120, "#0e7f6b", "#ffd23f"), s("sunny", "Sunny", 260, "#ff7a1a", "#ffffff"), s("royal", "Royal", 600, "#5a2fd0", "#ffc21a")],
   },
   {
-    slug: "block-pop", title: "Block Pop", cats: ["puzzle"], color: "#8a5bff", unit: "points",
+    slug: "block-pop", title: "Block Pop", cats: ["puzzle", "casual"], color: "#8a5bff", unit: "points",
     tagline: "Fit the blocks, clear the lines, keep the combo alive.",
     about: ["Drop pieces on the board and fill a row or column to pop it. Clear several at once or in a row and the combo grows.", "No timer. The only rush is seeing your last gap disappear."],
     controls: [{ keys: "Mouse", does: "Drag a piece onto the board" }],
@@ -106,7 +108,7 @@ export const GAMES: GameItem[] = [
     search: "blocky blast block blast puzzle tetris woodoku 1010", skins: [s("candy", "Candy", 0, "#ff4f6d", "#ffd23f"), s("ocean", "Ocean", 100, "#0fa3b1", "#2f6df6"), s("sunset", "Sunset", 250, "#ff7a1a", "#b04bff"), s("jungle", "Jungle", 500, "#3da34c", "#ffc21a")],
   },
   {
-    slug: "snow-sled-3d", title: "Snow Sled 3D", cats: ["3d", "running"], color: "#7cc7ff", unit: "points",
+    slug: "snow-sled-3d", title: "Snow Sled 3D", cats: ["3d", "running", "sports"], color: "#7cc7ff", unit: "points",
     tagline: "One sled, one mountain, no brakes.",
     about: ["Point the sled downhill and stay out of the trees. Ramps throw you clear over logs and cabins, and presents are scattered in the places you should not be steering.", "The slope never ends. You will."],
     controls: [{ keys: "← →", does: "Steer" }],
@@ -124,7 +126,7 @@ export const GAMES: GameItem[] = [
     search: "drive mad monster truck hill climb car physics", skins: [s("rusty", "Rusty", 0, "#ff5a36", "#ffd23f"), s("bull", "Bull", 120, "#2f6df6", "#ffffff"), s("cactus", "Cactus", 280, "#2fae5a", "#ffd23f"), s("bubble", "Bubble", 600, "#ff6fae", "#ffffff")],
   },
   {
-    slug: "bow-duel", title: "Bow Duel", cats: ["action", "skill"], color: "#ff7a4a", unit: "knockouts",
+    slug: "bow-duel", title: "Bow Duel", cats: ["action", "skill", "sports"], color: "#ff7a4a", unit: "knockouts",
     tagline: "Draw, aim, release. Headshots count extra.",
     about: ["Two archers, two pillars, one winner. Pull back to set power and angle, then watch your rival fold up and tumble into the canyon.", "A new challenger rises after every win, and every fifth one wears a crown."],
     controls: [{ keys: "Drag & release", does: "Aim and shoot" }],
@@ -142,7 +144,7 @@ export const GAMES: GameItem[] = [
     search: "slope ball roll neon run 3 polytrack", skins: [s("lime", "Lime", 0, "#d4ff3a", "#35c46b"), s("magma", "Magma", 150, "#ffb01f", "#ff3b1f"), s("ice", "Ice", 350, "#e9fbff", "#3ab6ff"), s("royal", "Royal", 800, "#ffd23f", "#8a3ffc")],
   },
   {
-    slug: "fruit-drop-merge", title: "Fruit Drop Merge", cats: ["puzzle"], color: "#ff4f6d", unit: "points",
+    slug: "fruit-drop-merge", title: "Fruit Drop Merge", cats: ["puzzle", "casual"], color: "#ff4f6d", unit: "points",
     tagline: "Two of a kind make something bigger.",
     about: ["Drop fruit into the crate. When two of the same touch they merge into the next one up, all the way to a watermelon.", "They roll, bump and wedge themselves into the worst possible corner. Keep the pile below the line."],
     controls: [{ keys: "Mouse", does: "Move and click to drop" }, { keys: "← → + Space", does: "Move and drop" }],
@@ -167,6 +169,87 @@ export const GAMES: GameItem[] = [
     touch: "Hold to climb, lift to dive.",
     tips: ["Tap quickly to fly almost straight.", "Watch the corridor ahead, not the arrow.", "Count the beat. The walls follow it."],
     search: "space waves geometry dash wave arrow fly", skins: [s("dart", "Dart", 0, "#ffffff", "#ffd23f"), s("ember", "Ember", 100, "#ffd23f", "#ff4a1f"), s("frost", "Frost", 250, "#e9fbff", "#3ab6ff"), s("venom", "Venom", 550, "#d4ff3a", "#2fae5a")],
+  },
+  {
+    slug: "kart-cup", title: "Kart Cup", cats: ["3d", "driving", "sports"], color: "#ff4f5e", unit: "cup", levels: 6,
+    tagline: "Eight karts, six tracks, and somebody has a rocket.",
+    about: ["Three laps against seven rivals who drift, block and throw things. Slide through corners to charge a boost, and drive through the boxes to find out what you are armed with.", "Finish in the top three to open the next track. Win it for all three stars."],
+    controls: [{ keys: "← →", does: "Steer" }, { keys: "↓", does: "Brake" }, { keys: "Space", does: "Drift, hold through a corner" }, { keys: "E or click", does: "Use your item" }],
+    touch: "Hold the left or right side to steer. Long turns become drifts by themselves. Tap the round button to use an item.",
+    tips: ["Hold the drift until the sparks turn orange, then let go.", "Keep a banana behind you when someone has a rocket.", "Tap Space or the screen right on GO for a flying start."],
+    search: "smash karts mario kart racing go kart race drift cup", skins: [s("ziggy", "Ziggy", 0, "#ff4f3a", "#ffd23f"), s("mint", "Minty", 150, "#12c99a", "#ffffff"), s("volt", "Volt", 400, "#2b2f45", "#d4ff3a"), s("royal", "Royal", 900, "#8a3ffc", "#ffc21a")],
+  },
+  {
+    slug: "zombie-swarm", title: "Zombie Swarm", cats: ["3d", "action"], color: "#6b4fd8", unit: "points",
+    tagline: "You move. The guns take care of the rest.",
+    about: ["They come from every side and they do not stop. Your weapons fire by themselves, so all you do is keep moving, scoop up the crystals and pick an upgrade every time you level up.", "Stack lightning, blades, rockets and a helper drone into something silly, then see if the bosses agree."],
+    controls: [{ keys: "WASD / arrows", does: "Move" }, { keys: "1 2 3 or click", does: "Pick an upgrade" }],
+    touch: "Drag anywhere to move. Tap a card to pick an upgrade.",
+    tips: ["Circle the swarm instead of running from it.", "Two weapons at high level beat five at low level.", "Bosses drop a chest. It is worth the risk."],
+    search: "zombie survivor io vampire survivors horde shooter roguelike", skins: [s("rookie", "Rookie", 0, "#2f8bff", "#ffd23f"), s("ranger", "Ranger", 150, "#3da34c", "#ff9f1c"), s("neon", "Neon", 400, "#ff4f9a", "#6ff7ff"), s("hazard", "Hazard", 1000, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "sky-obby", title: "Sky Obby", cats: ["3d", "skill"], color: "#4db8ff", unit: "level", levels: 12,
+    tagline: "An obstacle course with a very long way down.",
+    about: ["Run, jump and bounce across floating platforms that slide, crumble and swing hammers at you. Checkpoints mean a fall costs you seconds, not the whole level.", "Twelve courses. Finish one without falling for three stars."],
+    controls: [{ keys: "WASD / arrows", does: "Run" }, { keys: "Space", does: "Jump (hold for higher)" }],
+    touch: "Slide your left thumb to run, tap the right side to jump.",
+    tips: ["Watch your shadow. It shows where you will land.", "Cracked platforms hold you for about a second.", "Wait for the hammer to pass, then follow it."],
+    search: "obby roblox parkour only up tower of hell platformer jump", skins: [s("ziggy", "Ziggy", 0, "#ff5a36", "#2f55c8"), s("ninja", "Ninja", 150, "#23212e", "#ff3b5c"), s("candy", "Candy", 350, "#ff6fae", "#7ce7ff"), s("astro", "Astro", 900, "#f4f6fa", "#ff9f1c")],
+  },
+  {
+    slug: "worm-arena", title: "Worm Arena", cats: ["action", "casual"], color: "#23c4a4", unit: "points",
+    tagline: "Eat, grow, and never touch anyone else.",
+    about: ["Start small and swallow glowing sweets until you are the longest thing in the arena. If your head touches another worm you burst. If theirs touches you, dinner is served.", "Boost to cut someone off, but it burns the length you worked for."],
+    controls: [{ keys: "Mouse", does: "Steer" }, { keys: "Hold click / Space", does: "Boost" }, { keys: "← →", does: "Turn" }],
+    touch: "Drag to steer. Hold a second finger anywhere to boost.",
+    tips: ["Small worms can beat giants by boosting across their nose.", "Curl around a smaller worm and wait.", "Big fights leave big dinners. Arrive late."],
+    search: "slither io worms zone snake game little big snake", skins: [s("mint", "Mint", 0, "#2fe0b5", "#0f9d86"), s("bee", "Bee", 150, "#ffd23f", "#2b2530"), s("coral", "Coral", 350, "#ff5f7e", "#ffe1c9"), s("galaxy", "Galaxy", 900, "#7a4bff", "#6ff7ff")],
+  },
+  {
+    slug: "penalty-stars", title: "Penalty Stars", cats: ["3d", "sports"], color: "#2fae5a", unit: "points",
+    tagline: "Take the kick. Then put the gloves on.",
+    about: ["A full stadium, one ball and nobody else to blame. Flick your shot past the keeper, then swap ends and dive for theirs.", "Best of five, then sudden death. Every team you knock out is followed by a better one."],
+    controls: [{ keys: "Swipe or drag from the ball", does: "Shoot to where you let go" }, { keys: "Mouse", does: "Move the gloves when saving" }, { keys: "Arrows + Space", does: "Aim and shoot, or move the gloves" }],
+    touch: "Flick from the ball to where you want it. Slide your finger to move the gloves.",
+    tips: ["Fast flicks give the keeper less time.", "Bend the flick to bend the ball.", "The corners are worth more points, and more trouble."],
+    search: "penalty kick football soccer shootout goalkeeper world cup", skins: [s("sunrise", "Sunrise", 0, "#ff5a36", "#ffffff"), s("ocean", "Ocean", 120, "#1f7bff", "#ffd23f"), s("forest", "Forest", 300, "#1d8f4e", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "bubble-pop", title: "Bubble Pop", cats: ["puzzle", "casual"], color: "#ff62b0", unit: "level", levels: 30,
+    tagline: "Aim, bounce, pop. Drop the whole bunch at once.",
+    about: ["Shoot a bubble, match three of a colour and everything hanging below comes down with it. Bank shots off the walls to reach the awkward ones.", "Thirty boards, each with a limited bag of bubbles. The more you have left, the more stars you get."],
+    controls: [{ keys: "Mouse", does: "Aim and click to shoot" }, { keys: "Space", does: "Swap bubbles" }],
+    touch: "Slide to aim, lift to shoot. Tap the shooter to swap bubbles.",
+    tips: ["Cut high. Whatever hangs below falls for free.", "Swap instead of wasting a shot.", "Bombs do not care about colour."],
+    search: "bubble shooter puzzle bobble match 3 pop balls", skins: [s("glass", "Glass", 0, "#ff4f7b", "#3fb8ff"), s("candy", "Candy", 100, "#ff9f1c", "#ffffff"), s("planet", "Planets", 300, "#7a4bff", "#ffc21a"), s("paws", "Paws", 600, "#2fcf74", "#ffffff")],
+  },
+  {
+    slug: "road-hopper", title: "Road Hopper", cats: ["3d", "running", "casual"], color: "#8fd14a", unit: "hops",
+    tagline: "Why did the chicken cross? High score.",
+    about: ["Hop across roads, rivers and railway lines, one square at a time. Cars do not stop, logs do not wait, and the train only rings once.", "The further you get, the faster it all moves, and the camera is not patient."],
+    controls: [{ keys: "↑ / Space", does: "Hop forward" }, { keys: "← → ↓", does: "Hop sideways or back" }],
+    touch: "Tap to hop forward. Swipe to go left, right or back.",
+    tips: ["Stop on the grass to plan, not on the road.", "When the rail lights flash, you have one second.", "Ride logs towards the middle."],
+    search: "crossy road frogger chicken cross hop animals", skins: [s("chick", "Clucky", 0, "#ffffff", "#ff3b46"), s("frog", "Ribbit", 120, "#4fc13f", "#d8f7a0"), s("panda", "Bao", 300, "#ffffff", "#23212e"), s("robo", "Bolt", 800, "#c9d5ea", "#6ff7ff")],
+  },
+  {
+    slug: "helix-drop", title: "Helix Drop", cats: ["3d", "skill"], color: "#ff7ab0", unit: "level", levels: 30, quick: true,
+    tagline: "Turn the tower, find the gap, let it fall.",
+    about: ["The ball only bounces. You turn the tower underneath it so it drops through the gaps and stays off the dark slices.", "Fall through three floors in one go and it catches fire, smashing whatever it lands on. Thirty towers, each taller than the last."],
+    controls: [{ keys: "Drag / ← →", does: "Turn the tower" }],
+    touch: "Slide left or right to turn the tower.",
+    tips: ["Line up two gaps before you let it drop.", "A burning ball breaks dark slices too.", "On moving floors, wait one bounce."],
+    search: "helix jump ball tower stack fall", skins: [s("cherry", "Cherry", 0, "#ff2e4d", "#ff8a5c"), s("minty", "Minty", 100, "#12c99a", "#c8ffe9"), s("disco", "Disco", 280, "#8a3ffc", "#ffd23f"), s("gold", "Gold", 700, "#ffc21a", "#fff0b0")],
+  },
+  {
+    slug: "donut-clicker", title: "Donut Clicker", cats: ["casual"], color: "#f7a13d", unit: "bakery level",
+    tagline: "Tap a donut. Regret nothing. Buy a donut moon.",
+    about: ["It starts with one donut and one finger. Then you hire a baker, then an oven, then something that probably needs planning permission.", "Your bakery is saved on this device and keeps baking while you are away."],
+    controls: [{ keys: "Click", does: "Bake donuts and buy things" }, { keys: "Space", does: "Bake" }],
+    touch: "Tap the donut to bake, tap the shop to spend.",
+    tips: ["Golden donuts are rare and always worth chasing.", "Every tenth helper of a kind doubles that whole crew.", "Fast tapping builds a frenzy."],
+    search: "cookie clicker idle tycoon incremental tap bakery", skins: [s("berry", "Berry", 0, "#ff7ab8", "#ffd23f"), s("choco", "Choco", 100, "#6b3a22", "#ffffff"), s("matcha", "Matcha", 300, "#9ccf5a", "#ffffff"), s("cosmic", "Cosmic", 800, "#4b2fd0", "#6ff7ff")],
   },
 ];
 
