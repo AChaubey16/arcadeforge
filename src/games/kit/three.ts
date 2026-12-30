@@ -152,9 +152,19 @@ export function paint(geo: THREE.BufferGeometry, color: string, pos: V3 = [0, 0,
 export const bake = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts)!;
 
 export const box = (w: number, h: number, d: number, color: string, pos?: V3, rot?: V3) => paint(new THREE.BoxGeometry(w, h, d), color, pos, rot);
-export const soft = (w: number, h: number, d: number, r: number, color: string, pos?: V3, rot?: V3) => paint(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), color, pos, rot);
+let round = 3;
+/** Build models with fewer triangles, for things that are small on screen or drawn by the hundred. */
+export function lite<T>(make: () => T): T {
+  round = 1;
+  try {
+    return make();
+  } finally {
+    round = 3;
+  }
+}
+export const soft = (w: number, h: number, d: number, r: number, color: string, pos?: V3, rot?: V3) => paint(new RoundedBoxGeometry(w, h, d, round, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), color, pos, rot);
 export const cyl = (rt: number, rb: number, h: number, seg: number, color: string, pos?: V3, rot?: V3) => paint(new THREE.CylinderGeometry(rt, rb, h, seg), color, pos, rot);
-export const ball = (r: number, color: string, pos?: V3, scale?: V3, seg = 14) => paint(new THREE.SphereGeometry(r, seg, Math.ceil(seg * 0.7)), color, pos, undefined, scale);
+export const ball = (r: number, color: string, pos?: V3, scale?: V3, seg = 14) => paint(new THREE.SphereGeometry(r, round < 3 ? Math.ceil(seg * 0.65) : seg, Math.ceil(seg * (round < 3 ? 0.45 : 0.7))), color, pos, undefined, scale);
 export const rock = (r: number, color: string, pos?: V3, rot?: V3, scale?: V3) => paint(new THREE.IcosahedronGeometry(r, 0), color, pos, rot, scale);
 /** Extrude a side-view outline (x forward, y up) across the width, with bevelled edges. */
 export function slab(pts: [number, number][], width: number, bevel: number, color: string, pos: V3 = [0, 0, 0]) {

@@ -1,4 +1,4 @@
-import { Kid, Pool, Stage, THREE, bake, ball, bendable, box, coinGeo, cyl, gemMat, light, mat, mesh, paint, palmGeo, pineGeo, rock, soft, tex, treeGeo, type Outfit, type V3 } from "../kit/three";
+import { Kid, Pool, Stage, THREE, bake, ball, bendable, box, coinGeo, cyl, gemMat, light, lite, mat, mesh, paint, palmGeo, pineGeo, rock, soft, tex, treeGeo, type Outfit, type V3 } from "../kit/three";
 import { Overlay } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
@@ -307,7 +307,7 @@ export function create(h: Host): Game {
     // Plants, thickest near the road where they give speed.
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pv = new THREE.Vector3(), sv = new THREE.Vector3();
     C.flora.forEach((f) => {
-      const cap = 85, im = new THREE.InstancedMesh(floraGeo[f](), f === "crystal" ? mat.glow : mat.solid, cap);
+      const cap = 85, im = new THREE.InstancedMesh(lite(floraGeo[f]), f === "crystal" ? mat.glow : mat.solid, cap);
       im.castShadow = true;
       im.frustumCulled = false;
       let n = 0;
@@ -354,10 +354,12 @@ export function create(h: Host): Game {
     start.add(mesh(bake(gant), mat.gloss));
     const crowd: THREE.BufferGeometry[] = [];
     const shirts = ["#ff4f7b", "#ffd23f", "#2f8bff", "#2fd36b", "#ffffff", "#a04be0", "#ff8f2a"];
+    lite(() => {
     for (const s of [-1, 1]) for (let row = 0; row < 4; row++) {
       crowd.push(box(1.7, 0.9 + row * 0.9, 26, row % 2 ? "#dfe5ef" : "#c4ccda", [s * (HW + 6.2 + row * 1.7), (0.9 + row * 0.9) / 2 - 0.3, -10]));
       for (let k = 0; k < 17; k++) if (r() < 0.86) crowd.push(soft(0.62, 0.8, 0.5, 0.18, pick(shirts), [s * (HW + 6.2 + row * 1.7), 0.95 + row * 0.9, -22 + k * 1.5]), ball(0.27, pick(["#f3c19b", "#c98a5e", "#8a5a3c"]), [s * (HW + 6.1 + row * 1.7), 1.55 + row * 0.9, -22 + k * 1.5], undefined, 8));
     }
+    });
     for (const s of [-1, 1]) crowd.push(soft(8.6, 0.3, 27, 0.1, C.curb[0], [s * (HW + 9.2), 7.4, -10], [0, 0, s * 0.12]), box(0.3, 8, 0.3, "#5b6480", [s * (HW + 12.8), 3.6, -22]), box(0.3, 8, 0.3, "#5b6480", [s * (HW + 12.8), 3.6, 2]));
     start.add(mesh(bake(crowd), mat.solid, true, true));
     world.add(start);

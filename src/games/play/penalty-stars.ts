@@ -1,4 +1,4 @@
-import { Kid, Stage, THREE, bake, ball, box, cyl, mat, mesh, soft, tex, type Outfit } from "../kit/three";
+import { Kid, Stage, THREE, bake, ball, box, cyl, lite, mat, mesh, soft, tex, type Outfit } from "../kit/three";
 import { Overlay } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
@@ -97,8 +97,8 @@ export function create(h: Host): Game {
   /* stadium: one stand per side; the one behind the camera is hidden */
   const crowdM: { m: THREE.InstancedMesh; base: Float32Array; ph: Float32Array }[] = [];
   const shirts = ["#ff4f7b", "#ffd23f", "#2f8bff", "#2fd36b", "#ffffff", "#a04be0", "#ff8f2a", "#ff3b46"];
-  const fan = () => bake([soft(0.62, 0.72, 0.42, 0.16, "#ffffff", [0, 0.36, 0]), soft(0.17, 0.5, 0.17, 0.07, "#ffffff", [-0.36, 0.78, 0], [0, 0, 0.35]), soft(0.17, 0.5, 0.17, 0.07, "#ffffff", [0.36, 0.78, 0], [0, 0, -0.35])]);
-  const headG = () => ball(0.24, "#ffffff", [0, 0.98, 0], undefined, 10);
+  const fan = () => lite(() => bake([soft(0.62, 0.72, 0.42, 0.16, "#ffffff", [0, 0.36, 0]), box(0.16, 0.5, 0.16, "#ffffff", [-0.36, 0.78, 0], [0, 0, 0.35]), box(0.16, 0.5, 0.16, "#ffffff", [0.36, 0.78, 0], [0, 0, -0.35])]));
+  const headG = () => ball(0.24, "#ffffff", [0, 0.98, 0], undefined, 8);
   const adT = tex(1024, 64, (g) => {
     ["#5b3df5", "#ff4f7b", "#12b886", "#ff9f1c"].forEach((c, i) => {
       g.fillStyle = c;
@@ -136,11 +136,12 @@ export function create(h: Host): Game {
         base[k * 3 + 1] = 1.45 + i * 0.72;
         base[k * 3 + 2] = -dist - i * 1.25 + 0.1;
         ph[k] = rr2() * TAU;
+        m.setMatrixAt(k, m4.makeTranslation(base[k * 3], base[k * 3 + 1], base[k * 3 + 2]));
         m.setColorAt(k, col.set(part ? ["#f3c19b", "#c98a5e", "#8a5a3c", "#e0a578"][Math.floor(r() * 4)] : shirts[Math.floor(r() * shirts.length)]));
         k++;
       }
       m.count = k;
-      m.frustumCulled = false;
+      m.computeBoundingSphere();
       G.add(m);
       crowdM.push({ m, base, ph });
     }
