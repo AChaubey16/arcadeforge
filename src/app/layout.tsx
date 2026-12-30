@@ -1,77 +1,46 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { CookieBanner } from "@/components/CookieBanner";
-import { PortalShell } from "@/components/PortalShell";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import type { Metadata, Viewport } from "next";
+import { Lilita_One, Rubik } from "next/font/google";
+import { Consent } from "@/components/Consent";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
 import { SITE_NAME, SITE_URL } from "@/data/games";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
+const body = Rubik({ subsets: ["latin"], variable: "--font-body" });
+const title = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font-title" });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  weight: ["500", "700"],
-});
-
+const headline = `${SITE_NAME}: free online games, no download`;
+const text = "Play free browser games on your phone or computer. Run from trains, dodge traffic, fit blocks, swing, slide and shoot. No download, no sign-up.";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${SITE_NAME} — Free Instant HTML5 Browser Games`,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description:
-    "Play original, zero-download HTML5 arcade games instantly in your browser. Drift across synthwave skylines, blast neon blocks, conquer troll traps, and slice energy cores.",
-  keywords: [
-    "free browser games",
-    "HTML5 games",
-    "instant play arcade",
-    "neon drift skyline",
-    "unblocked drift game",
-    "no download games",
+  title: { default: headline, template: `%s | ${SITE_NAME}` },
+  description: text,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: SITE_NAME, title: headline, description: text, url: "/", images: [{ url: "/games/bopzi-wide.jpg", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
+};
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#d9f5e5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c2b2a" },
   ],
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} — Free Instant HTML5 Browser Games`,
-    description:
-      "Fast, original, zero-download browser games engineered for desktop and mobile.",
-    url: SITE_URL,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME} — Free Instant HTML5 Browser Games`,
-    description:
-      "Play Neon Drift: Skyline, Blocky Neon Blast, Troll Trap Dash, and Orbital Slice right in your browser.",
-  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Runs before first paint so the page never flashes the wrong colours.
+const themeScript = `try{var t=JSON.parse(localStorage.getItem("bz_theme"))}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${body.variable} ${title.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="antialiased">
-        <ThemeProvider>
-          <PortalShell>{children}</PortalShell>
-          <CookieBanner />
-        </ThemeProvider>
+        <Header />
+        <main className="wrap">{children}</main>
+        <Footer />
+        <Consent />
       </body>
     </html>
   );

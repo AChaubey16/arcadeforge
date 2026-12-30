@@ -1,472 +1,182 @@
-export type GameCategory =
-  | "Car & Drift"
-  | "Skill & Platform"
-  | "Puzzle & Merge"
-  | "Endless Runner"
-  | ".io & Action";
+export const SITE_NAME = "Bopzi";
+/** Set NEXT_PUBLIC_SITE_URL at build time once the site has its own domain. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://arcadeforge.pages.dev").replace(/\/$/, "");
+/** Shown on the contact page. Leave unset until the inbox really exists. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/**
+ * Google AdSense for Games. Nothing loads and nothing is shown until
+ * NEXT_PUBLIC_ADSENSE_PUB_ID is set at build time and the visitor accepts ads.
+ */
+export const PUB_ID = process.env.NEXT_PUBLIC_ADSENSE_PUB_ID || "";
+export const ADS_BUILT = PUB_ID.startsWith("ca-pub-");
 
-export type SidebarFilter = "all" | "trending" | GameCategory;
-
-export interface GamePalette {
-  primary: string;
-  secondary: string;
-  accent: string;
-  bgStart: string;
-  bgEnd: string;
+export interface Skin {
+  id: string;
+  name: string;
+  cost: number;
+  colors: [string, string];
 }
-
-export interface GameControls {
-  desktop: { key: string; action: string }[];
-  mobile: { gesture: string; action: string }[];
-  summary: string;
-}
-
 export interface GameItem {
-  id: string;
   slug: string;
   title: string;
-  shortTagline: string;
-  category: GameCategory;
-  tags: string[];
-  featuredSize: "1x1" | "2x2" | "2x1";
-  badge?: "HOT" | "NEW" | "TOP";
-  playable: boolean;
-  releaseLabel?: string;
-  trending?: boolean;
-  rating: string;
-  plays: string;
-  controls: GameControls;
-  description: string;
-  overviewParagraphs: string[];
-  howToPlay: string[];
-  mechanics: { title: string; detail: string }[];
-  proTips: string[];
-  palette: GamePalette;
-}
-
-export const SITE_URL = "https://arcadeforge.pages.dev";
-export const SITE_NAME = "ARCADEFORGE";
-
-export const CATEGORIES: { id: SidebarFilter; label: string; shortLabel: string; description: string }[] = [
-  { id: "all", label: "All Games", shortLabel: "All", description: "30 original, instant-play HTML5 games in the ArcadeForge catalog." },
-  { id: "trending", label: "Trending", shortLabel: "Trending", description: "Most-played browser hits climbing the leaderboards right now." },
-  { id: "Car & Drift", label: "Car & Drift", shortLabel: "Drift", description: "Precision cornering, highway weaving, stunt jumps, and drift parking." },
-  { id: "Skill & Platform", label: "Skill & Platform", shortLabel: "Platform", description: "Tight jumps, archers, rooftop vaults, hoops, and prank traps." },
-  { id: "Puzzle & Merge", label: "Puzzle & Merge", shortLabel: "Puzzle", description: "Suika fruit drops, jewel blocks, bubble pops, hex merges, and 2048." },
-  { id: "Endless Runner", label: "Endless Runner", shortLabel: "Runner", description: "Zero-latency tunnels, neon subways, alpine snowballs, and space shooters." },
-  { id: ".io & Action", label: ".io & Action", shortLabel: "Action", description: "Black holes, horde survival, territory turf, snakes, and neon slicing." },
-];
-
-type SeedSpec = {
-  id: string;
-  slug: string;
-  title: string;
-  shortTagline: string;
-  category: GameCategory;
-  tags: string[];
-  featuredSize: "1x1" | "2x2" | "2x1";
-  badge?: "HOT" | "NEW" | "TOP";
-  trending?: boolean;
-  rating: string;
-  plays: string;
-  palette: GamePalette;
-  summary: string;
-  desktop: { key: string; action: string }[];
-  mobile: { gesture: string; action: string }[];
+  cats: CategoryId[];
+  /** One line for cards and search results. */
+  tagline: string;
+  about: string[];
+  controls: { keys: string; does: string }[];
+  touch: string;
   tips: string[];
-};
-
-function buildGame(s: SeedSpec): GameItem {
-  return {
-    id: s.id,
-    slug: s.slug,
-    title: s.title,
-    shortTagline: s.shortTagline,
-    category: s.category,
-    tags: s.tags,
-    featuredSize: s.featuredSize,
-    badge: s.badge,
-    playable: true,
-    trending: s.trending,
-    rating: s.rating,
-    plays: s.plays,
-    palette: s.palette,
-    controls: {
-      summary: s.summary,
-      desktop: s.desktop,
-      mobile: s.mobile,
-    },
-    description: `${s.title} — ${s.shortTagline}. Play free instantly in your browser on desktop or mobile with zero downloads and local high-score saves.`,
-    overviewParagraphs: [
-      `${s.title} is an original ${s.category.toLowerCase()} game crafted by ArcadeForge for crisp 60fps zero-download browser play. Built directly in TypeScript and HTML5 Canvas with procedural Web Audio SFX, it launches immediately on desktop Chromebooks, laptops, tablets, and mobile phones.`,
-      `${s.shortTagline}. Every round delivers snappy controls, glowing particle feedback, combo scoring, and automatic personal-best saving via browser localStorage—no account or sign-up required.`,
-    ],
-    howToPlay: [
-      `Press Play Now to launch ${s.title} directly in Theater Mode.`,
-      s.summary,
-      "Chain clean moves, pickups, and combos to climb your personal high score tracked in the top utility bar.",
-      "Use the bottom utility bar anytime to pause, restart instantaneously, toggle audio, or go fullscreen.",
-    ],
-    mechanics: [
-      { title: "Instant Arcade Flow", detail: "Zero loading walls or menus between rounds—restart in under a tenth of a second to chase one more personal best." },
-      { title: "Procedural Audio & Juice", detail: "Synthesized Web Audio chimes, impacts, and visual shockwaves respond dynamically to every combo and streak." },
-      { title: "Local High-Score Persistence", detail: "Your best score saves automatically in browser localStorage and updates live in the top ArcadeForge utility bar." },
-    ],
-    proTips: s.tips,
-  };
+  /** Extra words people type when they want this kind of game. */
+  search: string;
+  /** Number of levels, for level-based games. */
+  levels?: number;
+  /** Restart straight after a crash instead of showing the score card. */
+  quick?: boolean;
+  unit: string;
+  color: string;
+  skins: Skin[];
 }
 
-const RAW_GAMES: SeedSpec[] = [
-  // ================= CAR & DRIFT (6) =================
-  {
-    id: "af-001", slug: "neon-drift-skyline", title: "Neon Drift: Skyline",
-    shortTagline: "Isometric synthwave drifting across floating sky-bridges with 4 unlockable car skins",
-    category: "Car & Drift", tags: ["drift", "synthwave", "endless", "one-button", "skins"],
-    featuredSize: "2x2", badge: "HOT", trending: true, rating: "4.9", plays: "418K",
-    palette: { primary: "#6366F1", secondary: "#06B6D4", accent: "#F43F5E", bgStart: "#1E1145", bgEnd: "#0B0D14" },
-    summary: "Hold Space / Click / Touch to drift right; release to drift left along 90° and 45° sky-bridges.",
-    desktop: [{ key: "SPACE / Hold Click", action: "Drift Right along +X bridges" }, { key: "Release", action: "Counter-drift Left along +Y bridges" }, { key: "R", action: "Quick restart" }],
-    mobile: [{ gesture: "Touch & Hold", action: "Slide right" }, { gesture: "Release", action: "Snap left" }],
-    tips: ["Start turning slightly before each painted apex chevron so your rear tires sweep smoothly.", "Use steady taps on 45° diagonal bridges to stay dead-center.", "Unlock Solaris GT, Phantom Zero, and Void Hyper using saved energy orbs."],
-  },
-  {
-    id: "af-009", slug: "turbo-drift-touge", title: "Turbo Drift Touge",
-    shortTagline: "Midnight mountain switchback drifting with tire smoke and glowing headlight beams",
-    category: "Car & Drift", tags: ["drift", "touge", "mountain", "car"],
-    featuredSize: "1x1", badge: "HOT", trending: true, rating: "4.8", plays: "204K",
-    palette: { primary: "#F97316", secondary: "#DC2626", accent: "#FDE047", bgStart: "#1E1B4B", bgEnd: "#0B0D14" },
-    summary: "Steer left or right to slide around endless misty mountain hairpin bends without leaving the asphalt.",
-    desktop: [{ key: "← / → or A / D", action: "Carve and hold sideways drifts" }],
-    mobile: [{ gesture: "Tap Left / Right", action: "Sweep through switchbacks" }],
-    tips: ["Hold gentle counter-steering inputs to stay centered while racking up slide bonus points.", "Anticipate double-S hairpins as speed climbs past 400 MPH."],
-  },
-  {
-    id: "af-013", slug: "highway-rush-nitro", title: "Highway Rush Nitro",
-    shortTagline: "Sunlit coastal traffic weaver with nitro flame boosts and near-miss combos",
-    category: "Car & Drift", tags: ["traffic", "nitro", "highway", "racing"],
-    featuredSize: "1x1", badge: "NEW", trending: true, rating: "4.8", plays: "176K",
-    palette: { primary: "#EF4444", secondary: "#3B82F6", accent: "#38BDF8", bgStart: "#0EA5E9", bgEnd: "#1E293B" },
-    summary: "Weave across 4 expressway lanes, skim traffic for near-miss bonuses, and hold Space for blue nitro!",
-    desktop: [{ key: "← / → or A / D", action: "Switch lanes cleanly" }, { key: "Hold SPACE / W", action: "Fire Nitro boost" }],
-    mobile: [{ gesture: "Tap Left / Right", action: "Steer through traffic gaps" }],
-    tips: ["Near-misses reward +50 points—skim right past slower sedans to double your pace!", "Save nitro blasts for wide open dual-lane straightaways."],
-  },
-  {
-    id: "af-014", slug: "monster-ramp-jump", title: "Monster Ramp Jump",
-    shortTagline: "Physics stunt truck hill-climber with huge jumps, mid-air flips, and coin arcs",
-    category: "Car & Drift", tags: ["stunt", "monster-truck", "physics", "hills"],
-    featuredSize: "1x1", badge: "HOT", trending: true, rating: "4.9", plays: "289K",
-    palette: { primary: "#FACC15", secondary: "#2563EB", accent: "#F97316", bgStart: "#38BDF8", bgEnd: "#4ADE80" },
-    summary: "Throttle up hills, hold brake in mid-air to pull backflips, and land wheels-down for bonus points.",
-    desktop: [{ key: "→ / D / SPACE", action: "Accelerate / Lean forward" }, { key: "← / A", action: "Brake / Backflip in air" }],
-    mobile: [{ gesture: "Hold Right / Left", action: "Gas or Brake / Flip" }],
-    tips: ["Let off gas just before landing a big flip so your suspension catches the slope flat.", "Backflips add +150 instant bonus points!"],
-  },
-  {
-    id: "af-015", slug: "lane-switch-racer", title: "Lane Switch Racer",
-    shortTagline: "Formula 3-lane turbo switcher with boost chevrons, oil slicks, and shield orbs",
-    category: "Car & Drift", tags: ["formula", "lanes", "turbo", "dodge"],
-    featuredSize: "1x1", rating: "4.6", plays: "132K",
-    palette: { primary: "#2563EB", secondary: "#06B6D4", accent: "#FACC15", bgStart: "#1E3A8A", bgEnd: "#0F172A" },
-    summary: "Snap cleanly between 3 lanes to dodge rivals and oil slicks while collecting shields and turbo pads.",
-    desktop: [{ key: "← / → or A / D", action: "Snap left or right lane" }],
-    mobile: [{ gesture: "Tap Left / Right", action: "Switch lanes immediately" }],
-    tips: ["Always prioritize golden shield orbs—they absorb one rival or oil impact cleanly."],
-  },
-  {
-    id: "af-016", slug: "park-master-drift", title: "Park Master Drift",
-    shortTagline: "Rooftop drift parking challenge—slide cleanly into yellow bays past orange cones",
-    category: "Car & Drift", tags: ["parking", "drift", "precision", "car"],
-    featuredSize: "1x1", rating: "4.7", plays: "118K",
-    palette: { primary: "#10B981", secondary: "#FACC15", accent: "#F97316", bgStart: "#334155", bgEnd: "#0F172A" },
-    summary: "Steer your coupe into the glowing yellow parking bay and come to a gentle stop without clipping cones.",
-    desktop: [{ key: "W / S or ↑ / ↓", action: "Accelerate & Reverse" }, { key: "A / D or ← / →", action: "Steer" }],
-    mobile: [{ gesture: "Use keyboard controls", action: "Best with desktop arrows" }],
-    tips: ["Feather reverse gently once inside the bay so you lock in the +200 parked bonus."],
-  },
+export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action";
+export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: string }[] = [
+  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: trains, slopes, snow, traffic and a very hungry hole.", color: "#2fa8ff" },
+  { id: "driving", name: "Driving", blurb: "Free driving games: weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
+  { id: "running", name: "Endless", blurb: "Free endless runners. The speed goes up, the mistakes add up, and one more go is always one tap away.", color: "#ffb31a" },
+  { id: "skill", name: "Skill", blurb: "Free skill games about timing, nerve and learning from a silly number of failures.", color: "#8a5bff" },
+  { id: "puzzle", name: "Puzzle", blurb: "Free puzzle games with no timers: fit the blocks, merge the fruit, chase the combo.", color: "#23b26d" },
+  { id: "action", name: "Action", blurb: "Free action games: archery duels, city-eating contests and car chases.", color: "#ff3d6e" },
+];
 
-  // ================= PUZZLE & MERGE (6) =================
-  {
-    id: "af-002", slug: "blocky-neon-blast", title: "Blocky Neon Blast",
-    shortTagline: "Tactile 8x8 glowing block puzzle with cross-blast line clears and streak combos",
-    category: "Puzzle & Merge", tags: ["puzzle", "blocks", "combo", "relaxing"],
-    featuredSize: "2x1", badge: "NEW", trending: true, rating: "4.8", plays: "194K",
-    palette: { primary: "#06B6D4", secondary: "#8B5CF6", accent: "#10B981", bgStart: "#0D2538", bgEnd: "#0E101C" },
-    summary: "Select one of three neon shapes from the tray and place it onto the 8x8 grid to wipe full rows and columns.",
-    desktop: [{ key: "Click Piece → Click Grid", action: "Place shape" }, { key: "1 / 2 / 3", action: "Quick-select tray piece" }],
-    mobile: [{ gesture: "Tap Tray → Tap Cell", action: "Snap neon blocks in place" }],
-    tips: ["Always reserve a 3x3 open zone near the center.", "Trigger row + column Cross Blasts for huge multiplier surges."],
-  },
-  {
-    id: "af-017", slug: "juicy-fruit-merge", title: "Juicy Fruit Merge",
-    shortTagline: "Adorable Suika-style physics fruit drop—fuse pairs all the way to Giant Melon!",
-    category: "Puzzle & Merge", tags: ["suika", "fruit", "merge", "physics", "cute"],
-    featuredSize: "2x1", badge: "HOT", trending: true, rating: "4.9", plays: "392K",
-    palette: { primary: "#EC4899", secondary: "#F59E0B", accent: "#22C55E", bgStart: "#FEF3C7", bgEnd: "#FBCFE8" },
-    summary: "Aim left or right above the glass jar and click/tap to drop smiling fruits. Matching pairs merge bigger!",
-    desktop: [{ key: "Move Mouse", action: "Aim drop line" }, { key: "Click", action: "Drop glossy fruit" }],
-    mobile: [{ gesture: "Drag & Tap", action: "Position and drop fruit" }],
-    tips: ["Nest bigger fruits on one side and tuck small cherries beside them for cascading chain merges."],
-  },
-  {
-    id: "af-007", slug: "hex-merge-pulse", title: "Hex Merge Pulse",
-    shortTagline: "Tap matching clusters of glowing jewel hexes to fuse upward into higher tiers",
-    category: "Puzzle & Merge", tags: ["merge", "hex", "puzzle", "jewel"],
-    featuredSize: "1x1", rating: "4.7", plays: "141K",
-    palette: { primary: "#F59E0B", secondary: "#F43F5E", accent: "#FDE047", bgStart: "#2B1E0E", bgEnd: "#0B0D14" },
-    summary: "Click or tap any connected cluster of 2+ matching hexagons to merge them into a higher-value gem.",
-    desktop: [{ key: "Click Cluster", action: "Fuse matching adjacent hexes" }],
-    mobile: [{ gesture: "Tap Cluster", action: "Merge and cascade tiles" }],
-    tips: ["Wait for 4+ tile clusters—scoring scales quadratically with cluster size!"],
-  },
-  {
-    id: "af-012", slug: "quantum-brick-breaker", title: "Quantum Brick Breaker",
-    shortTagline: "Shatter translucent prism glass walls with exploding multiball plasma spheres",
-    category: "Puzzle & Merge", tags: ["breaker", "bricks", "multiball", "arcade"],
-    featuredSize: "1x1", rating: "4.7", plays: "152K",
-    palette: { primary: "#A855F7", secondary: "#06B6D4", accent: "#EC4899", bgStart: "#241238", bgEnd: "#0B0D14" },
-    summary: "Slide your neon paddle to bounce plasma orbs through glowing brick rows and trigger multiball drops.",
-    desktop: [{ key: "Move Mouse", action: "Steer energy paddle" }],
-    mobile: [{ gesture: "Drag Horizontally", action: "Deflect orbs & catch angles" }],
-    tips: ["Carve a vertical gap up one edge so your orbs bounce wildly above the upper row."],
-  },
-  {
-    id: "af-018", slug: "bubble-pop-storm", title: "Bubble Pop Storm",
-    shortTagline: "Aim glossy soap-gem bubbles to pop giant clusters with wall bank shots",
-    category: "Puzzle & Merge", tags: ["bubble", "shooter", "match-3", "casual"],
-    featuredSize: "1x1", badge: "NEW", trending: true, rating: "4.8", plays: "245K",
-    palette: { primary: "#EC4899", secondary: "#3B82F6", accent: "#FACC15", bgStart: "#1E1B4B", bgEnd: "#312E81" },
-    summary: "Aim with the dotted laser sight and click/tap to fire bubbles. Connect 3+ matching colors to burst!",
-    desktop: [{ key: "Move Mouse", action: "Aim bank shot" }, { key: "Click", action: "Fire bubble" }],
-    mobile: [{ gesture: "Drag & Tap", action: "Aim and pop clusters" }],
-    tips: ["Bank tricky shots off the side walls to reach high matching clusters!"],
-  },
-  {
-    id: "af-019", slug: "prism-2048-slide", title: "Prism 2048 Slide",
-    shortTagline: "Ultra-glossy neon 2048 puzzle with glowing powers-of-two glass tiles",
-    category: "Puzzle & Merge", tags: ["2048", "numbers", "logic", "slide"],
-    featuredSize: "1x1", badge: "TOP", rating: "4.8", plays: "212K",
-    palette: { primary: "#7C3AED", secondary: "#06B6D4", accent: "#FACC15", bgStart: "#0F172A", bgEnd: "#171530" },
-    summary: "Slide all tiles in one direction to fuse identical numbers together until you forge the golden 2048 prism.",
-    desktop: [{ key: "Arrow Keys / WASD", action: "Slide & merge tiles" }],
-    mobile: [{ gesture: "On-Screen Arrow Buttons", action: "Slide grid tiles" }],
-    tips: ["Anchor your highest tile in one bottom corner and avoid sliding away from that edge."],
-  },
+const s = (id: string, name: string, cost: number, a: string, b: string): Skin => ({ id, name, cost, colors: [a, b] });
 
-  // ================= SKILL & PLATFORM (6) =================
+/** Order matters: it is the order of the home page mosaic. */
+export const GAMES: GameItem[] = [
   {
-    id: "af-003", slug: "troll-trap-dash", title: "Troll Trap Dash",
-    shortTagline: "Devious neon platformer where floors collapse and the exit door runs away",
-    category: "Skill & Platform", tags: ["platformer", "troll", "trap", "skill"],
-    featuredSize: "2x1", badge: "HOT", trending: true, rating: "4.7", plays: "281K",
-    palette: { primary: "#F43F5E", secondary: "#F59E0B", accent: "#6366F1", bgStart: "#321024", bgEnd: "#0E0D16" },
-    summary: "Run and jump across 4 sneaky prank stages—watch out for fake floors, pop-up spikes, and shy portals!",
-    desktop: [{ key: "A / D or ← / →", action: "Run" }, { key: "SPACE / W / ↑", action: "Jump" }, { key: "R", action: "Instant respawn" }],
-    mobile: [{ gesture: "On-screen ← / → / JUMP", action: "Leap past traps" }],
-    tips: ["Tap questionable platforms lightly and pull back before jumping over them."],
+    slug: "metro-dash", title: "Metro Dash", cats: ["3d", "running"], color: "#2fa8ff", unit: "points",
+    tagline: "Sprint down the tracks, dodge the trains, grab every coin.",
+    about: ["You have been spotted on the tracks, so run. Hop between three lanes, vault the barriers, slide under the signs and race up ramps to sprint along the train roofs, where most of the coins are.", "It speeds up the longer you last. Magnets pull coins in from other lanes and shields forgive one mistake."],
+    controls: [{ keys: "← →", does: "Change lane" }, { keys: "↑ / Space", does: "Jump" }, { keys: "↓", does: "Slide" }],
+    touch: "Swipe left or right to change lane, up to jump, down to slide.",
+    tips: ["Look at the second obstacle, not the first.", "Roofs are safer than the ground and pay better.", "Slide in mid-air to drop fast."],
+    search: "subway surfers runner train surf endless run temple", skins: [s("ziggy", "Ziggy", 0, "#ff5a36", "#2f55c8"), s("nova", "Nova", 150, "#12b886", "#ff4f9a"), s("frost", "Frost", 400, "#2f8bff", "#7ce7ff"), s("gold", "Goldie", 1000, "#ffc21a", "#171320")],
   },
   {
-    id: "af-008", slug: "rooftop-parkour-x", title: "Rooftop Parkour X",
-    shortTagline: "Double-jump across rain-slick neon skyscrapers and vault every vent at speed",
-    category: "Skill & Platform", tags: ["parkour", "rooftop", "runner", "double-jump"],
-    featuredSize: "1x1", badge: "HOT", trending: true, rating: "4.8", plays: "227K",
-    palette: { primary: "#EC4899", secondary: "#6366F1", accent: "#22D3EE", bgStart: "#2C102E", bgEnd: "#0B0D14" },
-    summary: "Tap Space or Click to jump and double-jump across neon dusk skyscrapers without hitting rooftop vents.",
-    desktop: [{ key: "SPACE / W / ↑", action: "Jump (press twice for double-jump)" }],
-    mobile: [{ gesture: "Tap Anywhere", action: "Vault & double-jump" }],
-    tips: ["Save your second jump until you see whether a tall hazard vent sits near the landing edge."],
+    slug: "traffic-rush-3d", title: "Traffic Rush 3D", cats: ["3d", "driving", "running"], color: "#ff5b2e", unit: "points",
+    tagline: "Full throttle through rush hour. Near misses pay.",
+    about: ["The road is full and your foot is down. Slip between cars and trucks, and shave past them for near-miss bonuses that build a combo and fill the nitro tank.", "Drive from day into night as the traffic gets thicker."],
+    controls: [{ keys: "← →", does: "Steer" }, { keys: "↓", does: "Brake" }, { keys: "↑ / Space", does: "Nitro" }],
+    touch: "Hold the left or right side of the screen to steer. Nitro fires by itself when the tank is full.",
+    tips: ["Braking for half a second beats threading a gap that is closing.", "Near misses in a row multiply.", "Trucks hide cars. Give them room."],
+    search: "racing limits highway car racer traffic drive nitro speed", skins: [s("blaze", "Blaze", 0, "#ff3b2f", "#ffffff"), s("volt", "Volt", 150, "#b6f000", "#171a22"), s("ocean", "Ocean", 300, "#1f7bff", "#ffd23f"), s("beast", "Beast", 600, "#ff9f1c", "#ffffff"), s("midnight", "Midnight", 1200, "#23263a", "#ff3b6b")],
   },
   {
-    id: "af-020", slug: "sky-stack-tower", title: "Sky Stack Tower",
-    shortTagline: "Drop glossy pastel slabs into the sunset clouds and chain PERFECT! combos",
-    category: "Skill & Platform", tags: ["stack", "timing", "minimal", "tower"],
-    featuredSize: "1x1", badge: "TOP", trending: true, rating: "4.9", plays: "308K",
-    palette: { primary: "#14B8A6", secondary: "#F472B6", accent: "#F59E0B", bgStart: "#0D9488", bgEnd: "#FDE68A" },
-    summary: "Tap Space or Click right when the sliding block aligns above the tower—overhang trims off cleanly!",
-    desktop: [{ key: "SPACE / Click", action: "Drop current slab" }],
-    mobile: [{ gesture: "Tap Anywhere", action: "Lock slab & slice overhang" }],
-    tips: ["Chain 3 PERFECT drops in a row to start widening your slab back out!"],
+    slug: "oops-level", title: "Oops Level", cats: ["skill"], color: "#e8213f", unit: "level", levels: 12, quick: true,
+    tagline: "Just walk to the door. What could go wrong?",
+    about: ["Twelve tiny rooms, each with one door. The floor falls, spikes wait for you to relax, and sometimes the door itself leaves.", "You will fail a lot and restart instantly. Every trap plays fair the second time, so remember where it got you."],
+    controls: [{ keys: "← →", does: "Walk" }, { keys: "↑ / Space", does: "Jump (hold for higher)" }, { keys: "R", does: "Restart" }],
+    touch: "Use the two arrows on the left to walk and the button on the right to jump.",
+    tips: ["Tap for a short hop, hold for a full jump.", "If it looks easy, stop and wait a second.", "Clear a room first try for three stars."],
+    search: "level devil troll trap platformer rage", skins: [s("imp", "Imp", 0, "#e8213f", "#ffd23f"), s("ghost", "Ghost", 60, "#ffffff", "#9cc4ff"), s("slime", "Slime", 120, "#5ed13c", "#d4ff3a"), s("void", "Void", 250, "#23203a", "#ff5ac8")],
   },
   {
-    id: "af-021", slug: "flappy-jet-rush", title: "Flappy Jet Rush",
-    shortTagline: "Thread a gleaming cyan hover-jet through emerald neon cavern laser gates",
-    category: "Skill & Platform", tags: ["flappy", "jet", "reflex", "gates"],
-    featuredSize: "1x1", rating: "4.6", plays: "164K",
-    palette: { primary: "#06B6D4", secondary: "#10B981", accent: "#FDE047", bgStart: "#082F49", bgEnd: "#0B1120" },
-    summary: "Tap Space or Click rhythmically to thrust upward through vertical neon laser gate openings.",
-    desktop: [{ key: "SPACE / ↑ / Click", action: "Pulse hover-jet thrust" }],
-    mobile: [{ gesture: "Tap Screen", action: "Fly cleanly through gates" }],
-    tips: ["Stay in a calm lower-half cadence so you never accidentally clip upper gate lips."],
+    slug: "hole-city", title: "Hole City", cats: ["3d", "action"], color: "#19c8ff", unit: "points",
+    tagline: "You are a hole. Eat the city before the others do.",
+    about: ["Start by swallowing cones and people, grow, and work your way up to cars, buses and whole buildings. You have 100 seconds against a street full of rival holes.", "Anything smaller than you is lunch, rival holes included. Anything bigger is a problem."],
+    controls: [{ keys: "Mouse", does: "Move towards the pointer" }, { keys: "WASD / arrows", does: "Move" }],
+    touch: "Drag anywhere to steer.",
+    tips: ["Parks and pavements are full of small snacks early on.", "Follow the roads for steady growth.", "Eat a rival late for a big jump."],
+    search: "hole io eat city grow black hole", skins: [s("aqua", "Aqua", 0, "#19c8ff", "#0b2c4a"), s("lava", "Lava", 150, "#ff5a1f", "#3a0d05"), s("toxic", "Toxic", 350, "#a6f000", "#1d2f00"), s("royal", "Royal", 800, "#ffc21a", "#3b1a5e")],
   },
   {
-    id: "af-022", slug: "bow-duel-master", title: "Bow Duel Master",
-    shortTagline: "Pull back, aim the parabolic trajectory, and nail moving bullseye targets",
-    category: "Skill & Platform", tags: ["archery", "bow", "aim", "physics"],
-    featuredSize: "1x1", badge: "HOT", rating: "4.8", plays: "198K",
-    palette: { primary: "#F59E0B", secondary: "#EC4899", accent: "#22D3EE", bgStart: "#38BDF8", bgEnd: "#701A75" },
-    summary: "Click-and-pull back anywhere to preview your dotted arrow arc, then release to strike the target.",
-    desktop: [{ key: "Click & Pull Back", action: "Aim arc & power" }, { key: "Release", action: "Fire arrow" }],
-    mobile: [{ gesture: "Drag Back & Release", action: "Launch arrow across valley" }],
-    tips: ["Center gold bullseyes award +150 points—aim slightly ahead of where the target is moving!"],
+    slug: "stick-swing", title: "Stick Swing", cats: ["skill"], color: "#ff8f3b", unit: "level", levels: 20, quick: true,
+    tagline: "Hook on, swing, let go, fly.",
+    about: ["Grab a hook, ride the swing and let go at the right moment to fly to the next one. Bounce pads and saw blades keep the rhythm honest.", "Twenty levels, one button."],
+    controls: [{ keys: "Hold click / Space", does: "Hook on and swing" }, { keys: "Release", does: "Let go" }],
+    touch: "Hold anywhere to hook on. Lift your finger to fly.",
+    tips: ["Let go while you are still rising.", "A shorter rope swings faster.", "Bounce pads work best when you fall onto them flat."],
+    search: "stickman hook swing rope spider", skins: [s("inky", "Inky", 0, "#1d1a2b", "#ff3b5c"), s("mint", "Mint", 120, "#0e7f6b", "#ffd23f"), s("sunny", "Sunny", 260, "#ff7a1a", "#ffffff"), s("royal", "Royal", 600, "#5a2fd0", "#ffc21a")],
   },
   {
-    id: "af-023", slug: "chaos-hoops-dunk", title: "Chaos Hoops Dunk",
-    shortTagline: "Neon rooftop basketball trickshots with backboard banks and fiery swish streaks",
-    category: "Skill & Platform", tags: ["basketball", "dunk", "hoops", "sports"],
-    featuredSize: "1x1", badge: "NEW", rating: "4.8", plays: "231K",
-    palette: { primary: "#F97316", secondary: "#8B5CF6", accent: "#22D3EE", bgStart: "#1E1B4B", bgEnd: "#F97316" },
-    summary: "Pull back to preview the parabolic shot arc, release to sink fiery rooftop hoops with 3 lives.",
-    desktop: [{ key: "Pull Back & Release", action: "Shoot basketball" }],
-    mobile: [{ gesture: "Drag Back & Lift", action: "Launch high-arc swish" }],
-    tips: ["High rainbow arcs drop cleanly through the rim for huge multi-swish bonus points!"],
-  },
-
-  // ================= ENDLESS RUNNER (6) =================
-  {
-    id: "af-005", slug: "velocity-tunnel-3d", title: "Velocity Tunnel 3D",
-    shortTagline: "Hyper-speed octagonal neon tube dodging in a banking starfighter",
-    category: "Endless Runner", tags: ["runner", "3d", "tunnel", "speed"],
-    featuredSize: "1x1", badge: "TOP", trending: true, rating: "4.8", plays: "263K",
-    palette: { primary: "#8B5CF6", secondary: "#EC4899", accent: "#06B6D4", bgStart: "#220F3E", bgEnd: "#0B0D14" },
-    summary: "Spin around the 8-sided hyper-tunnel walls to thread your starfighter cleanly through cyan gate openings.",
-    desktop: [{ key: "← / → or A / D", action: "Rotate tunnel walls" }],
-    mobile: [{ gesture: "Tap Left / Right Side", action: "Roll to open lane" }],
-    tips: ["Watch the glowing vanishing point to line up two gates ahead!"],
+    slug: "block-pop", title: "Block Pop", cats: ["puzzle"], color: "#8a5bff", unit: "points",
+    tagline: "Fit the blocks, clear the lines, keep the combo alive.",
+    about: ["Drop pieces on the board and fill a row or column to pop it. Clear several at once or in a row and the combo grows.", "No timer. The only rush is seeing your last gap disappear."],
+    controls: [{ keys: "Mouse", does: "Drag a piece onto the board" }],
+    touch: "Drag a piece onto the board. It floats above your finger so you can see it.",
+    tips: ["Keep room for a 3×3 square at all times.", "Place all three pieces in your head before the first one.", "Corners fill last. Start there."],
+    search: "blocky blast block blast puzzle tetris woodoku 1010", skins: [s("candy", "Candy", 0, "#ff4f6d", "#ffd23f"), s("ocean", "Ocean", 100, "#0fa3b1", "#2f6df6"), s("sunset", "Sunset", 250, "#ff7a1a", "#b04bff"), s("jungle", "Jungle", 500, "#3da34c", "#ffc21a")],
   },
   {
-    id: "af-024", slug: "subway-dash-neon", title: "Subway Dash Neon",
-    shortTagline: "Pseudo-3D 3-lane metro runner—dodge oncoming neon trains, jump barriers, grab coins",
-    category: "Endless Runner", tags: ["subway", "runner", "3d", "coins", "trains"],
-    featuredSize: "2x1", badge: "HOT", trending: true, rating: "4.9", plays: "452K",
-    palette: { primary: "#EC4899", secondary: "#6366F1", accent: "#FDE047", bgStart: "#831843", bgEnd: "#1E1B4B" },
-    summary: "Switch across 3 glowing railway lanes, jump over barriers, roll beneath low hits, and stack coin arcs.",
-    desktop: [{ key: "← / → or A / D", action: "Switch lanes" }, { key: "↑ / W / SPACE", action: "Jump" }, { key: "↓ / S", action: "Roll" }],
-    mobile: [{ gesture: "On-screen ← / → / ↓ / JUMP", action: "Dodge trains & grab coins" }],
-    tips: ["Jump onto clear tracks proactively whenever two neighboring lanes show oncoming train headlights."],
+    slug: "snow-sled-3d", title: "Snow Sled 3D", cats: ["3d", "running"], color: "#7cc7ff", unit: "points",
+    tagline: "One sled, one mountain, no brakes.",
+    about: ["Point the sled downhill and stay out of the trees. Ramps throw you clear over logs and cabins, and presents are scattered in the places you should not be steering.", "The slope never ends. You will."],
+    controls: [{ keys: "← →", does: "Steer" }],
+    touch: "Hold or drag to the left or right to steer.",
+    tips: ["Small corrections early beat big ones late.", "Take a ramp whenever you see one.", "Presents near trees are bait."],
+    search: "snow rider 3d sled ski winter christmas gifts", skins: [s("classic", "Classic", 0, "#d9412b", "#b9793f"), s("comet", "Comet", 150, "#2f8bff", "#dff4ff"), s("candy", "Candy", 350, "#ff6fae", "#ffffff"), s("gold", "Gold", 900, "#ffc21a", "#7a4a12")],
   },
   {
-    id: "af-011", slug: "gravity-flip-runner", title: "Gravity Flip Runner",
-    shortTagline: "Invert ceiling and floor gravity in one tap along magnetic sci-fi rails",
-    category: "Endless Runner", tags: ["gravity", "runner", "one-button", "sci-fi"],
-    featuredSize: "1x1", badge: "NEW", rating: "4.7", plays: "184K",
-    palette: { primary: "#14B8A6", secondary: "#6366F1", accent: "#FBBF24", bgStart: "#0C292C", bgEnd: "#0B0D14" },
-    summary: "Press Space or tap anywhere to flip gravity instantaneously between the magnetic ceiling and floor.",
-    desktop: [{ key: "SPACE / ↑ / ↓ / Click", action: "Invert gravity" }],
-    mobile: [{ gesture: "Tap Anywhere", action: "Swap ceiling/floor rails" }],
-    tips: ["Flip half a second early—your forward momentum carries you diagonally around tall crimson barriers."],
+    slug: "hill-truck", title: "Hill Truck", cats: ["driving", "skill"], color: "#6fce3f", unit: "level", levels: 15, quick: true,
+    tagline: "Big wheels, bad roads, fifteen levels.",
+    about: ["Get the truck to the flag without landing on its roof. Ramps, loose planks, bridges and gaps all have opinions about your balance.", "Gas and brake also tilt the truck in the air. That is the whole trick."],
+    controls: [{ keys: "→ / D", does: "Gas, tilt back in the air" }, { keys: "← / A", does: "Brake, tilt forward in the air" }],
+    touch: "Hold the right side for gas and the left side to brake.",
+    tips: ["Ease off before the top of a hill.", "Land with both wheels on the slope.", "Slow is allowed."],
+    search: "drive mad monster truck hill climb car physics", skins: [s("rusty", "Rusty", 0, "#ff5a36", "#ffd23f"), s("bull", "Bull", 120, "#2f6df6", "#ffffff"), s("cactus", "Cactus", 280, "#2fae5a", "#ffd23f"), s("bubble", "Bubble", 600, "#ff6fae", "#ffffff")],
   },
   {
-    id: "af-025", slug: "snowball-rush-3d", title: "Snowball Rush 3D",
-    shortTagline: "Carve downhill through pine trees & ice ramps while growing a giant snowball",
-    category: "Endless Runner", tags: ["snowball", "alpine", "slalom", "winter"],
-    featuredSize: "1x1", rating: "4.7", plays: "172K",
-    palette: { primary: "#0EA5E9", secondary: "#BAE6FD", accent: "#F59E0B", bgStart: "#BAE6FD", bgEnd: "#F8FAFC" },
-    summary: "Weave left and right downhill to dodge frosted pines, hit cyan boost ramps, and collect golden stars.",
-    desktop: [{ key: "← / → or A / D", action: "Steer snowball" }],
-    mobile: [{ gesture: "Drag Horizontally", action: "Carve between pine trees" }],
-    tips: ["Look far down the slope as your snowball expands past 40 KG—gaps tighten fast!"],
+    slug: "bow-duel", title: "Bow Duel", cats: ["action", "skill"], color: "#ff7a4a", unit: "knockouts",
+    tagline: "Draw, aim, release. Headshots count extra.",
+    about: ["Two archers, two pillars, one winner. Pull back to set power and angle, then watch your rival fold up and tumble into the canyon.", "A new challenger rises after every win, and every fifth one wears a crown."],
+    controls: [{ keys: "Drag & release", does: "Aim and shoot" }],
+    touch: "Drag back anywhere to aim, let go to shoot.",
+    tips: ["Aim higher than you think at long range.", "A headshot ends most duels in one arrow.", "Knockouts heal you a little."],
+    search: "ragdoll archers bow arrow stickman archery duel", skins: [s("ranger", "Ranger", 0, "#2f8bff", "#ffd23f"), s("rose", "Rose", 120, "#ff4f7b", "#ffffff"), s("forest", "Forest", 280, "#2fae5a", "#ffb01f"), s("shade", "Shade", 700, "#3b3560", "#7ff0ff")],
   },
   {
-    id: "af-026", slug: "orbit-jump-pulse", title: "Orbit Jump Pulse",
-    shortTagline: "Hop spikes and snatch stars while orbiting a spinning neon cosmic planet",
-    category: "Endless Runner", tags: ["orbit", "planet", "space", "one-button"],
-    featuredSize: "1x1", rating: "4.6", plays: "145K",
-    palette: { primary: "#A855F7", secondary: "#22D3EE", accent: "#F43F5E", bgStart: "#3B0764", bgEnd: "#070914" },
-    summary: "Tap Space or Click to leap crimson surface spikes and scoop floating orbital stars around the sphere.",
-    desktop: [{ key: "SPACE / ↑ / Click", action: "Jump off planet" }],
-    mobile: [{ gesture: "Tap Screen", action: "Leap spikes & catch stars" }],
-    tips: ["Jump just as you pass the bright side of the planet for rhythmic full-lap star chains."],
+    slug: "slope-rush", title: "Slope Rush", cats: ["3d", "running", "skill"], color: "#35c46b", unit: "points",
+    tagline: "A ball, a neon slope and very little friction.",
+    about: ["Steer a rolling ball down a floating track. It tilts, splits and leaves gaps, and the red blocks do not move for anyone.", "Runs are short. That is why you will play twenty."],
+    controls: [{ keys: "← →", does: "Steer" }],
+    touch: "Hold or drag to the left or right to steer.",
+    tips: ["Steer with taps, not long holds.", "Look for the next platform while you are in the air.", "Ride the high side of a tilt."],
+    search: "slope ball roll neon run 3 polytrack", skins: [s("lime", "Lime", 0, "#d4ff3a", "#35c46b"), s("magma", "Magma", 150, "#ffb01f", "#ff3b1f"), s("ice", "Ice", 350, "#e9fbff", "#3ab6ff"), s("royal", "Royal", 800, "#ffd23f", "#8a3ffc")],
   },
   {
-    id: "af-027", slug: "star-fighter-nova", title: "Star Fighter Nova",
-    shortTagline: "Vertical plasma space shooter against alien drone swarms and dreadnought bosses",
-    category: "Endless Runner", tags: ["shooter", "space", "galaga", "boss"],
-    featuredSize: "1x1", badge: "TOP", trending: true, rating: "4.9", plays: "294K",
-    palette: { primary: "#0EA5E9", secondary: "#F59E0B", accent: "#A855F7", bgStart: "#090B1F", bgEnd: "#1B1240" },
-    summary: "Guide your starfighter horizontally—twin golden plasma cannons fire automatically against alien waves!",
-    desktop: [{ key: "Move Mouse", action: "Fly & auto-fire twin lasers" }],
-    mobile: [{ gesture: "Drag Fighter", action: "Line up shots on boss ships" }],
-    tips: ["Prioritize fast purple drones at the flanks before finishing slow armored bosses."],
-  },
-
-  // ================= .IO & ACTION (6) =================
-  {
-    id: "af-004", slug: "orbital-slice", title: "Orbital Slice",
-    shortTagline: "Swipe plasma blades through crystal energy cores while dodging crimson mines",
-    category: ".io & Action", tags: ["action", "slicer", "reflex", "swipe"],
-    featuredSize: "2x1", badge: "TOP", trending: true, rating: "4.9", plays: "336K",
-    palette: { primary: "#10B981", secondary: "#06B6D4", accent: "#F59E0B", bgStart: "#0B2926", bgEnd: "#0B0D14" },
-    summary: "Sweep across flying neon energy cores with your mouse or finger to split combos while dodging red mines.",
-    desktop: [{ key: "Sweep Mouse", action: "Slash crystal cores" }],
-    mobile: [{ gesture: "Swipe Finger", action: "Chain multi-slice combos" }],
-    tips: ["Slice clusters near the apex of their arc for effortless 3X and 4X sweeps!"],
+    slug: "fruit-drop-merge", title: "Fruit Drop Merge", cats: ["puzzle"], color: "#ff4f6d", unit: "points",
+    tagline: "Two of a kind make something bigger.",
+    about: ["Drop fruit into the crate. When two of the same touch they merge into the next one up, all the way to a watermelon.", "They roll, bump and wedge themselves into the worst possible corner. Keep the pile below the line."],
+    controls: [{ keys: "Mouse", does: "Move and click to drop" }, { keys: "← → + Space", does: "Move and drop" }],
+    touch: "Slide to aim, lift to drop.",
+    tips: ["Keep the biggest fruit in one corner.", "Order the pile from big to small.", "Wait for things to settle before the next drop."],
+    search: "suika watermelon game merge fruit drop 2048", skins: [s("picnic", "Picnic", 0, "#9be0f7", "#e9a45c"), s("sunset", "Sunset", 100, "#ff9f80", "#a8583c"), s("night", "Night", 250, "#2b2f6b", "#7a5fb0"), s("mint", "Mint", 500, "#a8f0d0", "#2f9a7d")],
   },
   {
-    id: "af-028", slug: "void-hole-io", title: "Void Hole.io",
-    shortTagline: "Devour cones, cars, trees, and entire skyscrapers with your growing black hole",
-    category: ".io & Action", tags: ["io", "hole", "city", "destroy", "arena"],
-    featuredSize: "2x1", badge: "HOT", trending: true, rating: "4.9", plays: "412K",
-    palette: { primary: "#6366F1", secondary: "#22D3EE", accent: "#FACC15", bgStart: "#1E293B", bgEnd: "#020617" },
-    summary: "Steer your cosmic vortex across the sunny city grid before the 60s timer ends—everything smaller falls in!",
-    desktop: [{ key: "Move Mouse", action: "Steer black hole" }],
-    mobile: [{ gesture: "Drag Anywhere", action: "Swallow city props & towers" }],
-    tips: ["Clear clusters of orange cones and cars in the first 15 seconds to balloon straight to skyscraper size."],
+    slug: "police-getaway", title: "Police Getaway", cats: ["3d", "driving", "action"], color: "#ff3b3b", unit: "points",
+    tagline: "Drift round the block until they crash into each other.",
+    about: ["Every patrol car in town wants a word. You cannot outrun them for long, but you can turn tighter, and police cars that hit each other are out of the chase.", "Wanted stars rise as you survive, and so does the number of sirens in the mirror."],
+    controls: [{ keys: "← →", does: "Steer" }, { keys: "Space", does: "Drift" }],
+    touch: "Hold the left or right side to steer.",
+    tips: ["Turn late, so they turn later.", "Circle a building to line them up.", "Cash is usually worth the detour. Usually."],
+    search: "escape road police chase car getaway cops drift", skins: [s("hustler", "Hustler", 0, "#ff7a1a", "#ffffff"), s("ghost", "Ghost", 150, "#f6f7fb", "#ff3b3b"), s("viper", "Viper", 400, "#2fd36b", "#111111"), s("tank", "Tank", 1000, "#c23bff", "#ffffff")],
   },
   {
-    id: "af-029", slug: "dino-survivor-wave", title: "Dino Survivor Wave",
-    shortTagline: "Auto-firing horde survival—collect XP gems and stack spinning plasma blades",
-    category: ".io & Action", tags: ["survivor", "dino", "waves", "roguelike", "action"],
-    featuredSize: "2x1", badge: "TOP", trending: true, rating: "4.9", plays: "368K",
-    palette: { primary: "#3B82F6", secondary: "#A855F7", accent: "#10B981", bgStart: "#121024", bgEnd: "#070914" },
-    summary: "Move your armored cyber-dino to kite alien swarms while auto-blasters and orbiting blades shred them!",
-    desktop: [{ key: "WASD / Arrow Keys", action: "Move & kite enemy waves" }],
-    mobile: [{ gesture: "On-screen movement", action: "Best with desktop WASD" }],
-    tips: ["Circle tightly around dropped green XP gems so every level-up unlocks an extra orbiting blade."],
-  },
-  {
-    id: "af-006", slug: "cyber-snake-arena", title: "Cyber Snake Arena",
-    shortTagline: "Cut off rival neon serpents in a glowing grid arena and steal their orb trails",
-    category: ".io & Action", tags: ["io", "snake", "arena", "boost"],
-    featuredSize: "1x1", badge: "NEW", trending: true, rating: "4.7", plays: "249K",
-    palette: { primary: "#06B6D4", secondary: "#10B981", accent: "#F43F5E", bgStart: "#0B2430", bgEnd: "#0B0D14" },
-    summary: "Guide your glowing serpent with your cursor and hold click/touch to boost and intercept AI rivals.",
-    desktop: [{ key: "Move Mouse", action: "Steer serpent" }, { key: "Hold Click", action: "Plasma boost" }],
-    mobile: [{ gesture: "Drag & Hold", action: "Turn and cut off rivals" }],
-    tips: ["Boost sharply across a rival's nose to shatter them into a massive trail of glowing orbs."],
-  },
-  {
-    id: "af-010", slug: "plasma-pong-overdrive", title: "Plasma Pong Overdrive",
-    shortTagline: "High-voltage curve shots and laser rallies against an adaptive neon AI",
-    category: ".io & Action", tags: ["pong", "air-hockey", "versus", "arcade"],
-    featuredSize: "1x1", rating: "4.6", plays: "139K",
-    palette: { primary: "#38BDF8", secondary: "#6366F1", accent: "#F43F5E", bgStart: "#0D1E3A", bgEnd: "#0B0D14" },
-    summary: "Slide your paddle vertically to smash curve-spin plasma balls past the rival AI. First to 7 wins!",
-    desktop: [{ key: "Move Mouse Vertically", action: "Track & curve plasma ball" }],
-    mobile: [{ gesture: "Drag Vertically", action: "Deflect high-speed rallies" }],
-    tips: ["Catch the ball near the outer tips of your paddle to bend steep cross-court angles."],
-  },
-  {
-    id: "af-030", slug: "territory-turf-io", title: "Territory Turf.io",
-    shortTagline: "Loop outside your base to paint giant cyan zones and beat the rival cube",
-    category: ".io & Action", tags: ["io", "paper", "territory", "turf"],
-    featuredSize: "1x1", badge: "NEW", trending: true, rating: "4.8", plays: "274K",
-    palette: { primary: "#06B6D4", secondary: "#F43F5E", accent: "#FACC15", bgStart: "#F1F5F9", bgEnd: "#E2E8F0" },
-    summary: "Leave your cyan territory, loop around unclaimed tiles, and return safely to claim huge turf blocks!",
-    desktop: [{ key: "WASD / Arrow Keys", action: "Steer & close loops" }],
-    mobile: [{ gesture: "Keyboard arrows", action: "Loop fast back to your base" }],
-    tips: ["Take bite-sized loops whenever the coral rival wanders near your side of the map."],
+    slug: "wave-dash", title: "Wave Dash", cats: ["skill"], color: "#a04be0", unit: "level", levels: 24, quick: true,
+    tagline: "Hold to climb, let go to dive. Do not touch anything.",
+    about: ["Fly a zigzag line through a corridor that gets narrower and quicker. One button, 24 levels, no brakes.", "Crash and you are back at the start before you can blame the mouse."],
+    controls: [{ keys: "Hold click / Space", does: "Climb" }, { keys: "Release", does: "Dive" }],
+    touch: "Hold to climb, lift to dive.",
+    tips: ["Tap quickly to fly almost straight.", "Watch the corridor ahead, not the arrow.", "Count the beat. The walls follow it."],
+    search: "space waves geometry dash wave arrow fly", skins: [s("dart", "Dart", 0, "#ffffff", "#ffd23f"), s("ember", "Ember", 100, "#ffd23f", "#ff4a1f"), s("frost", "Frost", 250, "#e9fbff", "#3ab6ff"), s("venom", "Venom", 550, "#d4ff3a", "#2fae5a")],
   },
 ];
 
-export const GAMES: GameItem[] = RAW_GAMES.map(buildGame);
-
-export function getGameBySlug(slug: string): GameItem | undefined {
-  return GAMES.find((g) => g.slug === slug);
-}
-
-export function getRelatedGames(current: GameItem, count = 8): GameItem[] {
-  const others = GAMES.filter((g) => g.slug !== current.slug);
-  const sameCategory = others.filter((g) => g.category === current.category);
-  const rest = others.filter((g) => g.category !== current.category);
-  return [...sameCategory, ...rest].slice(0, count);
+export const getGame = (slug: string) => GAMES.find((g) => g.slug === slug);
+export const inCategory = (id: string) => GAMES.filter((g) => (g.cats as string[]).includes(id));
+export const cover = (slug: string) => `/games/${slug}.webp`;
+export const preview = (slug: string) => `/games/${slug}.mp4`;
+export const wide = (slug: string) => `/games/${slug}-wide.jpg`;
+/** Games that share the most categories come first. */
+export function related(g: GameItem, n: number) {
+  const score = (o: GameItem) => o.cats.filter((c) => g.cats.includes(c)).length;
+  return GAMES.filter((o) => o !== g).sort((a, b) => score(b) - score(a)).slice(0, n);
 }
