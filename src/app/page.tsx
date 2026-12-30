@@ -35,12 +35,12 @@ export default function HomePage() {
             );
           })}
         </div>
-        {[0, 1, 2, 3].map((i) => (
-          <Trio key={i} games={rest.slice(i * 3, i * 3 + 3)} flip={i === 1 || i === 2} />
+        {Array.from({ length: rest.length / 3 }, (_, i) => (
+          <Trio key={i} games={rest.slice(i * 3, i * 3 + 3)} flip={i % 3 === 1 || i === 2} />
         ))}
       </div>
       <Mine />
-      <nav className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Browse by type">
+      <nav className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Browse by type">
         {CATEGORIES.map((c) => (
           <Link key={c.id} href={`/c/${c.id}/`} className="cat-row" style={{ "--c": c.color } as React.CSSProperties}>
             <CatIcon id={c.id} size={26} />

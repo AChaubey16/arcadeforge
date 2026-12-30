@@ -112,8 +112,8 @@ export function create(h: Host): Game {
   let shown = "";
 
   let lanes: Lane[] = [], first = 0, T = 0;
-  let row = 0, x = 0, best = 0, dead = "", hop = 1, fx = 0, fy = 0, fr = 0, face = 0, turn = 0, squash = 0, vsq = 0, buf: [number, number] | null = null, onLog: Thing | null = null, logOff = 0;
-  let camR = 0, camX = 0, reach = new Set<number>(), run = 0, last: Kind = "grass", deadT = 0, coinN = 0, wait = 0, swiped = false, idle = 0, sinkY = 0, safeT = 0;
+  let row = 0, x = 0, best = 0, dead = "", hop = 1, fx = 0, fy = 0, fr = 0, face = 0, squash = 0, vsq = 0, buf: [number, number] | null = null, onLog: Thing | null = null, logOff = 0;
+  let camR = 0, camX = 0, reach = new Set<number>(), run = 0, last: Kind = "grass", deadT = 0, coinN = 0, wait = 0, swiped = false, sinkY = 0, safeT = 0;
   const HOP = 0.13;
   const lane = (r: number) => lanes[r - first] as Lane | undefined;
   const ground = (l?: Lane) => (!l || l.kind === "grass" ? 0 : l.kind === "river" ? 0.1 : l.kind === "pads" ? -0.12 : -0.07);
@@ -294,7 +294,6 @@ export function create(h: Host): Game {
     face = dr > 0 ? 0 : dr < 0 ? Math.PI : dx > 0 ? -Math.PI / 2 : Math.PI / 2;
     const l = lane(row + dr);
     const nx = lands(l, x + dx);
-    idle = 0;
     if (!l || l.blocked.has(Math.round(nx)) || (l.kind !== "river" && Math.abs(x + dx) > COL + 0.4)) {
       squash = 0.75;
       h.sound.tone(150, 0.07, { type: "square", vol: 0.04 });
@@ -320,7 +319,7 @@ export function create(h: Host): Game {
     for (let i = 0; i < 12; i++) push("grass");
     while (first + lanes.length < 26) grow();
     T = rand(0, 50);
-    row = x = best = face = turn = vsq = deadT = coinN = wait = idle = sinkY = camR = camX = safeT = 0;
+    row = x = best = face = vsq = deadT = coinN = wait = sinkY = camR = camX = safeT = 0;
     hop = 1;
     squash = 1;
     dead = "";
@@ -416,8 +415,6 @@ export function create(h: Host): Game {
           if (Math.abs(x) > COL + 1.6) die("splash", "Swept away!");
         }
         if (!dead && safeT <= 0 && hop > 0.45 && (l.kind === "road" || l.kind === "rail") && deadly(l, x, T, 0.24)) {
-          const hit = l.things.find((o) => Math.abs(at(l, o, T) - x) < o.half + 0.24)!;
-          turn = l.kind === "rail" ? 1 : Math.abs(Math.abs(at(l, hit, T) - x) - hit.half) < 0.24 && hop < 1 ? 1 : 0;
           die("squash", l.kind === "rail" ? "Hit by a train" : "Flattened!");
         }
         if (row > best) {
@@ -430,7 +427,6 @@ export function create(h: Host): Game {
         }
         const pace = h.phase === "play" && best > 0 ? 0.42 + clamp(best / 200, 0, 1) * 0.55 : 0;
         camR = Math.max(camR + pace * dt, camR + (best - 0.4 - camR) * ease(3.2, dt));
-        idle += dt;
         if (camR - row > 4.6 && h.phase === "play") die("squash", "Too slow!");
       }
       while (first + lanes.length < camR + 24) grow();

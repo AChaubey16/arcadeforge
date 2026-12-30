@@ -676,6 +676,7 @@ export function create(h: Host): Game {
       st.follow(camX, camY, camZ - 5);
       st.render(dt);
       ui.clear(dt);
+      if (h.clean) return;
       if (h.phase === "play" && !won) {
         // Course map.
         const g = ui.g, w = Math.min(300, ui.w * 0.46), x0 = (ui.w - w) / 2, y0 = 66;

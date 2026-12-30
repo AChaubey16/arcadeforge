@@ -13,6 +13,8 @@ export interface Host {
   phase: Phase;
   /** True while a bot should drive: behind the start card, and when recording previews. */
   auto: boolean;
+  /** Recording a small preview: leave out maps, bars and boards. */
+  clean: boolean;
   skin: string;
   level: number;
   best: number;

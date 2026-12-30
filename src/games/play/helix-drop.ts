@@ -12,7 +12,7 @@ const A = TAU / SEG;
 const GAP = 3.1; // drop between floors
 const R0 = 0.72, R1 = 2.75, BR = 1.95, RAD = 0.34;
 const THEMES = [
-  { sky: ["#ff9ec7", "#ffe3c9"], ok: "#ffffff", ok2: "#ffc9e2", bad: "#3a1d5c", pole: "#ff5c9a" },
+  { sky: ["#ff9ec7", "#ffe3c9"], ok: "#ffffff", ok2: "#ffc9e2", bad: "#3a1d5c", pole: "#fff6fa" },
   { sky: ["#3fb8ff", "#d5f5ff"], ok: "#ffd23f", ok2: "#ffb000", bad: "#d4143a", pole: "#ffffff" },
   { sky: ["#7a4bff", "#ffb3e6"], ok: "#6ff0d0", ok2: "#34cfa8", bad: "#2a0f4f", pole: "#ffffff" },
   { sky: ["#ff8a3d", "#ffe9a8"], ok: "#2f7dff", ok2: "#5aa0ff", bad: "#5c0f1f", pole: "#fff4d6" },
@@ -414,6 +414,7 @@ export function create(h: Host): Game {
       st.follow(0, camY - 1, 0);
       st.render(dt);
       ui.clear(dt);
+      if (h.clean) return;
       if (h.phase !== "ready" && !won) {
         const w = Math.min(320, ui.w * 0.5);
         meter(ui, (ui.w - w) / 2, 58, w, 14, at / floors.length, "#ffffff", "rgba(20,16,40,.3)");

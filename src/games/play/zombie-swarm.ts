@@ -229,7 +229,7 @@ export function create(h: Host): Game {
   let zs: Z[] = [], shots: Shot[] = [], gems: { x: number; z: number; v: number; y: number; pull: number }[] = [], drops: { k: "coin" | "food" | "chest"; x: number; z: number; m: THREE.Mesh; p: Pool }[] = [];
   let rockets: { m: THREE.Mesh; x0: number; z0: number; x: number; z: number; t: number; d: number }[] = [], zaps: { m: THREE.Mesh; t: number }[] = [], rings: { m: THREE.Mesh; t: number; r: number }[] = [];
   let nums: { x: number; y: number; z: number; s: string; t: number; c: string; big: boolean }[] = [];
-  let px = 0, pz = 0, vx = 0, vz = 0, aim = 0, step = 0, t = 0, hp = 100, maxHp = 100, xp = 0, lv = 1, kills = 0, pts = 0, dead = false, safe = 0, hurtT = 0, spawnT = 0, nextBoss = 70, boss: Z | null = null, gemN = 0, gemT = 0, cardT = 0, cards: Up[] = [], queue = 0, recoil = 0, hover = -1, dronX = 0, dronZ = 0, waveN = 0;
+  let px = 0, pz = 0, vx = 0, vz = 0, aim = 0, step = 0, t = 0, hp = 100, maxHp = 100, xp = 0, lv = 1, pts = 0, dead = false, safe = 0, hurtT = 0, spawnT = 0, nextBoss = 70, boss: Z | null = null, gemN = 0, gemT = 0, cardT = 0, cards: Up[] = [], queue = 0, recoil = 0, hover = -1, dronX = 0, dronZ = 0, waveN = 0;
   let own: Partial<Record<Up, number>> = {};
   const cd: Partial<Record<Up, number>> = {};
   const lvl = (u: Up) => own[u] ?? 0;
@@ -268,7 +268,6 @@ export function create(h: Host): Game {
     if (nums.length < 34 && (big || crit || Math.random() < 0.55)) nums.push({ x: o.x + rand(-0.3, 0.3), y: 2 * KINDS[o.k].scale * 0.9, z: o.z, s: String(Math.max(1, Math.round(dmg))), t: 0.6, c: crit ? "#ffd23f" : "#ffffff", big: crit || big });
     if (o.hp > 0) return;
     const K = KINDS[o.k];
-    kills++;
     pts += K.pts;
     const c = [["#8fcf5a", "#6b5aa8"], ["#c9e05a", "#e8553f"], ["#5fae7a", "#3c4a78"], ["#b98ae0", "#d4ff3a"], ["#7fbf4f", "#ffc21a"]][o.k];
     st.bits.burst(o.x, 0.9 * K.scale, o.z, c, o.k === 4 ? 60 : o.k === 2 ? 18 : 8, o.k === 4 ? 10 : 4.5, 0.2 * Math.sqrt(K.scale), 0.6, 13);
@@ -369,7 +368,7 @@ export function create(h: Host): Game {
     cards = [];
     own = { blaster: 1 };
     for (const k of Object.keys(cd) as Up[]) delete cd[k];
-    px = pz = vx = vz = aim = step = t = xp = kills = pts = safe = hurtT = spawnT = gemN = gemT = queue = recoil = waveN = 0;
+    px = pz = vx = vz = aim = step = t = xp = pts = safe = hurtT = spawnT = gemN = gemT = queue = recoil = waveN = 0;
     hp = maxHp = 100;
     lv = 1;
     nextBoss = 70;
@@ -870,7 +869,7 @@ export function create(h: Host): Game {
         g.fillStyle = gr;
         g.fillRect(0, 0, W, H);
       }
-      if (h.phase !== "ready") {
+      if (h.phase !== "ready" && !h.clean) {
         const w = Math.min(420, W * 0.6);
         meter(ui, (W - w) / 2, 58, w, 15, xp / need(), "#4db8ff");
         if (boss) {
@@ -1043,6 +1042,7 @@ export function create(h: Host): Game {
       lamp.position.set(px + 1, 3, pz + 2.5);
       st.cam.position.set(px + 0.5, 2.7, pz + 4.6);
       st.cam.lookAt(px + 0.1, 1.05, pz - 1.4);
+      st.bits.update(9);
       st.r.render(st.scene, st.cam);
       ui.clear(0);
     },

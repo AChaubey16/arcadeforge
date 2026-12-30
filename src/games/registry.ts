@@ -20,4 +20,8 @@ export const LOADERS: Record<string, () => Promise<GameModule>> = {
   "sky-obby": () => import("./play/sky-obby"),
   "kart-cup": () => import("./play/kart-cup"),
   "zombie-swarm": () => import("./play/zombie-swarm"),
+  "penalty-stars": () => import("./play/penalty-stars"),
+  "worm-arena": () => import("./play/worm-arena"),
+  "bubble-pop": () => import("./play/bubble-pop"),
+  "donut-clicker": () => import("./play/donut-clicker"),
 };

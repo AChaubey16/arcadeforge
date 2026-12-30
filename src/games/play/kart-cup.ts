@@ -485,7 +485,7 @@ export function create(h: Host): Game {
       h.coin(2);
     }
   }
-  function use(k: Kart) {
+  function fire(k: Kart) {
     if (!k.item || k.roll > 0 || k.spin > 0) return;
     const it = k.item;
     k.uses--;
@@ -523,7 +523,7 @@ export function create(h: Host): Game {
         const next = karts.some((o) => o !== k && o.prog > k.prog && o.prog - k.prog < 60);
         const tail = karts.some((o) => o !== k && o.prog < k.prog && k.prog - o.prog < 14);
         const bend = Math.abs(at(cv, k.s + 14)) > 0.022;
-        if (k.item === "rocket" ? next && Math.random() < 0.7 : k.item === "banana" ? tail || Math.random() < 0.3 : k.item === "shield" ? Math.random() < 0.5 : !bend) use(k);
+        if (k.item === "rocket" ? next && Math.random() < 0.7 : k.item === "banana" ? tail || Math.random() < 0.3 : k.item === "shield" ? Math.random() < 0.5 : !bend) fire(k);
       }
     }
     const look2 = 7 + k.v * 0.42, bend = at(cv, k.s + look2);
@@ -557,7 +557,7 @@ export function create(h: Host): Game {
       drift = k.hold > 0.42 && Math.abs(at(cv, k.s + 6)) > 0.014;
     } else if (i.pressed && k.item) item = true;
     k.steer += (steer - k.steer) * ease(13, dt);
-    if (item) use(k);
+    if (item) fire(k);
     return { drift, brake };
   }
   function drive(k: Kart, dt: number) {
@@ -859,7 +859,7 @@ export function create(h: Host): Game {
       if (me.boost > 0) st.shake = Math.max(st.shake, 0.035);
       st.render(dt);
       ui.clear(dt);
-      if (h.phase === "ready" || h.phase === "over" || h.phase === "won") return;
+      if (h.phase === "ready" || h.phase === "over" || h.phase === "won" || h.clean) return;
       const g = ui.g, W = ui.w, H = ui.h;
       if (clock < 0 && clock > -3.05) {
         const n = Math.ceil(-clock), f = -clock - Math.floor(-clock);
