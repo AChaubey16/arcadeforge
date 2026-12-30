@@ -1267,13 +1267,20 @@ export function NeonDriftSkyline({ api }: { api: GameShellRenderProps }) {
 
       {/* Ready / Title Overlay */}
       {phase === "ready" && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-t from-[#070912]/80 via-[#070912]/30 to-transparent p-4">
-          <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden p-4">
+          <img
+            src="/images/games/neon-drift-skyline.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full scale-105 object-cover object-[center_58%] opacity-65"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#060811]/92 via-[#060811]/48 to-[#060811]/60 backdrop-blur-[1.5px]" />
+          <div className="relative z-10 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200 backdrop-blur-md">
               <Zap className="h-3 w-3" />
               Original ArcadeForge Flagship
             </span>
-            <h2 className="font-display mt-2 text-3xl font-black tracking-tight text-white drop-shadow-lg sm:text-5xl">
+            <h2 className="font-display mt-2 text-3xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
               NEON DRIFT: SKYLINE
             </h2>
             <p className="mt-1.5 text-xs font-medium text-slate-200/90 sm:text-sm">
@@ -1307,7 +1314,7 @@ export function NeonDriftSkyline({ api }: { api: GameShellRenderProps }) {
 
           {/* Car Skin Garage Drawer */}
           {showGarage && (
-            <div className="mt-5 grid w-full max-w-2xl grid-cols-2 gap-2.5 rounded-2xl border border-white/15 bg-[#0D1020]/92 p-3.5 backdrop-blur-xl sm:grid-cols-4">
+            <div className="relative z-10 mt-5 grid w-full max-w-2xl grid-cols-2 gap-2.5 rounded-2xl border border-white/15 bg-[#0D1020]/94 p-3.5 backdrop-blur-xl sm:grid-cols-4">
               {CAR_SKINS.map((skin) => {
                 const unlocked = save.unlockedSkins.includes(skin.id);
                 const selected = save.selectedSkin === skin.id;

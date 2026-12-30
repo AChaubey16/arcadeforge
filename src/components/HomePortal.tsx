@@ -41,9 +41,13 @@ export function HomePortal() {
   }, [searchQuery, selectedCategory]);
 
   const flagship = GAMES[0]; // Neon Drift: Skyline
-  const quickHits = GAMES.slice(1, 5); // Blocky Neon Blast, Troll Trap Dash, Orbital Slice, Velocity Tunnel 3D
+  const quickHits = [
+    GAMES.find((g) => g.slug === "juicy-fruit-merge")!,
+    GAMES.find((g) => g.slug === "void-hole-io")!,
+    GAMES.find((g) => g.slug === "subway-dash-neon")!,
+    GAMES.find((g) => g.slug === "monster-ramp-jump")!,
+  ];
   const playableGames = GAMES.filter((g) => g.playable);
-  const upcomingGames = GAMES.filter((g) => !g.playable);
   const activeCategoryMeta = CATEGORIES.find((c) => c.id === selectedCategory) || CATEGORIES[0];
 
   return (
@@ -151,7 +155,7 @@ export function HomePortal() {
                 Top Picks &amp; Arcade Bento
               </h2>
               <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
-                {playableGames.length} playable · {upcomingGames.length} coming soon
+                {playableGames.length} games · all playable now
               </span>
             </div>
 
