@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bopzi
 
-## Getting Started
+Free browser games. A static Next.js site: every page is pre-rendered, every game runs on the visitor's device, and nothing is stored on a server.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build` writes the finished site to `out/`, which Cloudflare serves (see `wrangler.jsonc`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Settings
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set these as build-time environment variables. All are optional.
 
-## Learn More
+| Name | What it does |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The site's real address, used in share links and the sitemap |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Shown on the contact page |
+| `NEXT_PUBLIC_ADSENSE_PUB_ID` | `ca-pub-…`. Turns on the cookie question, ads between runs and "watch to continue". Without it no ad code loads |
 
-To learn more about Next.js, take a look at the following resources:
+## Where things are
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/data/games.ts`: the catalogue. Titles, text, controls, categories and looks. Home page order is the order here.
+- `src/games/play/`: one file per game.
+- `src/games/kit/`: what the games share. Frame loop, input, synthesised sound, 2D and 3D helpers.
+- `src/games/registry.ts`: maps a slug to its file, so each game downloads only when opened.
+- `src/components/GameFrame.tsx`: start screen, levels, looks, pause and results around every game.
+- `public/_redirects`: sends the previous site's game addresses to the closest new game.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Add a game
 
-## Deploy on Vercel
+1. Write `src/games/play/<slug>.ts` exporting `create(host)` and `music`. `wave-dash.ts` is a short 2D example and `slope-rush.ts` a 3D one. While `host.auto` is true the game should play itself, which drives the live start screen and the previews.
+2. Add it to `registry.ts` and `games.ts`.
+3. With the dev server running, make its cover and hover clip: `node scripts/capture.mjs http://localhost:3000 <slug>`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`node scripts/solve-oops.ts` proves every Oops Level can be finished and must be rerun after changing one.

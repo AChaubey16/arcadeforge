@@ -1,25 +1,13 @@
 import type { MetadataRoute } from "next";
-import { GAMES, SITE_URL } from "@/data/games";
+import { CATEGORIES, GAMES, SITE_URL, wide } from "@/data/games";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date("2026-12-29T00:00:00.000Z");
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
-    { url: `${SITE_URL}/about/`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE_URL}/privacy-policy/`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/terms/`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/contact/`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+  return [
+    { url: `${SITE_URL}/`, priority: 1 },
+    ...GAMES.map((g) => ({ url: `${SITE_URL}/play/${g.slug}/`, priority: 0.9, images: [SITE_URL + wide(g.slug)] })),
+    ...CATEGORIES.map((c) => ({ url: `${SITE_URL}/c/${c.id}/`, priority: 0.7 })),
+    ...["about", "contact", "privacy-policy", "terms"].map((p) => ({ url: `${SITE_URL}/${p}/`, priority: 0.3 })),
   ];
-
-  const gameRoutes: MetadataRoute.Sitemap = GAMES.map((game) => ({
-    url: `${SITE_URL}/play/${game.slug}/`,
-    lastModified: now,
-    changeFrequency: game.playable ? "weekly" : "monthly",
-    priority: game.featuredSize === "2x2" ? 0.95 : game.playable ? 0.9 : 0.7,
-  }));
-
-  return [...staticRoutes, ...gameRoutes];
 }

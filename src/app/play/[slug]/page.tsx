@@ -1,110 +1,97 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GamePlayerClient } from "@/components/GamePlayerClient";
-import { GAMES, getGameBySlug, getRelatedGames, SITE_NAME, SITE_URL } from "@/data/games";
+import { GameFrame } from "@/components/GameFrame";
+import { Tile } from "@/components/Tile";
+import { CATEGORIES, GAMES, SITE_URL, getGame, related, wide } from "@/data/games";
 
-export function generateStaticParams() {
-  return GAMES.map((game) => ({ slug: game.slug }));
+export const dynamicParams = false;
+export const generateStaticParams = () => GAMES.map((g) => ({ slug: g.slug }));
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const g = getGame((await params).slug);
+  if (!g) return {};
+  const title = `${g.title}: play free online`;
+  const description = `${g.tagline} Free in your browser on phone or computer, no download.`;
+  const url = `/play/${g.slug}/`;
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, images: [{ url: wide(g.slug), width: 1200, height: 630 }] } };
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const game = getGameBySlug(slug);
-  if (!game) {
-    return { title: "Game Not Found" };
-  }
-
-  const canonicalUrl = `${SITE_URL}/play/${game.slug}/`;
-  return {
-    title: `${game.title} — Play Free Online`,
-    description: game.description,
-    keywords: [game.title, game.category, ...game.tags, "html5 game", "play free online"],
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      type: "website",
-      url: canonicalUrl,
-      siteName: SITE_NAME,
-      title: `${game.title} | Play Free on ${SITE_NAME}`,
-      description: game.description,
-      images: [
-        {
-          url: `${SITE_URL}/images/games/${game.slug}.jpg`,
-          alt: game.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${game.title} — Play Free on ${SITE_NAME}`,
-      description: game.shortTagline,
-      images: [`${SITE_URL}/images/games/${game.slug}.jpg`],
-    },
-  };
-}
-
-export default async function PlayGamePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const game = getGameBySlug(slug);
-  if (!game) {
-    notFound();
-  }
-
-  const relatedGames = getRelatedGames(game, 4);
-
-  const jsonLd = {
+export default async function PlayPage({ params }: Props) {
+  const g = getGame((await params).slug);
+  if (!g) notFound();
+  const url = `${SITE_URL}/play/${g.slug}/`;
+  const ld = {
     "@context": "https://schema.org",
     "@type": "VideoGame",
-    name: game.title,
-    description: game.description,
-    url: `${SITE_URL}/play/${game.slug}/`,
-    genre: game.category,
-    applicationCategory: "Game",
-    operatingSystem: "Any (Web Browser)",
-    gamePlatform: ["Web Browser", "Desktop", "Mobile"],
+    name: g.title,
+    description: g.tagline,
+    url,
+    image: SITE_URL + wide(g.slug),
+    genre: g.cats.map((c) => CATEGORIES.find((q) => q.id === c)!.name),
     playMode: "SinglePlayer",
-    inLanguage: "en",
-    isAccessibleForFree: true,
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
-    author: {
-      "@type": "Organization",
-      name: SITE_NAME,
-    },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: game.rating,
-      bestRating: "5",
-      worstRating: "1",
-      ratingCount: "1240",
-    },
+    gamePlatform: "Web browser",
+    applicationCategory: "Game",
+    operatingSystem: "Any",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
   };
-
+  const others = related(g, 12);
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <GamePlayerClient game={game} relatedGames={relatedGames} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <div className="play">
+        <GameFrame key={g.slug} game={g} />
+        <aside className="side" aria-label="More games">
+          {others.slice(0, 10).map((o) => (
+            <Tile key={o.slug} game={o} />
+          ))}
+        </aside>
+      </div>
+      <div className="mt-8 grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section className="prose">
+          <h2 style={{ marginTop: 0 }}>{g.tagline}</h2>
+          {g.about.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <p className="flex flex-wrap gap-2">
+            {g.cats.map((c) => (
+              <Link key={c} href={`/c/${c}/`} className="chip" style={{ background: "var(--card)", textDecoration: "none" }}>
+                {CATEGORIES.find((q) => q.id === c)!.name}
+              </Link>
+            ))}
+          </p>
+        </section>
+        <section className="prose">
+          <h2 style={{ marginTop: 0 }}>Controls</h2>
+          <dl className="mb-4 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 font-medium">
+            {g.controls.map((c) => (
+              <div key={c.keys} className="contents">
+                <dt>
+                  <kbd>{c.keys}</kbd>
+                </dt>
+                <dd>{c.does}</dd>
+              </div>
+            ))}
+            <dt>
+              <kbd>Touch</kbd>
+            </dt>
+            <dd>{g.touch}</dd>
+          </dl>
+          <h2>Tips</h2>
+          <ul>
+            {g.tips.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <h2 className="mb-4 mt-10 text-3xl">Play next</h2>
+      <div className="shelf">
+        {others.map((o) => (
+          <Tile key={o.slug} game={o} />
+        ))}
+      </div>
     </>
   );
 }
