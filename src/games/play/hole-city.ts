@@ -1,4 +1,4 @@
-import { Stage, THREE, bake, ball, bendable, box, carGeo, cyl, light, mat, mesh, rock, slab, soft, tex, towerGeo, treeGeo } from "../kit/three";
+import { Stage, THREE, bake, ball, bendable, box, carGeo, cyl, light, lite, mat, mesh, rock, slab, soft, tex, towerGeo, treeGeo } from "../kit/three";
 import { clamp, ease, pick, rand, seeded, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -19,7 +19,6 @@ interface Def {
 }
 interface Item {
   d: number;
-  i: number;
   x: number;
   z: number;
   y: number;
@@ -102,7 +101,7 @@ export function create(h: Host): Game {
 
   const person = (c: string, l: string) => bake([soft(0.42, 0.55, 0.3, 0.12, c, [0, 0.85, 0]), ball(0.22, "#f3c19b", [0, 1.35, 0]), ball(0.23, l, [0, 1.42, 0.03], [1, 0.8, 1]), soft(0.16, 0.6, 0.2, 0.07, l, [-0.11, 0.3, 0]), soft(0.16, 0.6, 0.2, 0.07, l, [0.11, 0.3, 0])]);
   const house = (w: string, r: string) => bake([soft(7, 4.2, 6, 0.12, w, [0, 2.1, 0]), slab([[-3.9, 4], [3.9, 4], [0, 7]], 7.8, 0.12, r).rotateY(Math.PI / 2), box(1.2, 2.2, 0.1, "#7a4a2b", [0, 1.1, 3.03]), box(1.4, 1.3, 0.1, "#bfe6ff", [-2.1, 2.3, 3.03]), box(1.4, 1.3, 0.1, "#bfe6ff", [2.1, 2.3, 3.03]), box(1, 2, 1, "#b5654a", [2, 6.2, -1])]);
-  const defs: Def[] = [
+  const defs: Def[] = lite(() => [
     { g: bake([cyl(0.05, 0.26, 0.7, 10, "#ff7a1a", [0, 0.38, 0]), cyl(0.14, 0.19, 0.16, 10, "#ffffff", [0, 0.42, 0]), box(0.6, 0.08, 0.6, "#ff7a1a", [0, 0.04, 0])]), r: 0.3, pts: 1, h: 0.8 },
     { g: person("#ff5a36", "#3a2a5c"), r: 0.32, pts: 2, h: 1.6 },
     { g: person("#2f8bff", "#5c3a1c"), r: 0.32, pts: 2, h: 1.6 },
@@ -123,7 +122,7 @@ export function create(h: Host): Game {
     { g: towerGeo(8, 14, 8, "#ff9d7a", "#fff0b8", "#ffffff", 1), r: 5.4, pts: 130, h: 15 },
     { g: towerGeo(8, 19, 8, "#7fc8d8", "#fff0b8", "#ffffff", 3), r: 5.4, pts: 160, h: 20 },
     { g: towerGeo(12, 25, 12, "#c9b6f2", "#fff0b8", "#ffffff", 4), r: 8, pts: 300, h: 26 },
-  ];
+  ]);
   const CAP = defs.map((d) => (d.r < 1.5 ? 170 : d.r < 3 ? 60 : 24));
   const inst = defs.map((d, i) => {
     const m = new THREE.InstancedMesh(d.g, d.h > 4 ? seeThrough : mat.solid, CAP[i]);
@@ -136,12 +135,25 @@ export function create(h: Host): Game {
   const cells = new Map<number, Item[]>();
   const cell = (x: number, z: number) => Math.floor((x + 200) / 9) * 1000 + Math.floor((z + 200) / 9);
   const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3();
-  const place = (o: Item) => {
-    if (o.gone) m4.makeScale(0, 0, 0);
-    else m4.compose(pv.set(o.x, o.y, o.z), q.setFromEuler(e.set(o.tx, o.ry, o.tz)), sv.setScalar(o.s));
-    inst[o.d].setMatrixAt(o.i, m4);
-    inst[o.d].instanceMatrix.needsUpdate = true;
-  };
+  const view = new THREE.Frustum(), orb = new THREE.Sphere();
+  /** Hand the GPU only what the camera can see, plus a margin for shadows falling into view. */
+  function cull() {
+    st.cam.updateMatrixWorld();
+    view.setFromProjectionMatrix(m4.multiplyMatrices(st.cam.projectionMatrix, st.cam.matrixWorldInverse));
+    const n = inst.map(() => 0);
+    for (const o of items) {
+      if (o.gone) continue;
+      const d = defs[o.d];
+      orb.center.set(o.x, o.y + d.h / 2, o.z);
+      orb.radius = d.r * 1.3 + d.h * 0.9;
+      if (!view.intersectsSphere(orb)) continue;
+      inst[o.d].setMatrixAt(n[o.d]++, m4.compose(pv.set(o.x, o.y, o.z), q.setFromEuler(e.set(o.tx, o.ry, o.tz)), sv.setScalar(o.s)));
+    }
+    inst.forEach((m, i) => {
+      m.count = n[i];
+      m.instanceMatrix.needsUpdate = true;
+    });
+  }
 
   const wallMat = new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: "varying float y; void main(){ y=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "uniform vec3 c; varying float y; void main(){ gl_FragColor=vec4(mix(vec3(.012,.012,.03), c, smoothstep(-.55,.5,y)*.75),1.); \n#include <colorspace_fragment>\n}", uniforms: { c: { value: new THREE.Color() } } });
   const cylG = new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), ringG = new THREE.RingGeometry(0.97, 1.12, 64).rotateX(-Math.PI / 2), botG = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
@@ -191,7 +203,8 @@ export function create(h: Host): Game {
     const n = defs.map(() => 0);
     const add = (d: number, x: number, z: number, ry = 0, s = 1) => {
       if (n[d] >= CAP[d] || Math.abs(x) > HALFM - 1 || Math.abs(z) > HALFM - 1) return;
-      const o: Item = { d, i: n[d]++, x, z, y: 0, ry, tx: 0, tz: 0, vy: 0, by: null, gone: false, s };
+      n[d]++;
+      const o: Item = { d, x, z, y: 0, ry, tx: 0, tz: 0, vy: 0, by: null, gone: false, s };
       items.push(o);
       const k = cell(x, z);
       if (!cells.has(k)) cells.set(k, []);
@@ -220,11 +233,6 @@ export function create(h: Host): Game {
       if (d) add(d, flip ? b : a, flip ? a : b, flip ? (k ? Math.PI / 2 : -Math.PI / 2) : k ? 0 : Math.PI);
       else for (let c = 0; c < 4; c++) add(0, flip ? b + c * 0.95 : a, flip ? a : b + c * 0.95);
     }
-    inst.forEach((m) => {
-      m4.makeScale(0, 0, 0);
-      for (let i = 0; i < m.count; i++) m.setMatrixAt(i, m4);
-    });
-    items.forEach(place);
   }
   function reset() {
     holes.forEach((o) => {
@@ -377,7 +385,6 @@ export function create(h: Host): Game {
             }
           }
         }
-        place(it);
       }
       for (const a of holes) for (const b of holes) {
         if (a === b || a.dead || b.dead || a.r < b.r * 1.1) continue;
@@ -441,6 +448,7 @@ export function create(h: Host): Game {
         sc.updateProjectionMatrix();
       }
       st.follow(cx, 0, cz - 4);
+      cull();
       st.render(dt);
     },
     poster() {
@@ -453,7 +461,6 @@ export function create(h: Host): Game {
         if (it.gone) continue;
         const d = Math.hypot(it.x - me.x, it.z - me.z);
         if (d < 6.3) it.gone = true;
-        place(it);
       }
       const add = (d: number, x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
         const m = mesh(defs[d].g);
@@ -475,6 +482,7 @@ export function create(h: Host): Game {
       this.draw(0);
       st.cam.position.set(me.x + 1.5, 13.5, me.z + 14.5);
       st.cam.lookAt(me.x, 0.4, me.z - 1.6);
+      cull();
       st.r.render(st.scene, st.cam);
     },
     resize: (w, hh, d) => st.resize(w, hh, d),

@@ -89,6 +89,8 @@ export function GameFrame({ game }: { game: GameItem }) {
     let dead = false;
     let r: Runner | null = null;
     sound.init();
+    // Closing the tab mid-run should not cost anyone their coins.
+    window.addEventListener("pagehide", bank);
     void Promise.all([import("@/games/kit/runner"), LOADERS[slug](), document.fonts?.ready])
       .then(([{ Runner }, mod]) => {
         if (dead || !stage.current) return;
@@ -108,6 +110,7 @@ export function GameFrame({ game }: { game: GameItem }) {
       });
     return () => {
       dead = true;
+      window.removeEventListener("pagehide", bank);
       bank();
       r?.destroy();
       run.current = null;

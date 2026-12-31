@@ -32,6 +32,7 @@ export class Runner implements Host {
   sound = sound;
   phase: Phase = "ready";
   auto = true;
+  clean = false;
   skin = "";
   level = 1;
   best = 0;
