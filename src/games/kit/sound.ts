@@ -9,7 +9,7 @@ export interface Track {
   chords: number[];
   /** Lead pattern over 16 steps: chord-tone index, or -1 for a rest. */
   lead: number[];
-  beat?: "four" | "break" | "soft";
+  beat?: "four" | "break" | "soft" | "none";
 }
 
 const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
@@ -68,7 +68,8 @@ export class Sound {
 
   tone(f: number, dur: number, o: { type?: OscillatorType; vol?: number; to?: number; at?: number; bus?: "music" } = {}) {
     const c = this.ctx;
-    if (!c || c.state !== "running") return;
+    // Too far away to hear. A ramp to zero would also throw.
+    if (!c || c.state !== "running" || (o.vol ?? 1) < 0.0005) return;
     const t = o.at ?? c.currentTime;
     const osc = c.createOscillator();
     const g = c.createGain();
@@ -84,7 +85,8 @@ export class Sound {
   }
   noise(dur: number, o: { f?: number; to?: number; q?: number; vol?: number; at?: number; type?: BiquadFilterType; bus?: "music" } = {}) {
     const c = this.ctx;
-    if (!c || c.state !== "running") return;
+    // Too far away to hear. A ramp to zero would also throw.
+    if (!c || c.state !== "running" || (o.vol ?? 1) < 0.0005) return;
     const t = o.at ?? c.currentTime;
     const s = c.createBufferSource();
     s.buffer = this.noiseBuf;
@@ -185,11 +187,17 @@ export class Sound {
       const chord = tr.chords[Math.floor(this.step / 16) % tr.chords.length];
       const at = this.next;
       const beat = tr.beat ?? "four";
-      if (beat === "four" ? s % 4 === 0 : beat === "break" ? s === 0 || s === 6 || s === 10 : s === 0 || s === 8)
+      // "none" is a bare drone with the odd high note, for games that want quiet.
+      if (beat === "none") {
+        if (s === 0) {
+          this.tone(hz(tr.root + deg(chord)), len * 17, { type: "sawtooth", vol: 0.07, at, bus: "music" });
+          this.tone(hz(tr.root + deg(chord)) * 1.012, len * 17, { type: "triangle", vol: 0.2, at, bus: "music" });
+        }
+      } else if (beat === "four" ? s % 4 === 0 : beat === "break" ? s === 0 || s === 6 || s === 10 : s === 0 || s === 8)
         this.tone(140, 0.16, { type: "sine", vol: 0.7, to: 42, at, bus: "music" });
-      if (beat !== "soft" && (s === 4 || s === 12)) this.noise(0.13, { f: 1900, type: "bandpass", vol: 0.4, at, bus: "music" });
-      if (s % 4 === 2 || (beat === "break" && s % 2 === 1)) this.noise(0.035, { f: 7500, type: "highpass", vol: 0.16, at, bus: "music" });
-      if (s % 4 !== 0 ? s % 2 === 0 : beat === "soft") this.tone(hz(tr.root + deg(chord)), len * 1.7, { type: "sawtooth", vol: 0.16, at, bus: "music" });
+      if (beat !== "none" && beat !== "soft" && (s === 4 || s === 12)) this.noise(0.13, { f: 1900, type: "bandpass", vol: 0.4, at, bus: "music" });
+      if (beat !== "none" && (s % 4 === 2 || (beat === "break" && s % 2 === 1))) this.noise(0.035, { f: 7500, type: "highpass", vol: 0.16, at, bus: "music" });
+      if (beat !== "none" && (s % 4 !== 0 ? s % 2 === 0 : beat === "soft")) this.tone(hz(tr.root + deg(chord)), len * 1.7, { type: "sawtooth", vol: 0.16, at, bus: "music" });
       const l = tr.lead[(this.step + (Math.floor(this.step / 32) % 2) * 2) % tr.lead.length];
       if (l >= 0) this.tone(hz(tr.root + 24 + deg(chord + l * 2)), len * 2.4, { type: "triangle", vol: 0.24, at, bus: "music" });
       this.next += len;
