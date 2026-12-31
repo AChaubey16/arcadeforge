@@ -338,11 +338,12 @@ export function create(h: Host): Game {
       S.add(m);
       logs.push({ x: px, z: pz, m, t: 0 });
     }
-    for (let i = 0; i < (L < 4 ? 1 : L < 8 ? 2 : 3); i++) {
+    for (let i = 0; i < (L < 4 ? 1 : L < 9 ? 2 : 3); i++) {
       const b = new Long(), [px, pz] = free(R, 20, EDGE - 4, 0.8, beasts, 14);
       b.x = px;
       b.z = pz;
-      b.wait = (L === 1 ? 14 : 8) + i * 9;
+      // The third one turns up late, once you have found your feet.
+      b.wait = (L === 1 ? 14 : 8) + (i < 2 ? i * 9 : 50);
       b.yaw = R() * 6;
       S.add(b.root);
       beasts.push(b);
@@ -436,7 +437,7 @@ export function create(h: Host): Game {
     const want = hunted ? Math.atan2(-(near.x - x), -(near.z - z)) : Math.atan2(-ix, -iz);
     if (ix || iz || hunted) aim += Math.atan2(Math.sin(want - aim), Math.cos(want - aim)) * ease(8, dt);
   }
-  const burnTime = () => 84 - h.level * 3.6;
+  const burnTime = () => 84 - Math.min(h.level, 7) * 3.6 - Math.max(0, h.level - 7) * 1.5;
   function read(dt: number) {
     const i = h.input;
     ix = i.axis;
@@ -693,7 +694,7 @@ export function create(h: Host): Game {
             }
           } else {
             b.seen = Math.max(0, b.seen - dt * 0.25);
-            v = (3.15 + L * 0.13) * (out ? 1.5 : 1);
+            v = (3.15 + Math.min(L, 7) * 0.13) * (out ? 1.5 : 1);
           }
           if (warm && d > 4) {
             // Pace around the edge of the light.
@@ -715,7 +716,7 @@ export function create(h: Host): Game {
           gz = b.z - dz;
           if (b.wait <= 0) {
             b.mood = "tree";
-            b.wait = rand(7, 12) - L * 0.45;
+            b.wait = rand(7, 12) - Math.min(L, 7) * 0.45;
           }
         }
         b.v += (v - b.v) * ease(v > b.v ? 5 : 14, dt);
