@@ -33,4 +33,7 @@ export const LOADERS: Record<string, () => Promise<GameModule>> = {
   "moto-flip": () => import("./play/moto-flip"),
   "potion-sort": () => import("./play/potion-sort"),
   "bullet-pause": () => import("./play/bullet-pause"),
+  "odd-hours": () => import("./play/odd-hours"),
+  "miss-hush": () => import("./play/miss-hush"),
+  "last-ember": () => import("./play/last-ember"),
 };

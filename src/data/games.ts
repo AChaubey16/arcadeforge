@@ -37,7 +37,7 @@ export interface GameItem {
   skins: Skin[];
 }
 
-export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual";
+export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual" | "horror";
 export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: string }[] = [
   { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: cricket, football, karts, zombies, slow-motion shootouts and a very hungry hole.", color: "#2fa8ff" },
   { id: "driving", name: "Driving", blurb: "Free driving games: race karts, loop a dirt bike, weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
@@ -47,6 +47,7 @@ export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: s
   { id: "action", name: "Action", blurb: "Free action games: slow-motion shootouts, zombie swarms, worm arenas, bike stunts and car chases.", color: "#ff3d6e" },
   { id: "sports", name: "Sports", blurb: "Free sports games: 3D cricket, gully cricket, five-a-side football, basketball, pool, mini golf and penalty shootouts.", color: "#12a5a0" },
   { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: potions, pool, donuts, bubbles, fruit and blocks.", color: "#e868b0" },
+  { id: "horror", name: "Horror", blurb: "Free horror games that are spooky, not gory: a night watch where things move, a house with someone in it, and a forest that hates the light.", color: "#7a3ff2" },
 ];
 
 const s = (id: string, name: string, cost: number, a: string, b: string): Skin => ({ id, name, cost, colors: [a, b] });
@@ -126,13 +127,40 @@ export const GAMES: GameItem[] = [
     search: "water sort color sort colour puzzle liquid ball sort bottle tubes", skins: [s("cork", "Cork", 0, "#c98a4a", "#8a5a2c"), s("ruby", "Ruby", 150, "#ff4f7b", "#a8204a"), s("jade", "Jade", 350, "#2fd3a0", "#12805e"), s("gold", "Gold", 900, "#ffd23f", "#c98a12")],
   },
   {
-    slug: "zombie-swarm", title: "Zombie Swarm", cats: ["3d", "action"], color: "#6b4fd8", unit: "points",
+    slug: "zombie-swarm", title: "Zombie Swarm", cats: ["3d", "action", "horror"], color: "#6b4fd8", unit: "points",
     tagline: "You move. The guns take care of the rest.",
     about: ["They come from every side and they do not stop. Your weapons fire by themselves, so all you do is keep moving, scoop up the crystals and pick an upgrade every time you level up.", "Stack lightning, blades, rockets and a helper drone into something silly, then see if the bosses agree."],
     controls: [{ keys: "WASD / arrows", does: "Move" }, { keys: "1 2 3 or click", does: "Pick an upgrade" }],
     touch: "Drag anywhere to move. Tap a card to pick an upgrade.",
     tips: ["Circle the swarm instead of running from it.", "Two weapons at high level beat five at low level.", "Bosses drop a chest. It is worth the risk."],
     search: "zombie survivor io vampire survivors horde shooter roguelike", skins: [s("rookie", "Rookie", 0, "#2f8bff", "#ffd23f"), s("ranger", "Ranger", 150, "#3da34c", "#ff9f1c"), s("neon", "Neon", 400, "#ff4f9a", "#6ff7ff"), s("hazard", "Hazard", 1000, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "last-ember", title: "Last Ember", cats: ["horror", "3d", "action"], color: "#e0641f", unit: "points", levels: 9,
+    tagline: "Feed the fire. Find your friends. Mind the trees.",
+    about: ["Your friends wandered off, it is getting dark, and the campfire is the only thing keeping the Long Ones away. They look exactly like trees until they start walking.", "They stop dead while your torch is on them, but the battery will not last forever. Gather logs, follow the lanterns and lead everyone back before the fire burns out."],
+    controls: [{ keys: "WASD / arrows", does: "Walk" }, { keys: "Mouse", does: "Aim your torch" }],
+    touch: "Left thumb walks, right thumb aims the torch. Without a right thumb it points where you walk.",
+    tips: ["Hold your light on a Long One for a couple of seconds and it gives up.", "The torch only charges by the fire.", "Warm lanterns are friends. The green ones that flicker are not."],
+    search: "horror scary 99 nights in the forest campfire survival woods monster slender camp dark", skins: [s("rust", "Rust", 0, "#e0562f", "#ffd98a"), s("moss", "Moss", 120, "#4f9a4a", "#ffe9b0"), s("plum", "Plum", 300, "#a04fc0", "#ffc9f0"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "miss-hush", title: "Miss Hush", cats: ["horror", "3d", "action"], color: "#c2314a", unit: "points", levels: 9,
+    tagline: "She hears everything. Find the keys and get out.",
+    about: ["You are locked in an old house with Miss Hush, who cannot stand noise. The keys to the front door are scattered through the rooms, and every footstep tells her where you are.", "Tiptoe when she is close, hide in a wardrobe when she is closer, and drop a wind-up duck when there is no time left for either."],
+    controls: [{ keys: "WASD + mouse", does: "Walk and look" }, { keys: "Shift", does: "Run (loud)" }, { keys: "C", does: "Tiptoe" }, { keys: "E", does: "Hide in a wardrobe, or climb out" }, { keys: "Q", does: "Drop a noisy toy" }],
+    touch: "Left thumb walks: a little push tiptoes, a long push runs. Right thumb looks around. Buttons appear for hiding and toys.",
+    tips: ["If you can hear her humming, stop running.", "A wardrobe only works if she did not see you climb in.", "Drop the duck in one room and leave through the other door."],
+    search: "horror scary granny escape house hide and seek teacher haunted keys evil nun neighbor stealth", skins: [s("brass", "Brass", 0, "#d9a441", "#ffe9b8"), s("ruby", "Ruby", 120, "#c93b52", "#ffc9b0"), s("frost", "Frost", 300, "#4aa3d9", "#d4f0ff"), s("violet", "Violet", 800, "#7a4ff0", "#e6ccff")],
+  },
+  {
+    slug: "odd-hours", title: "Odd Hours", cats: ["horror", "3d", "puzzle"], color: "#6a4bb8", unit: "points", levels: 9,
+    tagline: "Watch the cameras. Something in there just moved.",
+    about: ["You are the night guard, and all you have is a wall of cameras. Learn the rooms before midnight, because after that things start to change: a chair floats, a portrait stares back, a doll turns up that was never there.", "Tap whatever is wrong to put it right. Leave too much of it alone and the dread fills up, and then something comes to see you."],
+    controls: [{ keys: "← → or 1 to 5", does: "Switch camera" }, { keys: "Click", does: "Report the odd thing" }, { keys: "Space", does: "Look at an old photo of the room" }],
+    touch: "Swipe or tap a room name to switch camera. Tap the thing that looks wrong.",
+    tips: ["Things only change in rooms you are not watching, so keep moving.", "Not sure? The old photo shows the room as it should be. You get three a night.", "A tall dark shape comes closer every few seconds. Tap it before anything else."],
+    search: "horror scary anomaly observation duty cameras night guard five nights spot the difference spooky", skins: [s("slate", "Slate", 0, "#2a3040", "#7ff0a8"), s("cherry", "Cherry", 120, "#8f2f3c", "#ffd98a"), s("mint", "Mint", 300, "#3f8f80", "#ffffff"), s("gold", "Gold", 800, "#d9a441", "#2a1c10")],
   },
   {
     slug: "pool-king", title: "Pool King", cats: ["sports", "puzzle", "casual"], color: "#1f9d63", unit: "points", levels: 10,
