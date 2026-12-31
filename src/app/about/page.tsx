@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { GAMES, SITE_NAME } from "@/data/games";
 
 export const metadata: Metadata = { title: "About", description: `What ${SITE_NAME} is and how it works.`, alternates: { canonical: "/about/" } };

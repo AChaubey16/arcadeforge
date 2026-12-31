@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SITE_NAME } from "@/data/games";
 
 export const metadata: Metadata = { title: "Terms", description: `The rules for using ${SITE_NAME}.`, alternates: { canonical: "/terms/" } };

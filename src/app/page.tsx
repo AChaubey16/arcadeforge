@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { CatIcon } from "@/components/CatIcon";
 import { Mine } from "@/components/Mine";
 import { Tile } from "@/components/Tile";

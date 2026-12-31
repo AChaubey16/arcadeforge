@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Heart } from "lucide-react";
 import { useState } from "react";
 import { cover, preview, type GameItem } from "@/data/games";
