@@ -126,6 +126,15 @@ export const GAMES: GameItem[] = [
     search: "golf mini golf minigolf putt putting hole windmill crazy golf", skins: [s("white", "White", 0, "#ffffff", "#b8c4d8"), s("cherry", "Cherry", 120, "#ff4f5e", "#ffffff"), s("lemon", "Lemon", 300, "#ffe14a", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#ffffff")],
   },
   {
+    slug: "moto-flip", title: "Moto Flip", cats: ["3d", "driving", "skill", "action"], color: "#ff5a36", unit: "points", levels: 15,
+    tagline: "Loops, saws and dynamite. Keep it upright.",
+    about: ["Ride a dirt bike through canyons, jungle and a neon city full of traps. Lean in the air to land clean, and flip for time off the clock.", "Crash as often as you like: checkpoints put you straight back on the bike."],
+    controls: [{ keys: "↑ / Space", does: "Gas" }, { keys: "← →", does: "Lean back and forward" }, { keys: "↓", does: "Brake" }],
+    touch: "Two lean buttons on the left, gas and brake on the right.",
+    tips: ["Land with both wheels at once to keep your speed.", "Every full flip takes a second off your time.", "Saws and hammers keep a steady beat. Wait for the gap."],
+    search: "moto bike motorbike dirt bike stunt x3m trials motocross race", skins: [s("ember", "Ember", 0, "#ff5a36", "#ffd23f"), s("volt", "Volt", 150, "#2f6df6", "#d4ff3a"), s("jade", "Jade", 350, "#12b886", "#ffffff"), s("gold", "Gold", 900, "#ffc21a", "#23212e")],
+  },
+  {
     slug: "zombie-swarm", title: "Zombie Swarm", cats: ["3d", "action"], color: "#6b4fd8", unit: "points",
     tagline: "You move. The guns take care of the rest.",
     about: ["They come from every side and they do not stop. Your weapons fire by themselves, so all you do is keep moving, scoop up the crystals and pick an upgrade every time you level up.", "Stack lightning, blades, rockets and a helper drone into something silly, then see if the bosses agree."],
