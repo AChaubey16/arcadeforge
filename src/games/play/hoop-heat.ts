@@ -478,7 +478,7 @@ export function create(h: Host): Game {
       trail.forEach((p, i) => {
         const k = 1 - i / 26;
         fire.setMatrixAt(i, m4.compose(p, q0, s3.setScalar(k * (hot() ? 1.3 : 0.7))));
-        fire.setColorAt(i, hot() ? col.setRGB(1, 0.25 + k * 0.45, k * 0.12) : col.setRGB(0.12 * k, 0.1 * k, 0.12 * k));
+        fire.setColorAt(i, hot() ? col.setRGB(0.42, 0.06 + k * 0.13, 0.01) : col.setRGB(0.08 * k, 0.07 * k, 0.08 * k));
       });
       fire.count = trail.length;
       fire.instanceMatrix.needsUpdate = true;

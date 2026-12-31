@@ -1,4 +1,4 @@
-import { Kid, Stage, THREE, bake, ball, box, cyl, lite, mat, mesh, soft, type V3 } from "../kit/three";
+import { Kid, Stage, THREE, bake, box, lite, mat, mesh, soft, type V3 } from "../kit/three";
 import { Overlay, meter } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { Crowd, boards, crouch, floodlight, grass, idle, outfit, party, reach, stand, turnTo } from "../kit/stadium";
@@ -121,8 +121,9 @@ export function create(h: Host): Game {
   /* match state */
   let meBat = true, first: Inn, second: Inn | null = null, ph: Ph = "wait", tm = 0, t = 0, d: Delivery = delivery(0, -5, 1), pressAt = -1, aim = 0, loft = true, said = "", call: Call | "" = "", callT = 0;
   let path: { p: THREE.Vector3; hit: boolean }[] = [], res: { type: "four" | "six" | "catch" | "field" | "none"; t: number; who: Man | null; runs: number } = { type: "none", t: 0, who: null, runs: 0 };
-  let v = new THREE.Vector3(), back = 0, ran = 0, cheer = 0, big = "", bigT = 0, bigC = "#ffffff", over = false, umpT = 0, umpS = "", cheerT = 0;
-  let mx = 0, mz = -5, curl = 0, pace = 0, stopAt = 0, seen: number[] = [], runT = 1.35, bot = 0, away = 0, introT = 0;
+  let v = new THREE.Vector3(), back = 0, ran = 0, big = "", bigT = 0, bigC = "#ffffff", over = false, umpT = 0, umpS = "";
+  const runT = 1.35;
+  let mx = 0, mz = -5, curl = 0, pace = 0, stopAt = 0, seen: number[] = [], bot = 0, away = 0, introT = 0;
   const b = new THREE.Vector3(), tmp = new THREE.Vector3(), look = new THREE.Vector3(0, 1, -10), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion();
   const inn = () => second ?? first, live = () => h.phase === "play", lvl = () => h.level - 1;
   const fresh = (): Inn => ({ runs: 0, wkts: 0, balls: 0, log: [] });
@@ -188,7 +189,7 @@ export function create(h: Host): Game {
     first = fresh();
     second = null;
     cast = "";
-    bigT = cheerT = 0;
+    bigT = 0;
     meBat = h.level % 2 === 1 || h.auto;
     startInnings(meBat);
     ph = "intro";

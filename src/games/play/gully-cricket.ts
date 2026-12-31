@@ -348,7 +348,7 @@ add(rod(p(i / 8), p((i + 1) / 8), 0.018, "#2b2622", 4));
     path = [];
     evs = [];
     const p = p0.clone(), u = v0.clone(), dt = 1 / 60;
-    let bounces = 0, walls = 0, touched = -1;
+    let bounces = 0, touched = -1;
     res = { type: "field", t: 5, who: null, runs: 0, tip: false };
     const far1 = { z: 0 };
     const firstHit: number[] = [];
@@ -399,7 +399,6 @@ add(rod(p(i / 8), p((i + 1) / 8), 0.018, "#2b2622", 4));
         p.x = Math.sign(p.x) * (WALL - 0.12);
         u.x *= -0.62;
         u.z *= 0.9;
-        walls++;
         touched = i;
         evs.push({ t: time, what: "wall" });
       }

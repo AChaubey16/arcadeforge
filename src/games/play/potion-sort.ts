@@ -104,12 +104,12 @@ export function create(h: Host): Game {
   const bubbles = Array.from({ length: 26 }, () => ({ b: Math.random(), x: Math.random(), p: Math.random(), s: rand(0.25, 0.6) }));
 
   function layout() {
-    const W = cv.w, H = cv.h, n = B.length || 5, topM = 118, botM = 104, tall = W < H;
+    const W = cv.w, H = cv.h, n = B.length || 5, topM = h.clean ? 76 : 118, botM = h.clean ? 56 : 104, tall = W < H && !h.clean;
     let rows = 1;
     // Pick the row count that leaves the biggest bottles.
     let best = 0;
     for (let r = 1; r <= 4; r++) {
-      const per = Math.ceil(n / r), hh = Math.min((H - topM - botM) / r - (tall ? 40 : 34), 270), w = Math.min(hh / 3.25, (W - 40) / (per * 1.42), 78);
+      const per = Math.ceil(n / r), hh = Math.min((H - topM - botM) / r - (tall ? 40 : 34), 270), w = Math.min(hh / 3.25, (W - 40) / (per * 1.42), h.clean ? 110 : 84);
       if (w > best) {
         best = w;
         rows = r;

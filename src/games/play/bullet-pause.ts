@@ -474,6 +474,7 @@ export function create(h: Host): Game {
       // Empty? Throw it.
       drop(gun, px + dir.x * 0.5, EYE - 0.1, pz + dir.z * 0.5, dir.x * 17, dir.y * 17 + 1.2, dir.z * 17, 0, false, true);
       gun = "none";
+      bigT = 0;
       cd = 0.3;
       swing = 1;
       if (live()) h.sound.whoosh();
@@ -1124,7 +1125,7 @@ export function create(h: Host): Game {
       gun = "pistol";
       ts = 1;
       wasMoving = 0;
-      const set: [number, number, Gun][] = [[-1.7, -1.4, "pistol"], [2.5, -3.6, "rifle"], [0.75, -0.3, "pistol"]];
+      const set: [number, number, Gun][] = [[-1.25, 0.5, "pistol"], [1.75, -1.2, "rifle"], [0.45, 1.05, "pistol"]];
       for (const [x, z, g] of set) {
         spawn(g);
         const f = foes[foes.length - 1];
@@ -1144,9 +1145,9 @@ export function create(h: Host): Game {
         dir.set(tx - x, ty - y, tz - z).normalize();
         shots.push({ x, y, z, vx: dir.x * 12, vy: dir.y * 12, vz: dir.z * 12, mine, run: 9, warned: true });
       };
-      aim(-0.95, 1.52, 1.2, -0.6, 1.66, 3.4, false);
-      aim(1.35, 1.5, 0.3, 1, 1.6, 3.4, false);
-      aim(-0.35, 1.72, 0.4, -0.2, 1.7, 3.4, false);
+      aim(-0.72, 1.55, 1.75, -0.6, 1.66, 3.4, false);
+      aim(1.15, 1.52, 1.1, 1, 1.6, 3.4, false);
+      aim(-0.25, 1.78, 0.8, -0.2, 1.7, 3.4, false);
       st.bits.update(0.1);
       this.draw(0);
       ui.clear(0);

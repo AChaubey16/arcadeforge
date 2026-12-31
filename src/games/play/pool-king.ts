@@ -357,7 +357,7 @@ export function create(h: Host): Game {
   /* state */
   type Ph = "place" | "aim" | "strike" | "roll" | "end";
   let w: World = { balls: [], sx: 0, sz: 0, side: 0, top: 0, first: 0, potted: [], rail: false };
-  let ph: Ph = "aim", turn: 0 | 1 = 0, groups: [number, number] = [0, 0], breaking = true, angle = 0, power = 0, top = 0, side = 0, tm = 0, t = 0, over = false, big = "", bigT = 0, bigC = "#fff", mode: "" | "pull" | "slide" | "aim" | "spin" | "place" = "", px = 0, pz = 0, mx = -1, my = -1, keyP = -1, legal = true, kitchen = true, shots = 0, run = 0, bestRun = 0, sy0 = 0, a0 = 0, shot0 = 0, lastClick = 0, moved = false;
+  let ph: Ph = "aim", turn: 0 | 1 = 0, groups: [number, number] = [0, 0], breaking = true, angle = 0, power = 0, top = 0, side = 0, tm = 0, t = 0, over = false, big = "", bigT = 0, bigC = "#fff", mode: "" | "pull" | "slide" | "aim" | "spin" | "place" = "", px = 0, pz = 0, mx = -1, my = -1, keyP = -1, kitchen = true, shots = 0, run = 0, bestRun = 0, sy0 = 0, a0 = 0, shot0 = 0, moved = false;
   let plan: { a: number; p: number; top: number; s: number } | null = null, cands: { a: number; p: number; top: number; e: number }[] = [], think = 0;
   const foe = () => FOES[(h.level - 1) % FOES.length], live = () => h.phase === "play", v3 = new THREE.Vector3(), ray = new THREE.Raycaster(), q1 = new THREE.Quaternion(), axis = new THREE.Vector3(), m4 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), q0 = new THREE.Quaternion();
   const cueB = () => w.balls[0], left = (g: number) => w.balls.filter((b) => b.on && b.n && kind(b.n) === g).length;
@@ -530,7 +530,6 @@ export function create(h: Host): Game {
     w.side = side;
     c.vx = Math.cos(angle) * shot0 * VMAX;
     c.vz = Math.sin(angle) * shot0 * VMAX;
-    legal = true;
     ph = "roll";
     tm = 0;
     acc = 0;
@@ -623,6 +622,7 @@ export function create(h: Host): Game {
     pz = o.z + d.z * k;
   }
   let sc = 8, tall = false, bar0 = { x: 0, y: 0, h: 0 }, spin0 = { x: 0, y: 0, r: 26 };
+  const film = { x: 0, z: 0 };
   function camera() {
     const W = h.w, H = h.h;
     tall = W < H;
@@ -663,7 +663,6 @@ export function create(h: Host): Game {
         sy0 = px * Math.cos(angle) + pz * Math.sin(angle);
         if (ph === "place") ph = "aim";
       }
-      lastClick = t;
     }
     if (i.down || i.released) {
       ground(i.x, i.y);
@@ -845,6 +844,15 @@ export function create(h: Host): Game {
       if (ph !== "roll") cue.position.set(c.x - Math.cos(angle) * (R + back), R + 0.2, c.z - Math.sin(angle) * (R + back));
       cue.rotation.y = Math.atan2(-Math.cos(angle), -Math.sin(angle));
       st.follow(0, 0, 0);
+      if (h.clean && h.phase !== "ready") {
+        // Previews ride low over the cloth, near the cue ball.
+        const b = cueB(), c = st.cam, k = ease(1.6, dt || 1);
+        film.x += (clamp(b.x, -X * 0.55, X * 0.55) - film.x) * k;
+        film.z += (clamp(b.z, -Z * 0.3, Z * 0.3) - film.z) * k;
+        c.up.set(0, 1, 0);
+        c.position.set(film.x * 0.8, 92, film.z + 104);
+        c.lookAt(film.x, 0, film.z);
+      }
       st.render(e);
 
       ui.clear(dt);

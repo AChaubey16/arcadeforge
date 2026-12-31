@@ -156,7 +156,7 @@ export function create(h: Host): Game {
 
   /* state */
   type Ph = "kick" | "play" | "goal" | "end";
-  let ph: Ph = "kick", tm = 0, t = 0, clock = TIME, us = 0, them = 0, golden = false, over = false, turn: 1 | -1 = 1, me: Man, owner: Man | null = null, last: Man | null = null, charge = -1, cheer = 0, big = "", bigT = 0, bigC = "#ffffff", hold = 0, shotBy = 0, fever = 0, scorer: Man | null = null, ripT = 9, ripS = 1, ripZ = 0, passTo: Man | null = null, wasBtn = false, wasPass = false, sx = 0, sz = 0, stuck = 0, think = 0;
+  let ph: Ph = "kick", tm = 0, t = 0, clock = TIME, us = 0, them = 0, golden = false, over = false, turn: 1 | -1 = 1, me: Man, owner: Man | null = null, last: Man | null = null, charge = -1, cheer = 0, big = "", bigT = 0, bigC = "#ffffff", hold = 0, shotBy = 0, scorer: Man | null = null, ripT = 9, ripS = 1, ripZ = 0, passTo: Man | null = null, wasBtn = false, wasPass = false, sx = 0, sz = 0, stuck = 0, think = 0;
   const b = new THREE.Vector3(), v = new THREE.Vector3(), look = new THREE.Vector3(), v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), tmp = new THREE.Vector3();
   let stick: { id: number; x: number; y: number } | null = null;
   const tall = () => st.cam.aspect < 0.9;
@@ -193,7 +193,7 @@ export function create(h: Host): Game {
     us = them = 0;
     clock = TIME;
     golden = over = false;
-    cheer = bigT = fever = 0;
+    cheer = bigT = 0;
     kickoff(1);
     camera(1);
     if (h.phase === "play") shout(`vs ${T().name}`, "#ffd23f", 1.7);

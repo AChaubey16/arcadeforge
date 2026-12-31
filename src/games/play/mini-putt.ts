@@ -1,4 +1,4 @@
-import { Stage, THREE, bake, ball, box, cyl, mat, mesh, palmGeo, pineGeo, rock, soft, tex, treeGeo } from "../kit/three";
+import { Stage, THREE, bake, ball, box, cyl, mat, mesh, palmGeo, pineGeo, rock, soft, treeGeo } from "../kit/three";
 import { Overlay } from "../kit/hud";
 import { label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
@@ -576,7 +576,7 @@ export function create(h: Host): Game {
 
   /* play */
   type Ph = "intro" | "aim" | "roll" | "sink" | "end";
-  let s: Sim = course.start(), ph: Ph = "aim", t = 0, tm = 0, strokes = 0, over = false, ang = -Math.PI / 2, pow = 0, drag = false, keyP = -1, back = { x: 0, z: 0 }, big = "", bigT = 0, bigC = "#fff", acc = 0, quiet = 0, sinkY = 0, trail: THREE.Vector3[] = [], bestShot: { a: number; p: number; v: number } | null = null, tries: { a: number; p: number }[] = [], wait = 0;
+  let s: Sim = course.start(), ph: Ph = "aim", t = 0, tm = 0, strokes = 0, over = false, ang = -Math.PI / 2, pow = 0, drag = false, keyP = -1, back = { x: 0, z: 0 }, big = "", bigT = 0, bigC = "#fff", acc = 0, quiet = 0, sinkY = 0, bestShot: { a: number; p: number; v: number } | null = null, tries: { a: number; p: number }[] = [], wait = 0;
   const v3 = new THREE.Vector3(), look = new THREE.Vector3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), axis = new THREE.Vector3(), q1 = new THREE.Quaternion();
   const par = () => course.o.par, limit = () => par() + 5, live = () => h.phase === "play";
   const speed = (p: number) => 0.7 + (VMAX - 0.7) * Math.pow(p, 1.25);
@@ -612,7 +612,6 @@ export function create(h: Host): Game {
     strokes = 0;
     over = false;
     t = 0;
-    trail = [];
     bigT = 0;
     ready();
     if (h.phase === "play") {
@@ -633,7 +632,6 @@ export function create(h: Host): Game {
     tm = acc = 0;
     drag = false;
     keyP = -1;
-    trail = [];
     if (live()) {
       h.sound.click();
       h.sound.thud(0.35 + p * 0.7);

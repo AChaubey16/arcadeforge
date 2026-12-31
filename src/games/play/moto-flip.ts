@@ -48,7 +48,7 @@ export function create(h: Host): Game {
   const ui = new Overlay(h), S = st.scene;
   let world: World, base: Body, scene = new THREE.Group(), strips: [number, number][][] = [], props: Prop[] = [], haz: Haz[] = [], loops: Loop[] = [], plats: Plat[] = [], pads: { x: number; y: number; cd: number }[] = [], flags: { x: number; y: number; on: boolean; cloth: THREE.Object3D }[] = [], coins: { x: number; y: number; got: boolean }[] = [];
   let bike!: Body, riding = false, wheels: Body[] = [], joints: WheelJoint[] = [], builtKey = "", end = 0, span = 1;
-  let t = 0, clock = 0, acc = 0, crash = 0, done = 0, touchW = [0, 0], flips = 0, spin = 0, lastA = 0, start = { x: 0, y: 0 }, fatal = "", over = false, camX = 0, camY = 0, camZ = 15, big = "", bigT = 0, bigC = "#fff", got = 0, tries = 0, stuck = 0, bonus = 0, mood = 1, gasV = 0, leanV = 0, air = 0;
+  let t = 0, clock = 0, acc = 0, crash = 0, done = 0, touchW = [0, 0], flips = 0, spin = 0, lastA = 0, start = { x: 0, y: 0 }, fatal = "", over = false, camX = 0, camY = 0, camZ = 15, big = "", bigT = 0, bigC = "#fff", got = 0, stuck = 0, bonus = 0, mood = 1, gasV = 0, leanV = 0, air = 0;
   const coinM = new THREE.InstancedMesh(cyl(0.32, 0.32, 0.09, 20, "#ffd23f", [0, 0, 0], [Math.PI / 2, 0, 0]), mat.gloss, 80), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), eu = new THREE.Euler(), look = new THREE.Vector3();
   coinM.frustumCulled = false;
   S.add(coinM);
@@ -419,7 +419,6 @@ export function create(h: Host): Game {
   function die(why: string) {
     if (crash || done) return;
     crash = 0.0001;
-    tries++;
     const p = bike.getPosition(), v = bike.getLinearVelocity(), a = bike.getAngle();
     Object.assign(flung, { x: p.x, y: p.y + 0.5, vx: v.x * 0.55 + rand(-1, 1), vy: Math.max(4, v.y * 0.4 + 5), a, w: rand(-9, -5) });
     if (why === "tnt") {
@@ -493,7 +492,7 @@ export function create(h: Host): Game {
       const key = `${h.level}`;
       if (builtKey !== key || crash || done || clock) build(h.level);
       builtKey = key;
-      t = clock = flips = got = tries = bonus = 0;
+      t = clock = flips = got = bonus = 0;
       done = 0;
       over = false;
       bigT = 0;
@@ -675,14 +674,14 @@ export function create(h: Host): Game {
         rider.position.set(p.x, p.y, 0);
         rider.rotation.z = a;
         const up = clamp(air * 2, 0, 1), sh = -leanV * 0.16;
-        r.position.set(-0.26 + sh, 0.06 + up * 0.12, 0);
+        r.position.set(-0.17 + sh, 0.08 + up * 0.1, 0);
         r.rotation.set(0, -Math.PI / 2, 0);
         kid.body.rotation.x = -0.42 + leanV * 0.28;
         kid.head.rotation.x = 0.3 - leanV * 0.2;
         kid.legs.forEach((q, i) => q.rotation.set(1.25 - up * 0.35, 0, (i ? 1 : -1) * 0.2));
         kid.shins.forEach((q) => (q.rotation.x = -1.55 + up * 0.5));
-        kid.arms.forEach((q, i) => q.rotation.set(1.28 - leanV * 0.25, 0, (i ? 1 : -1) * 0.22));
-        kid.fore.forEach((q) => (q.rotation.x = 0.35 + leanV * 0.2));
+        kid.arms.forEach((q, i) => q.rotation.set(1.62 - leanV * 0.25, 0, (i ? 1 : -1) * 0.2));
+        kid.fore.forEach((q) => (q.rotation.x = 0.12 + leanV * 0.2));
         if (done) {
           kid.arms[1].rotation.set(2.9, 0, 0.3);
           kid.fore[1].rotation.x = 0;
