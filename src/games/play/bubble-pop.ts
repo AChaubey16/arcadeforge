@@ -609,7 +609,7 @@ export function create(h: Host): Game {
           if (endT <= 0) h.over("Out of bubbles");
         }
       } else if (done && h.phase === "ready" && !falls.length && !pops.length) reset();
-      h.score(Math.floor((1 - alive() / total) * 100));
+      h.score(Math.max(0, Math.floor((1 - alive() / total) * 100)));
       h.stat(`${bag} left`);
     },
     draw(dt) {

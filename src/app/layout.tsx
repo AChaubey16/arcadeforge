@@ -30,11 +30,15 @@ export const viewport: Viewport = {
 // Runs before first paint so the page never flashes the wrong colours.
 const themeScript = `try{var t=JSON.parse(localStorage.getItem("bz_theme"))}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"`;
 
+// Fetch a page as soon as its link is hovered or touched, so it opens at once.
+const ahead = JSON.stringify({ prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] });
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${body.variable} ${title.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: ahead }} />
       </head>
       <body className="antialiased">
         <Header />

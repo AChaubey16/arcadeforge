@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/Link";
+import { usePathname } from "next/navigation";
 import { Moon, Search, Sun, Volume2, VolumeX } from "lucide-react";
 import { useRef, useState } from "react";
 import { CATEGORIES, GAMES, SITE_NAME, cover } from "@/data/games";
@@ -25,7 +25,6 @@ function SearchBox() {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const router = useRouter();
   const list = find(q).slice(0, 7);
   const close = () => {
     setOpen(false);
@@ -56,7 +55,7 @@ function SearchBox() {
           if (e.key === "ArrowUp") setAt((i) => Math.max(0, i - 1));
           if (e.key.startsWith("Arrow") && e.key !== "ArrowLeft" && e.key !== "ArrowRight") e.preventDefault();
           if (e.key === "Enter" && list[at]) {
-            router.push(`/play/${list[at].slug}/`);
+            window.location.assign(`/play/${list[at].slug}/`);
             close();
           }
         }}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ADS_BUILT, SITE_NAME } from "@/data/games";
 
 export const metadata: Metadata = { title: "Privacy", description: `What ${SITE_NAME} stores and what it does not.`, alternates: { canonical: "/privacy-policy/" } };
