@@ -166,6 +166,12 @@ export const soft = (w: number, h: number, d: number, r: number, color: string, 
 export const cyl = (rt: number, rb: number, h: number, seg: number, color: string, pos?: V3, rot?: V3) => paint(new THREE.CylinderGeometry(rt, rb, h, seg), color, pos, rot);
 export const ball = (r: number, color: string, pos?: V3, scale?: V3, seg = 14) => paint(new THREE.SphereGeometry(r, round < 3 ? Math.ceil(seg * 0.65) : seg, Math.ceil(seg * (round < 3 ? 0.45 : 0.7))), color, pos, undefined, scale);
 export const rock = (r: number, color: string, pos?: V3, rot?: V3, scale?: V3) => paint(new THREE.IcosahedronGeometry(r, 0), color, pos, rot, scale);
+/** A thin straight bar between two points. */
+export function rod(a: V3, b: V3, r: number, color: string, seg = 6) {
+  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), g = new THREE.CylinderGeometry(r, r, d.length(), seg);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+  return paint(g, color, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+}
 /** Extrude a side-view outline (x forward, y up) across the width, with bevelled edges. */
 export function slab(pts: [number, number][], width: number, bevel: number, color: string, pos: V3 = [0, 0, 0]) {
   const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
