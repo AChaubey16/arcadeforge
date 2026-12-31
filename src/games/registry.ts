@@ -31,4 +31,6 @@ export const LOADERS: Record<string, () => Promise<GameModule>> = {
   "pool-king": () => import("./play/pool-king"),
   "mini-putt": () => import("./play/mini-putt"),
   "moto-flip": () => import("./play/moto-flip"),
+  "potion-sort": () => import("./play/potion-sort"),
+  "bullet-pause": () => import("./play/bullet-pause"),
 };
