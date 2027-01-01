@@ -2,6 +2,7 @@ import { Stage, THREE, bake, ball, box, cyl, mat, mesh, palmGeo, pineGeo, rock, 
 import { Overlay } from "../kit/hud";
 import { label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
+import { COL, NAME, other, plates, type Who } from "../kit/duo";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 108, root: 45, mood: "major", chords: [0, 3, 4, 0], lead: [0, 2, 4, 2, 5, 4, -1, 2, 4, -1, 2, 0, 1, 2, 0, -1] };
@@ -334,6 +335,10 @@ export function create(h: Host): Game {
   ballM.castShadow = true;
   ballM.add(...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => mesh(ball(0.045, "#b8c4d8", [x * R * 1.06, y * R * 1.06, z * R * 1.06]), mat.solid, false)));
   S.add(ballM);
+  const ball2 = ballM.clone();
+  ball2.material = (ballM.material as THREE.MeshPhysicalMaterial).clone();
+  ball2.visible = false;
+  S.add(ball2);
   const flatM = (c: string, o: number) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
   const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.075, 14).rotateX(-Math.PI / 2), flatM("#ffffff", 0.95), 40), aS = new THREE.Shape();
   [[-0.3, 0], [0, 0.52], [0.3, 0], [0, 0.13]].forEach(([x, y], i) => (i ? aS.lineTo(x, y) : aS.moveTo(x, y)));
@@ -345,7 +350,7 @@ export function create(h: Host): Game {
   let movers: { m: THREE.Object3D; o: Obj; pop: number }[] = [], blades: THREE.Object3D[] = [], flag = new THREE.Group(), cloth: THREE.Mesh | null = null, water: THREE.Mesh | null = null, chev: THREE.Mesh[] = [];
 
   function build() {
-    const id = (h.level - 1) % HOLES.length;
+    const id = h.duo ? course6() : (h.level - 1) % HOLES.length;
     if (built === id) return;
     built = id;
     S.remove(world);
@@ -577,6 +582,10 @@ export function create(h: Host): Game {
   /* play */
   type Ph = "intro" | "aim" | "roll" | "sink" | "end";
   let s: Sim = course.start(), ph: Ph = "aim", t = 0, tm = 0, strokes = 0, over = false, ang = -Math.PI / 2, pow = 0, drag = false, keyP = -1, back = { x: 0, z: 0 }, big = "", bigT = 0, bigC = "#fff", acc = 0, quiet = 0, sinkY = 0, bestShot: { a: number; p: number; v: number } | null = null, tries: { a: number; p: number }[] = [], wait = 0;
+  /** Two players: each keeps a ball, and they putt in turn over six holes. */
+  const ROUND = 6;
+  let cur: Who = 0, hole = 0, tour = 0, total: [number, number] = [0, 0], card: { s: Sim; n: number; in: boolean }[] = [];
+  const course6 = () => (((tour + 2) % 3) + hole * 3) % HOLES.length;
   const v3 = new THREE.Vector3(), look = new THREE.Vector3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), axis = new THREE.Vector3(), q1 = new THREE.Quaternion();
   const par = () => course.o.par, limit = () => par() + 5, live = () => h.phase === "play";
   const speed = (p: number) => 0.7 + (VMAX - 0.7) * Math.pow(p, 1.25);
@@ -606,7 +615,53 @@ export function create(h: Host): Game {
       wait = 0.45;
     }
   }
+  function tee() {
+    build();
+    s = course.start();
+    strokes = 0;
+    card = [0, 1].map(() => ({ s: { ...s }, n: 0, in: false }));
+    cur = (hole % 2) as Who;
+    ready();
+    if (h.phase === "play") {
+      ph = "intro";
+      shout(`Hole ${hole + 1}: ${course.o.name}`, "#ffd23f", 2);
+    }
+    camera(1);
+  }
+  function hand(to: Who) {
+    const time = s.t;
+    cur = to;
+    s = { ...card[to].s, t: time };
+    strokes = card[to].n;
+    ready();
+    if (live()) shout(`${NAME[to]}’s shot`, "#ffffff", 1);
+  }
+  /** A two-player shot is finished: holed, picked up, or just at rest. */
+  function shotOver(holed: boolean) {
+    const c = card[cur], o = other(cur);
+    c.s = { ...s };
+    c.n = strokes;
+    c.in = holed || strokes >= limit();
+    if (c.in) total[cur] += strokes;
+    if (!card[o].in) return hand(o);
+    if (!c.in) return hand(cur);
+    if (++hole < ROUND) return tee();
+    over = true;
+    ph = "end";
+    hole = ROUND - 1;
+    const d = total[0] - total[1];
+    h.duel(d < 0 ? 0 : d > 0 ? 1 : -1, d ? `${Math.min(...total)} shots to ${Math.max(...total)}` : `${total[0]} shots each`);
+  }
   function reset() {
+    ball2.visible = false;
+    if (h.duo) {
+      tour++;
+      hole = 0;
+      total = [0, 0];
+      over = false;
+      t = bigT = 0;
+      return tee();
+    }
     build();
     s = course.start();
     strokes = 0;
@@ -769,19 +824,27 @@ export function create(h: Host): Game {
         s.x += (course.cup.x - s.x) * k;
         s.z += (course.cup.z - s.z) * k;
         s.y = Math.max(course.high(course.cup.x, course.cup.z) - 0.32, sinkY - tm * tm * 9);
-        if (tm > 1.5) {
+        if (tm > 1.5 && h.duo) shotOver(true);
+        else if (tm > 1.5) {
           over = true;
           ph = "end";
           h.win(strokes <= par() ? 3 : strokes === par() + 1 ? 2 : 1, strokes === 1 ? "Hole in one!" : `${strokes} strokes, par ${par()}`);
         }
       }
       h.score(ph === "sink" || ph === "end" ? Math.max(10, 100 - (strokes - 1) * 15) : 0);
-      h.stat(`Par ${par()}`);
+      h.stat(h.duo ? `Hole ${hole + 1}/${ROUND} · Par ${par()}` : `Par ${par()}`);
     },
     draw(dt) {
       const e = Math.min(dt || 0.016, 1 / 30);
       camera(ph === "intro" && tm < 0.1 ? 1 : ease(ph === "sink" ? 3 : 4.2, e));
-      (ballM.material as THREE.MeshPhysicalMaterial).color.set(BALLS[h.skin] ?? "#ffffff");
+      (ballM.material as THREE.MeshPhysicalMaterial).color.set(h.duo ? COL[cur] : BALLS[h.skin] ?? "#ffffff");
+      // The ball that is waiting its turn.
+      const rest = h.duo ? card[other(cur)] : null;
+      ball2.visible = !!rest && rest.n > 0 && !rest.in;
+      if (rest && ball2.visible) {
+        ball2.position.set(rest.s.x, rest.s.y + 0.02, rest.s.z);
+        (ball2.material as THREE.MeshPhysicalMaterial).color.set(COL[other(cur)]);
+      }
       ballM.visible = !(s.done === "wet" && ph === "roll");
       ballM.position.set(s.x, s.y + 0.02, s.z);
       for (const m of movers) {
@@ -840,12 +903,17 @@ export function create(h: Host): Game {
       ui.clear(dt);
       if (h.phase === "ready" || h.clean) return;
       const g = ui.g, W = ui.w, H = ui.h, cx = W / 2, bw = 214, y0 = 60;
+      if (h.duo) {
+        const now = [0, 1].map((k) => (k === cur ? strokes : card[k].n));
+        plates(ui, over ? -1 : cur, [0, 1].map((k) => (card[k].in && k !== cur ? `In, ${now[k]} on this hole` : `${now[k]} on this hole`)) as [string, string], [0, 1].map((k) => String(total[k] + (card[k].in ? 0 : now[k]))) as [string, string]);
+      } else {
       rr(g, cx - bw / 2, y0, bw, 42, 13);
       g.fillStyle = "rgba(20,30,40,.8)";
       g.fill();
       label(g, `Hole ${built + 1}`, cx - bw / 2 + 16, y0 + 22, 17, "#ffd23f", "", "left");
       label(g, `Par ${par()}`, cx + 6, y0 + 22, 17, "#ffffff", "");
       label(g, `Shot ${Math.min(limit(), strokes + (ph === "aim" || ph === "intro" ? 1 : 0))}`, cx + bw / 2 - 16, y0 + 22, 17, "#ffffff", "", "right");
+      }
       if (bigT > 0) {
         g.globalAlpha = Math.min(1, bigT * 3);
         label(g, big, cx, H * 0.3, Math.min(74, W * 0.12) * (big.length > 11 ? 0.8 : 1) * (1 + clamp((bigT - 1.7) * 1.4, 0, 0.4)), bigC);
@@ -864,7 +932,7 @@ export function create(h: Host): Game {
           rr(g, cx - bw2 / 2, y - 8, Math.max(16, bw2 * pow), 16, 8);
           g.fillStyle = gr;
           g.fill();
-        } else if (strokes < 1 && h.level < 4) label(g, h.input.touch ? "Pull back anywhere, then let go" : "Drag back and let go, or arrows and Space", cx, H * 0.91, Math.min(21, W * 0.045));
+        } else if (strokes < 1 && (h.duo ? !hole : h.level < 4)) label(g, h.input.touch ? "Pull back anywhere, then let go" : "Drag back and let go, or arrows and Space", cx, H * 0.91, Math.min(21, W * 0.045));
       }
     },
     poster() {
@@ -904,6 +972,7 @@ export function create(h: Host): Game {
     },
   };
   function settle() {
+    if (h.duo) return shotOver(false);
     if (strokes >= limit()) {
       over = true;
       ph = "end";

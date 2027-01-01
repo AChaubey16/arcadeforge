@@ -16,6 +16,13 @@ export interface Skin {
   cost: number;
   colors: [string, string];
 }
+export interface Duo {
+  /** How a match works. */
+  how: string;
+  /** What the two buttons do, when both play at once. Without it, players take turns. */
+  keys?: { move: string; a: string; b?: string };
+  touch?: string;
+}
 export interface GameItem {
   slug: string;
   title: string;
@@ -32,12 +39,14 @@ export interface GameItem {
   levels?: number;
   /** Restart straight after a crash instead of showing the score card. */
   quick?: boolean;
+  /** Two people can play on one device. */
+  duo?: Duo;
   unit: string;
   color: string;
   skins: Skin[];
 }
 
-export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual" | "horror";
+export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual" | "horror" | "duo";
 export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: string }[] = [
   { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: cricket, football, karts, zombies, slow-motion shootouts and a very hungry hole.", color: "#2fa8ff" },
   { id: "driving", name: "Driving", blurb: "Free driving games: race karts, loop a dirt bike, weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
@@ -48,6 +57,7 @@ export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: s
   { id: "sports", name: "Sports", blurb: "Free sports games: 3D cricket, gully cricket, five-a-side football, basketball, pool, mini golf and penalty shootouts.", color: "#12a5a0" },
   { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: potions, pool, donuts, bubbles, fruit and blocks.", color: "#e868b0" },
   { id: "horror", name: "Horror", blurb: "Free horror games that are spooky, not gory: a night watch where things move, a house with someone in it, and a forest that hates the light.", color: "#7a3ff2" },
+  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: share the keyboard, split the screen or pass it back and forth.", color: "#e0453f" },
 ];
 
 const s = (id: string, name: string, cost: number, a: string, b: string): Skin => ({ id, name, cost, colors: [a, b] });
@@ -65,21 +75,22 @@ export const GAMES: GameItem[] = [
   },
   {
     slug: "cricket-cup", title: "Cricket Cup 3D", cats: ["3d", "sports"], color: "#1f7bff", unit: "runs", levels: 8,
-    tagline: "Two overs, three wickets and a full stadium.",
-    about: ["Bat and bowl your way past eight teams. Every match is two overs a side: time the ball to clear the ropes, then take it in hand and defend what you made.", "Bowlers get quicker and start to swing, spin and bluff. So can you."],
-    controls: [{ keys: "Mouse + click", does: "Point where to hit, click to swing" }, { keys: "← → + Space", does: "Pick a side and hit" }, { keys: "X", does: "Play it along the ground" }, { keys: "Click, then click again", does: "Bowl: pick the spot, then stop the pace bar" }],
-    touch: "Batting: swipe the way you want to hit as the ball arrives, or tap to push it along the ground. Bowling: drag to pick a spot, let go, then tap at the line.",
-    tips: ["Hit with the line: leg-side balls to the left, off-side balls to the right.", "Watch the red ring. A full ball wants to go straight.", "When you bowl, do not hit the same spot twice in a row."],
-    search: "cricket world cup t20 ipl batting bowling six over stick cricket", skins: [s("sky", "Sky", 0, "#1f7bff", "#ffd23f"), s("coral", "Coral", 120, "#ff5a36", "#ffffff"), s("mint", "Mint", 300, "#0fae86", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+    tagline: "Bat, bowl, run and review your way to the cup.",
+    about: ["Eight matches stand between you and the cup, by day, at dusk and under the lights. Choose 2, 5 or 10 overs, win the toss, then play every ball: more than twenty shots, from the late cut to the helicopter.", "Call your own runs, and risk the run-out. When you bowl, pick from six deliveries, set the field and take the catches yourself. Think the umpire got it wrong? Send it upstairs."],
+    controls: [{ keys: "Mouse + click", does: "Point where to hit, click to swing" }, { keys: "← → + Space", does: "Pick a side and hit" }, { keys: "G", does: "Hit in the air or along the ground" }, { keys: "Space", does: "Call for another run" }, { keys: "1 to 6", does: "Choose your delivery" }, { keys: "Click, then click again", does: "Bowl: pick the spot, then stop the pace bar" }, { keys: "V", does: "Change the field" }, { keys: "R", does: "Review the umpire" }],
+    touch: "Batting: swipe the way you want to hit as the ball arrives, and tap Run for more. Bowling: choose a delivery, drag to pick a spot, let go, then tap at the line.",
+    tips: ["Hit with the line: leg-side balls to the left, off-side balls to the right.", "Watch the red ring. A full ball wants to go straight.", "The Run button turns green when a run is safe and red when it is not.", "Mix up your bowling. A slower ball only works if they were expecting a fast one."],
+    search: "cricket world cup t20 odi batting bowling six over stick cricket lbw drs review", skins: [s("sky", "Sky", 0, "#1f7bff", "#ffd23f"), s("coral", "Coral", 120, "#ff5a36", "#ffffff"), s("mint", "Mint", 300, "#0fae86", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
   },
   {
-    slug: "kart-cup", title: "Kart Cup", cats: ["3d", "driving", "sports"], color: "#ff4f5e", unit: "cup", levels: 6,
+    slug: "kart-cup", title: "Kart Cup", cats: ["3d", "driving", "sports", "duo"], color: "#ff4f5e", unit: "cup", levels: 6,
     tagline: "Eight karts, six tracks, and somebody has a rocket.",
     about: ["Three laps against seven rivals who drift, block and throw things. Slide through corners to charge a boost, and drive through the boxes to find out what you are armed with.", "Finish in the top three to open the next track. Win it for all three stars."],
     controls: [{ keys: "← →", does: "Steer" }, { keys: "↓", does: "Brake" }, { keys: "Space", does: "Drift, hold through a corner" }, { keys: "E or click", does: "Use your item" }],
     touch: "Hold the left or right side to steer. Long turns become drifts by themselves. Tap the round button to use an item.",
     tips: ["Hold the drift until the sparks turn orange, then let go.", "Keep a banana behind you when someone has a rocket.", "Tap Space or the screen right on GO for a flying start."],
-    search: "smash karts mario kart racing go kart race drift cup", skins: [s("ziggy", "Ziggy", 0, "#ff4f3a", "#ffd23f"), s("mint", "Minty", 150, "#12c99a", "#ffffff"), s("volt", "Volt", 400, "#2b2f45", "#d4ff3a"), s("royal", "Royal", 900, "#8a3ffc", "#ffc21a")],
+    duo: { how: "Split-screen race over three laps, with six more karts to get in the way. A new track every match.", keys: { move: "Steer and brake", a: "Drift", b: "Use item" }, touch: "On a phone, each of you gets half the screen with a stick and two buttons." },
+    search: "2 player two player multiplayer smash karts mario kart racing go kart race drift cup", skins: [s("ziggy", "Ziggy", 0, "#ff4f3a", "#ffd23f"), s("mint", "Minty", 150, "#12c99a", "#ffffff"), s("volt", "Volt", 400, "#2b2f45", "#d4ff3a"), s("royal", "Royal", 900, "#8a3ffc", "#ffc21a")],
   },
   {
     slug: "moto-flip", title: "Moto Flip", cats: ["3d", "driving", "skill", "action"], color: "#ff5a36", unit: "points", levels: 15,
@@ -109,13 +120,14 @@ export const GAMES: GameItem[] = [
     search: "gully cricket street cricket galli india bat ball six window", skins: [s("rocket", "Rocket", 0, "#ff5a36", "#ffd23f"), s("teal", "Teal", 120, "#12b886", "#ffffff"), s("purple", "Purple", 300, "#8a3ffc", "#ffd23f"), s("gold", "Gold", 800, "#ffc21a", "#c0392b")],
   },
   {
-    slug: "super-fives", title: "Super Fives", cats: ["3d", "sports"], color: "#2fae5a", unit: "points", levels: 8,
+    slug: "super-fives", title: "Super Fives", cats: ["3d", "sports", "duo"], color: "#2fae5a", unit: "points", levels: 8,
     tagline: "Five-a-side football. No throw-ins, no mercy.",
     about: ["A small pitch with boards all the way round, so the ball never stops. Pass, dribble, slide in and shoot against eight teams, each quicker than the last.", "Level when the clock runs out? Next goal wins."],
     controls: [{ keys: "WASD / arrows", does: "Move" }, { keys: "Space", does: "Hold and let go to shoot, or slide in" }, { keys: "X", does: "Pass, or switch player" }],
     touch: "Left thumb moves. The yellow button shoots or tackles, the white one passes or switches player.",
     tips: ["Hold up or down while shooting to pick a corner.", "Let go before the bar turns red, or the shot goes wild.", "Pass early. The ball moves faster than any player."],
-    search: "football soccer fifa futsal match 3d goal league world cup", skins: [s("sunrise", "Sunrise", 0, "#ff5a36", "#ffffff"), s("ocean", "Ocean", 120, "#1f7bff", "#ffd23f"), s("mint", "Mint", 300, "#12b886", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+    duo: { how: "A team each on the same pitch. Most goals when the clock runs out wins.", keys: { move: "Move", a: "Shoot or tackle", b: "Pass or switch" }, touch: "On a phone, each of you gets half the screen with a stick and two buttons." },
+    search: "2 player two player multiplayer football soccer fifa futsal match 3d goal league world cup", skins: [s("sunrise", "Sunrise", 0, "#ff5a36", "#ffffff"), s("ocean", "Ocean", 120, "#1f7bff", "#ffd23f"), s("mint", "Mint", 300, "#12b886", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
   },
   {
     slug: "potion-sort", title: "Potion Sort", cats: ["puzzle", "casual"], color: "#8b5cf6", unit: "points", levels: 50,
@@ -163,13 +175,14 @@ export const GAMES: GameItem[] = [
     search: "horror scary anomaly observation duty cameras night guard five nights spot the difference spooky", skins: [s("slate", "Slate", 0, "#2a3040", "#7ff0a8"), s("cherry", "Cherry", 120, "#8f2f3c", "#ffd98a"), s("mint", "Mint", 300, "#3f8f80", "#ffffff"), s("gold", "Gold", 800, "#d9a441", "#2a1c10")],
   },
   {
-    slug: "pool-king", title: "Pool King", cats: ["sports", "puzzle", "casual"], color: "#1f9d63", unit: "points", levels: 10,
+    slug: "pool-king", title: "Pool King", cats: ["sports", "puzzle", "casual", "duo"], color: "#1f9d63", unit: "points", levels: 10,
     tagline: "Eight ball against ten sharp players.",
     about: ["Real eight ball rules on a table that plays true. Pot your seven, then sink the black before your opponent does.", "You start against Milo, who misses plenty. The King does not."],
     controls: [{ keys: "Mouse", does: "Aim, then press, pull back and let go" }, { keys: "← →", does: "Fine aim (add Shift for finer)" }, { keys: "Space", does: "Hold for power, let go to shoot" }],
     touch: "Drag to aim, then pull the power slider and let go.",
     tips: ["The white ring shows where the cue ball will be when it hits.", "Set spin on the small white ball: bottom pulls the cue ball back.", "Think one shot ahead. Softer is usually better."],
-    search: "pool billiards 8 ball eight ball snooker cue table", skins: [s("maple", "Maple", 0, "#e8b977", "#7a3b1d"), s("neon", "Neon", 120, "#ff4fa3", "#241b3a"), s("ocean", "Ocean", 300, "#4bb8ff", "#123c7a"), s("royal", "Royal", 800, "#ffd23f", "#5a189a")],
+    duo: { how: "Take turns at the table with the same controls. Pot your seven, then sink the black first." },
+    search: "2 player two player multiplayer pool billiards 8 ball eight ball snooker cue table", skins: [s("maple", "Maple", 0, "#e8b977", "#7a3b1d"), s("neon", "Neon", 120, "#ff4fa3", "#241b3a"), s("ocean", "Ocean", 300, "#4bb8ff", "#123c7a"), s("royal", "Royal", 800, "#ffd23f", "#5a189a")],
   },
   {
     slug: "bubble-pop", title: "Bubble Pop", cats: ["puzzle", "casual"], color: "#ff62b0", unit: "level", levels: 30,
@@ -208,13 +221,14 @@ export const GAMES: GameItem[] = [
     search: "drive mad monster truck hill climb car physics", skins: [s("rusty", "Rusty", 0, "#ff5a36", "#ffd23f"), s("bull", "Bull", 120, "#2f6df6", "#ffffff"), s("cactus", "Cactus", 280, "#2fae5a", "#ffd23f"), s("bubble", "Bubble", 600, "#ff6fae", "#ffffff")],
   },
   {
-    slug: "mini-putt", title: "Mini Putt", cats: ["3d", "sports", "puzzle", "casual"], color: "#3fb364", unit: "points", levels: 18,
+    slug: "mini-putt", title: "Mini Putt", cats: ["3d", "sports", "puzzle", "casual", "duo"], color: "#3fb364", unit: "points", levels: 18,
     tagline: "Eighteen tiny holes, one stubborn windmill.",
     about: ["Pull back, let go and roll it home. Every hole adds something new: ramps over water, ice, pipes, spinners and traffic that will not wait.", "Match par for three stars. A hole in one gets a proper fanfare."],
     controls: [{ keys: "Drag back + release", does: "Aim and putt" }, { keys: "← →", does: "Turn (add Shift for fine aim)" }, { keys: "Space", does: "Hold for power, let go to putt" }],
     touch: "Pull back anywhere on the screen, then let go.",
     tips: ["Bank it off the cut corners to get round bends in one.", "Sand stops the ball almost at once. Go round it.", "Watch a full turn of the windmill before you putt."],
-    search: "golf mini golf minigolf putt putting hole windmill crazy golf", skins: [s("white", "White", 0, "#ffffff", "#b8c4d8"), s("cherry", "Cherry", 120, "#ff4f5e", "#ffffff"), s("lemon", "Lemon", 300, "#ffe14a", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#ffffff")],
+    duo: { how: "Six holes, one shot each in turn. Fewest shots in total wins." },
+    search: "2 player two player multiplayer golf mini golf minigolf putt putting hole windmill crazy golf", skins: [s("white", "White", 0, "#ffffff", "#b8c4d8"), s("cherry", "Cherry", 120, "#ff4f5e", "#ffffff"), s("lemon", "Lemon", 300, "#ffe14a", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#ffffff")],
   },
   {
     slug: "worm-arena", title: "Worm Arena", cats: ["action", "casual"], color: "#23c4a4", unit: "points",
@@ -226,13 +240,14 @@ export const GAMES: GameItem[] = [
     search: "slither io worms zone snake game little big snake", skins: [s("mint", "Mint", 0, "#2fe0b5", "#0f9d86"), s("bee", "Bee", 150, "#ffd23f", "#2b2530"), s("coral", "Coral", 350, "#ff5f7e", "#ffe1c9"), s("galaxy", "Galaxy", 900, "#7a4bff", "#6ff7ff")],
   },
   {
-    slug: "penalty-stars", title: "Penalty Stars", cats: ["3d", "sports"], color: "#2fae5a", unit: "points",
+    slug: "penalty-stars", title: "Penalty Stars", cats: ["3d", "sports", "duo"], color: "#2fae5a", unit: "points",
     tagline: "Take the kick. Then put the gloves on.",
     about: ["A full stadium, one ball and nobody else to blame. Flick your shot past the keeper, then swap ends and dive for theirs.", "Best of five, then sudden death. Every team you knock out is followed by a better one."],
     controls: [{ keys: "Swipe or drag from the ball", does: "Shoot to where you let go" }, { keys: "Mouse", does: "Move the gloves when saving" }, { keys: "Arrows + Space", does: "Aim and shoot, or move the gloves" }],
     touch: "Flick from the ball to where you want it. Slide your finger to move the gloves.",
     tips: ["Fast flicks give the keeper less time.", "Bend the flick to bend the ball.", "The corners are worth more points, and more trouble."],
-    search: "penalty kick football soccer shootout goalkeeper world cup", skins: [s("sunrise", "Sunrise", 0, "#ff5a36", "#ffffff"), s("ocean", "Ocean", 120, "#1f7bff", "#ffd23f"), s("forest", "Forest", 300, "#1d8f4e", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+    duo: { how: "One shoots while the other dives, then you swap. Best of five, then sudden death.", keys: { move: "Aim, or move the keeper", a: "Hold and let go to shoot" }, touch: "On a phone, the shooter swipes up from the ball while the keeper drags a finger near the goal." },
+    search: "2 player two player multiplayer penalty kick football soccer shootout goalkeeper world cup", skins: [s("sunrise", "Sunrise", 0, "#ff5a36", "#ffffff"), s("ocean", "Ocean", 120, "#1f7bff", "#ffd23f"), s("forest", "Forest", 300, "#1d8f4e", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
   },
   {
     slug: "slope-rush", title: "Slope Rush", cats: ["3d", "running", "skill"], color: "#35c46b", unit: "points",
@@ -334,13 +349,14 @@ export const GAMES: GameItem[] = [
     search: "snow rider 3d sled ski winter christmas gifts", skins: [s("classic", "Classic", 0, "#d9412b", "#b9793f"), s("comet", "Comet", 150, "#2f8bff", "#dff4ff"), s("candy", "Candy", 350, "#ff6fae", "#ffffff"), s("gold", "Gold", 900, "#ffc21a", "#7a4a12")],
   },
   {
-    slug: "bow-duel", title: "Bow Duel", cats: ["action", "skill", "sports"], color: "#ff7a4a", unit: "knockouts",
+    slug: "bow-duel", title: "Bow Duel", cats: ["action", "skill", "sports", "duo"], color: "#ff7a4a", unit: "knockouts",
     tagline: "Draw, aim, release. Headshots count extra.",
     about: ["Two archers, two pillars, one winner. Pull back to set power and angle, then watch your rival fold up and tumble into the canyon.", "A new challenger rises after every win, and every fifth one wears a crown."],
     controls: [{ keys: "Drag & release", does: "Aim and shoot" }],
     touch: "Drag back anywhere to aim, let go to shoot.",
     tips: ["Aim higher than you think at long range.", "A headshot ends most duels in one arrow.", "Knockouts heal you a little."],
-    search: "ragdoll archers bow arrow stickman archery duel", skins: [s("ranger", "Ranger", 0, "#2f8bff", "#ffd23f"), s("rose", "Rose", 120, "#ff4f7b", "#ffffff"), s("forest", "Forest", 280, "#2fae5a", "#ffb01f"), s("shade", "Shade", 700, "#3b3560", "#7ff0ff")],
+    duo: { how: "Take turns to draw and shoot. Mind the wind: it changes. First to three rounds wins." },
+    search: "2 player two player multiplayer ragdoll archers bow arrow stickman archery duel", skins: [s("ranger", "Ranger", 0, "#2f8bff", "#ffd23f"), s("rose", "Rose", 120, "#ff4f7b", "#ffffff"), s("forest", "Forest", 280, "#2fae5a", "#ffb01f"), s("shade", "Shade", 700, "#3b3560", "#7ff0ff")],
   },
   {
     slug: "police-getaway", title: "Police Getaway", cats: ["3d", "driving", "action"], color: "#ff3b3b", unit: "points",

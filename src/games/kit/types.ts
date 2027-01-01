@@ -15,6 +15,8 @@ export interface Host {
   auto: boolean;
   /** Recording a small preview: leave out maps, bars and boards. */
   clean: boolean;
+  /** Two people are playing on this device. */
+  duo: boolean;
   skin: string;
   level: number;
   best: number;
@@ -24,6 +26,8 @@ export interface Host {
   toast(text: string, big?: boolean): void;
   over(title?: string): void;
   win(stars: number, title?: string): void;
+  /** End a two-player match. -1 is a draw. */
+  duel(winner: 0 | 1 | -1, line: string): void;
 }
 
 export interface Game {

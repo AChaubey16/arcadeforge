@@ -2,6 +2,7 @@ import { Kid, Pool, Stage, THREE, bake, ball, bendable, box, coinGeo, cyl, gemMa
 import { Overlay } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
+import { COL, NAME, Seat, type Who } from "../kit/duo";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 148, root: 33, mood: "major", chords: [0, 3, 4, 3], lead: [0, 2, 4, 5, 4, 2, 4, -1, 6, 5, 4, 2, 3, 2, 1, -1] };
@@ -101,6 +102,14 @@ interface Kart {
   hold: number;
   yaw: number;
   lean: number;
+  /** For people: place, rocket warning, item hint, lap last announced, and news on their half of the screen. */
+  rank: number;
+  warn: number;
+  hint: number;
+  lap: number;
+  launch: boolean;
+  news: string;
+  newsT: number;
 }
 
 export function create(h: Host): Game {
@@ -412,11 +421,19 @@ export function create(h: Host): Game {
 
   /* ---------- race ---------- */
   let karts: Kart[] = [], bananas: { s: number; lat: number; m: THREE.Mesh; by: Kart; age: number }[] = [], rockets: { s: number; lat: number; y: number; m: THREE.Mesh; by: Kart; to: Kart | null; life: number }[] = [];
-  let t = 0, clock = -3.6, camH = 0, camX = 0, camY = 0, camZ = 0, fov = 58, lit = 9, finished = 0, shownSkin = "", rank = 8, coinN = 0, over = false, itemSpin = 0, launch = false, warn = 0, hint = 0, look = 0;
+  let t = 0, clock = -3.6, lit = 9, finished = 0, shownSkin = "", coinN = 0, over = false, itemSpin = 0, waitT = 0;
+  const cams = [0, 1].map(() => ({ h: 0, y: 0, fov: 58 })), seats = [new Seat(0, true), new Seat(1, false)];
+  const people = () => (h.duo ? [karts[0], karts[1]] : [karts[0]]);
+  /** Tell one player something: on their own half when the screen is split. */
+  function tell(k: Kart, s: string, loud = false) {
+    if (!h.duo) return h.toast(s, loud);
+    k.news = s;
+    k.newsT = 1.3;
+  }
   function makeKarts() {
     karts.forEach((k) => st.scene.remove(k.root));
     karts = DRIVERS.map((d, i) => {
-      const paintJob = i === 0 ? PAINT[h.skin] ?? PAINT.ziggy : d.kart;
+      const paintJob = i === 0 ? (h.duo ? PAINT.ziggy : PAINT[h.skin] ?? PAINT.ziggy) : d.kart;
       const root = new THREE.Group(), tilt = new THREE.Group(), body = mesh(kartGeo(...paintJob), mat.gloss, true, false);
       const kid = new Kid(d.o);
       kid.root.scale.setScalar(0.8);
@@ -428,13 +445,13 @@ export function create(h: Host): Game {
       root.add(tilt, bubble);
       root.rotation.order = "YXZ";
       st.scene.add(root);
-      return { i, me: i === 0, root, tilt, body, kid, bubble, x: 0, z: 0, y: 0, hd: 0, va: 0, v: 0, s: 0, lat: 0, prog: 0, drift: 0, charge: 0, boost: 0, spin: 0, shield: 0, item: "", uses: 0, roll: 0, think: 0, line: 0, skill: 1, done: 0, steer: 0, hold: 0, yaw: 0, lean: 0 } as Kart;
+      return { i, me: i === 0, root, tilt, body, kid, bubble, x: 0, z: 0, y: 0, hd: 0, va: 0, v: 0, s: 0, lat: 0, prog: 0, drift: 0, charge: 0, boost: 0, spin: 0, shield: 0, item: "", uses: 0, roll: 0, think: 0, line: 0, skill: 1, done: 0, steer: 0, hold: 0, yaw: 0, lean: 0, rank: 8, warn: 0, hint: 0, lap: 0, launch: false, news: "", newsT: 0 } as Kart;
     });
   }
   function reset() {
     build();
-    if (shownSkin !== h.skin || !karts.length) {
-      shownSkin = h.skin;
+    if (shownSkin !== (h.duo ? "duo" : h.skin) || !karts.length) {
+      shownSkin = h.duo ? "duo" : h.skin;
       makeKarts();
     }
     bananaP.clear();
@@ -445,25 +462,22 @@ export function create(h: Host): Game {
     coins.forEach((b) => (b.off = 0));
     const d = (h.level - 1) / (LEVELS - 1);
     // The player starts sixth, close enough to pick a fight straight away.
-    const order = [1, 2, 3, 4, 5, 0, 6, 7];
+    const order = h.duo ? [2, 3, 4, 0, 1, 5, 6, 7] : [1, 2, 3, 4, 5, 0, 6, 7];
+    karts.forEach((k) => (k.me = k.i === 0 || (h.duo && k.i === 1)));
+    seats.forEach((q) => q.reset());
     order.forEach((ki, slot) => {
       const k = karts[ki];
       const s = -5 - slot * 2.9, lat = slot % 2 ? 2.6 : -2.6;
       const [x, y, z] = spot(s, lat);
-      Object.assign(k, { x, y, z, s: wrapS(s), prog: s, lat, hd: dirAt(s), va: dirAt(s), v: 0, drift: 0, charge: 0, boost: 0, spin: 0, shield: 0, item: "", uses: 0, roll: 0, think: rand(0, 1), line: rand(-3, 3), done: 0, steer: 0, hold: 0, yaw: 0, lean: 0 });
+      Object.assign(k, { x, y, z, s: wrapS(s), prog: s, lat, hd: dirAt(s), va: dirAt(s), v: 0, drift: 0, charge: 0, boost: 0, spin: 0, shield: 0, item: "", uses: 0, roll: 0, think: rand(0, 1), line: rand(-3, 3), done: 0, steer: 0, hold: 0, yaw: 0, lean: 0, rank: 8, warn: 0, hint: 0, lap: 0, launch: false, newsT: 0 });
       k.skill = k.me ? 1 : lerp(0.885, 0.965, d) + (7 - slot) * 0.0062;
     });
     t = 0;
     clock = h.phase === "play" && !h.auto ? -3.4 : -0.2;
     lit = 9;
-    finished = coinN = warn = hint = look = 0;
-    over = launch = false;
-    const me = karts[0];
-    camH = me.hd;
-    camX = me.x + Math.sin(camH) * 8;
-    camZ = me.z + Math.cos(camH) * 8;
-    camY = me.y + 4;
-    fov = 58;
+    finished = coinN = waitT = 0;
+    over = false;
+    people().forEach((k, i) => Object.assign(cams[i], { h: k.hd, y: k.y + 4, fov: 58 }));
     place(0.016);
   }
   function hit(k: Kart, by?: Kart) {
@@ -482,7 +496,7 @@ export function create(h: Host): Game {
       st.shake = 0.5;
       if (h.phase === "play") h.sound.boom();
     } else if (by?.me && h.phase === "play") {
-      h.toast("Got one!");
+      tell(by, h.duo && k.me ? `Got ${NAME[k.i]}!` : "Got one!");
       h.sound.thud(1.2);
       h.coin(2);
     }
@@ -507,7 +521,7 @@ export function create(h: Host): Game {
       const ahead = karts.filter((o) => o !== k && !o.done && o.prog > k.prog && o.prog - k.prog < 130).sort((a, b) => a.prog - b.prog)[0] ?? null;
       const [x, y, z] = spot(k.s + 2, k.lat);
       rockets.push({ s: k.s + 2, lat: k.lat, y, m: rocketP.add(x, y + 0.8, z), by: k, to: ahead, life: 5 });
-      if (ahead?.me) warn = 2.5;
+      if (ahead?.me) ahead.warn = 2.5;
       if (live) h.sound.noise(0.5, { f: 600, to: 3200, type: "bandpass", vol: 0.35 });
     }
   }
@@ -545,6 +559,13 @@ export function create(h: Host): Game {
     return { drift: sharp && k.v > 17 && k.i % 3 !== 1, brake: Math.abs(wrapA(want - k.hd)) > 0.85 };
   }
   function person(k: Kart, dt: number) {
+    if (h.duo) {
+      const q = seats[k.i];
+      q.read(h.input, h.w, h.h);
+      k.steer += (-q.x - k.steer) * ease(13, dt);
+      if (q.bHit) fire(k);
+      return { drift: q.a, brake: q.y > 0.8 };
+    }
     const i = h.input;
     let steer = -i.axis, drift = i.held("Space"), item = i.hit("KeyE", "KeyX", "Enter");
     const brake = i.held("ArrowDown", "KeyS");
@@ -569,7 +590,7 @@ export function create(h: Host): Game {
     let top = TOP * k.skill;
     if (!k.me && !k.done) {
       // Keep the pack in touch with the player, gently.
-      const gap = k.prog - karts[0].prog;
+      const gap = people().reduce((a, q) => (Math.abs(k.prog - q.prog) < Math.abs(a) ? k.prog - q.prog : a), 1e9);
       top *= gap > 0 ? 1 - clamp(gap / 420, 0, 0.09) : 1 + clamp(-gap / 420, 0, 0.055);
     }
     const off = Math.abs(k.lat) > HW + 0.5;
@@ -604,7 +625,7 @@ export function create(h: Host): Game {
           k.boost = Math.max(k.boost, k.charge > 1.9 ? 1.25 : 0.65);
           if (k.me && h.phase === "play") {
             h.sound.whoosh();
-            h.toast(k.charge > 1.9 ? "Super boost!" : "Boost!");
+            tell(k, k.charge > 1.9 ? "Super boost!" : "Boost!");
           }
         }
         k.drift = k.charge = 0;
@@ -676,8 +697,20 @@ export function create(h: Host): Game {
     }
     if (k.prog >= L * LAPS && !k.done) {
       k.done = ++finished;
-      if (k.me && !over) finish();
+      if (k.me && !over && !h.duo) finish();
     }
+  }
+  /** Two players: wait a little for the second one, then compare. */
+  function photo(dt: number) {
+    const [a, b] = karts;
+    if (over || (!a.done && !b.done)) return;
+    waitT += dt;
+    if (!(a.done && b.done) && waitT < 12) return;
+    if (waitT < 1.2) return;
+    over = true;
+    const r = ranks(), pa = r.indexOf(a), pb = r.indexOf(b), w = pa < pb ? a : b;
+    for (let i = 0; i < 6; i++) st.bits.burst(w.x + rand(-4, 4), w.y + rand(3, 6), w.z + rand(-4, 4), [COL[w.i as Who], "#ffd23f", "#ffffff"], 20, 8, 0.26, 1.6, 9);
+    h.duel(w.i as Who, `${ORD[Math.min(pa, pb)]} place against ${ORD[Math.max(pa, pb)]}`);
   }
   function finish() {
     over = true;
@@ -703,7 +736,7 @@ export function create(h: Host): Game {
       k.bubble.visible = k.shield > 0 && (k.shield > 2 || Math.floor(t * 10) % 2 === 0);
       if (!dt || clock < 0) continue;
       const bx = Math.sin(k.hd + k.yaw), bz = Math.cos(k.hd + k.yaw);
-      const close = Math.hypot(k.x - karts[0].x, k.z - karts[0].z) < 45;
+      const close = people().some((q) => Math.hypot(k.x - q.x, k.z - q.z) < 45);
       if (!close) continue;
       if (k.boost > 0) for (const s of [-0.3, 0.3]) st.bits.one(k.x + bx * 1.6 + bz * s, k.y + 0.65, k.z + bz * 1.6 - bx * s, bx * 5 + rand(-1, 1), rand(0, 1.4), bz * 5 + rand(-1, 1), pick(["#ffd23f", "#ff8a1f", "#ff4a1f"]), 0.34, 0.26, 0);
       if (k.drift && Math.random() < 0.8) {
@@ -752,6 +785,81 @@ export function create(h: Host): Game {
     g.restore();
   }
 
+  /** Put the camera behind a kart. */
+  function chase(me: Kart, i: number, tall: boolean, d: number) {
+    const c = cams[i], intro = clamp(-clock / 3.4, 0, 1);
+    c.h += wrapA(me.va + (me.done ? t * 0.9 : intro * 1.5 * (h.auto ? 0 : 1)) - c.h) * ease(me.done ? 2 : 5.2, d);
+    const back = (tall ? 8.6 : 7.4) + intro * 3, up = (tall ? 4.6 : 3.5) + intro * 1.4;
+    c.y += (me.y + up - c.y) * ease(8, d);
+    c.fov += (st.baseFov * (tall ? 1.24 : 1) + (me.boost > 0 ? 13 : clamp(me.v / TOP, 0, 1) * 4) - c.fov) * ease(5, d);
+    st.cam.fov = c.fov;
+    st.cam.updateProjectionMatrix();
+    st.cam.position.set(me.x + Math.sin(c.h) * back, Math.max(c.y, me.y + 1.6), me.z + Math.cos(c.h) * back);
+    const ahead = 5;
+    st.cam.lookAt(me.x - Math.sin(c.h) * ahead, me.y + 1.3, me.z - Math.cos(c.h) * ahead);
+    st.follow(me.x - Math.sin(c.h) * 12, me.y, me.z - Math.cos(c.h) * 12);
+  }
+  function map(mx: number, my: number, ms: number) {
+    const g = ui.g;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < N; i += 6) {
+      x0 = Math.min(x0, px[i]);
+      x1 = Math.max(x1, px[i]);
+      z0 = Math.min(z0, pz[i]);
+      z1 = Math.max(z1, pz[i]);
+    }
+    const sc = (ms - 14) / Math.max(x1 - x0, z1 - z0), ox = mx + ms / 2 - ((x0 + x1) / 2) * sc, oy = my + ms / 2 - ((z0 + z1) / 2) * sc;
+    g.lineJoin = "round";
+    for (const [c, w] of [["rgba(20,16,40,.55)", 11], ["#ffffff", 5.5]] as [string, number][]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.beginPath();
+      for (let i = 0; i < N; i += 6) g.lineTo(ox + px[i] * sc, oy + pz[i] * sc);
+      g.closePath();
+      g.stroke();
+    }
+    for (const k of [...karts].reverse()) {
+      disc(g, ox + k.x * sc, oy + k.z * sc, k.me ? 7.5 : 5, "#1a1626");
+      disc(g, ox + k.x * sc, oy + k.z * sc, k.me ? 5.5 : 3.4, h.duo && k.me ? COL[k.i as Who] : k.me ? (PAINT[h.skin] ?? PAINT.ziggy)[0] : DRIVERS[k.i].kart[0]);
+    }
+  }
+  function hud(me: Kart, W: number, H: number, tall: boolean) {
+    const g = ui.g, { rank, hint, warn } = me, two = h.duo;
+    if (clock < 0 && clock > -3.05) {
+      const n = Math.ceil(-clock), f = -clock - Math.floor(-clock);
+      label(g, String(n), W / 2, H * 0.36, 110 * (0.8 + f * 0.5), ["#2fd36b", "#ffd23f", "#ff8a1f", "#ff4f5e"][n] ?? "#fff");
+    } else if (clock >= 0 && clock < 0.9 && !h.auto) label(g, "GO!", W / 2, H * 0.36, 130, "#2fd36b");
+    if (clock < 0 && !h.auto && !two) label(g, C.name, W / 2, H * 0.2, Math.min(44, W * 0.1), "#ffffff");
+    if (clock > 0 && !me.done) {
+      const s = tall ? 52 : 62;
+      label(g, ORD[rank - 1], tall ? 58 : 74, tall ? (two ? 68 : 104) : two && h.input.touch ? 156 : H - 52, s, rank === 1 ? "#ffd23f" : rank <= 3 ? "#ffffff" : "#ffb3a8");
+    }
+    // Item slot; on phones it is also the button.
+    const touch = h.input.touch && !two, bx = W / 2, by = touch ? H - 84 : two && tall && me.i ? 52 : 98, r = touch ? 44 : 35;
+    const shown: Item = me.roll > 0 ? (["boost", "rocket", "banana", "shield"] as Item[])[Math.floor(itemSpin * 14) % 4] : me.item;
+    if (me.item || touch) {
+      g.globalAlpha = me.item ? 1 : 0.35;
+      disc(g, bx, by + 4, r + 4, "rgba(20,16,40,.45)");
+      disc(g, bx, by, r + 3, "#ffffff");
+      disc(g, bx, by, r - 2, me.item ? "#5a49c9" : "#8b93a8");
+      if (shown) icon(shown, bx, by, r * 1.35 * (me.roll > 0 ? 0.8 : 1 + Math.sin(t * 6) * 0.05));
+      g.globalAlpha = 1;
+      if (me.uses > 1) label(g, `×${me.uses}`, bx + r * 0.8, by + r * 0.7, 22, "#ffd23f");
+      if (!touch && me.item && hint > 0.9 && hint < 6) label(g, two ? (h.input.touch ? "Item!" : me.i ? "K" : "G") : "E or click", bx, by + r + 22, 18, "#ffffff");
+    }
+    if (me.drift && !me.done) {
+      const w = 84, k = clamp(me.charge / 1.9, 0, 1), y = H * (two ? 0.62 : 0.72);
+      rr(g, W / 2 - w / 2, y, w, 11, 6);
+      g.fillStyle = "rgba(20,16,40,.5)";
+      g.fill();
+      rr(g, W / 2 - w / 2 + 2, y + 2, Math.max(7, (w - 4) * k), 7, 4);
+      g.fillStyle = me.charge > 1.9 ? "#ff8a1f" : me.charge > 0.85 ? "#3fc8ff" : "#ffffff";
+      g.fill();
+    }
+    if (warn > 0 && Math.floor(t * 8) % 2) label(g, "Rocket behind you!", W / 2, H * 0.62, Math.min(28, W * 0.065), "#ff4f5e");
+    if (!me.done && Math.abs(me.lat) < 20 && Math.abs(wrapA(me.hd - dirAt(me.s))) > 2 && me.spin <= 0 && clock > 1) label(g, "Wrong way!", W / 2, H * 0.4, Math.min(48, W * 0.11), "#ff4f5e");
+  }
+
   return {
     reset,
     update(dt) {
@@ -765,17 +873,20 @@ export function create(h: Host): Game {
           lit = n;
           h.sound.tone(440, 0.22, { type: "square", vol: 0.08 });
         }
-        if (clock > -0.32 && clock < 0.25 && !launch && (h.input.pressed || h.input.hit("Space", "ArrowUp", "KeyW"))) {
-          launch = true;
-          me.boost = 1.2;
-          h.toast("Flying start!");
+        if (clock < 0 && h.duo) seats.forEach((q) => q.read(h.input, h.w, h.h));
+        if (clock > -0.32 && clock < 0.25) for (const k of people()) {
+          const go = h.duo ? seats[k.i].aHit || h.input.hit(k.i ? "ArrowUp" : "KeyW") : h.input.pressed || h.input.hit("Space", "ArrowUp", "KeyW");
+          if (k.launch || !go) continue;
+          k.launch = true;
+          k.boost = 1.2;
+          tell(k, "Flying start!");
           h.sound.whoosh();
         }
         if (clock >= 0 && lit > 0) {
           lit = 0;
           h.sound.tone(880, 0.5, { type: "square", vol: 0.09 });
         }
-        if (!me.done) h.sound.engine(clamp(me.v / 34, 0, 1) + (clock < 0 ? Math.abs(Math.sin(t * 5)) * 0.18 : 0), 0.035);
+        if (!me.done || h.duo) h.sound.engine(clamp(Math.max(...people().map((k) => k.v)) / 34, 0, 1) + (clock < 0 ? Math.abs(Math.sin(t * 5)) * 0.18 : 0), 0.035);
         if (me.drift && Math.floor(t * 9) !== Math.floor((t - dt) * 9)) h.sound.noise(0.12, { f: 2300, type: "bandpass", q: 4, vol: 0.07 });
       }
       for (const k of karts) drive(k, dt);
@@ -809,7 +920,7 @@ export function create(h: Host): Game {
           rockets.splice(rockets.indexOf(r), 1);
         }
       }
-      warn -= dt;
+      photo(dt);
       boxes.forEach((b, i) => {
         b.off -= dt;
         b.m.visible = b.off <= 0;
@@ -822,20 +933,25 @@ export function create(h: Host): Game {
         b.m.rotation.y = t * 3 + b.s;
       });
       const order = ranks();
-      const now = order.indexOf(me) + 1;
+      for (const k of people()) {
+      k.warn -= dt;
+      k.newsT = Math.max(0, k.newsT - dt);
+      const me = k, rank = k.rank, now = order.indexOf(me) + 1;
       if (now < rank && clock > 3 && h.phase === "play" && !me.done) h.sound.tone(660, 0.1, { type: "square", vol: 0.04, to: 990 });
-      rank = now;
+      k.rank = now;
       const lap = clamp(Math.floor(me.prog / L) + 1, 1, LAPS);
-      if (lap !== look && clock > 0) {
-        if (look && !me.done) {
-          h.toast(lap === LAPS ? "Final lap!" : `Lap ${lap}`, lap === LAPS);
+      if (lap !== k.lap && clock > 0) {
+        if (k.lap && !me.done) {
+          tell(k, lap === LAPS ? "Final lap!" : `Lap ${lap}`, lap === LAPS);
           if (h.phase === "play") h.sound.winner();
         }
-        look = lap;
+        k.lap = lap;
       }
-      hint = me.item ? hint + dt : 0;
+      k.hint = me.item ? k.hint + dt : 0;
+      }
+      const lap = clamp(Math.floor(me.prog / L) + 1, 1, LAPS);
       h.score(me.done ? 100 : clamp((me.prog / (L * LAPS)) * 100, 0, 99));
-      h.stat(`Lap ${lap}/${LAPS} · ${ORD[rank - 1]}`);
+      h.stat(h.duo ? C.name : `Lap ${lap}/${LAPS} · ${ORD[me.rank - 1]}`);
       world.children.forEach((o) => {
         if (o.userData.fly !== undefined) o.position.y += Math.sin(t * 0.6 + o.userData.fly) * dt * 0.8;
       });
@@ -843,83 +959,53 @@ export function create(h: Host): Game {
     draw(dt) {
       const d = Math.min(dt || 0.016, 1 / 30), me = karts[0];
       place(dt ? d : 0);
-      const tall = st.cam.aspect < 1;
-      const intro = clamp(-clock / 3.4, 0, 1);
-      camH += wrapA(me.va + (me.done ? t * 0.9 : intro * 1.5 * (h.auto ? 0 : 1)) - camH) * ease(me.done ? 2 : 5.2, d);
-      const back = (tall ? 8.6 : 7.4) + intro * 3, up = (tall ? 4.6 : 3.5) + intro * 1.4;
-      const gx = me.x + Math.sin(camH) * back, gz = me.z + Math.cos(camH) * back;
-      camX = gx;
-      camZ = gz;
-      camY += (me.y + up - camY) * ease(8, d);
-      fov += (st.baseFov * (tall ? 1.24 : 1) + (me.boost > 0 ? 13 : clamp(me.v / TOP, 0, 1) * 4) - fov) * ease(5, d);
-      st.cam.fov = fov;
       st.cam.updateProjectionMatrix();
-      st.cam.position.set(camX, Math.max(camY, me.y + 1.6), camZ);
-      const ahead = 5;
-      st.cam.lookAt(me.x - Math.sin(camH) * ahead, me.y + 1.3, me.z - Math.cos(camH) * ahead);
-      st.follow(me.x - Math.sin(camH) * 12, me.y, me.z - Math.cos(camH) * 12);
-      if (me.boost > 0) st.shake = Math.max(st.shake, 0.035);
-      st.render(dt);
+      const both = h.duo;
+      itemSpin += dt;
+      if (!both) {
+        chase(me, 0, st.cam.aspect < 1, d);
+        if (me.boost > 0) st.shake = Math.max(st.shake, 0.035);
+        st.render(dt);
+      } else {
+        st.shake = 0;
+        st.split(h.w, h.h, dt, (i) => chase(karts[i], i, st.cam.aspect < 1, d));
+      }
       ui.clear(dt);
       if (h.phase === "ready" || h.phase === "over" || h.phase === "won" || h.clean) return;
       const g = ui.g, W = ui.w, H = ui.h;
-      if (clock < 0 && clock > -3.05) {
-        const n = Math.ceil(-clock), f = -clock - Math.floor(-clock);
-        label(g, String(n), W / 2, H * 0.36, 110 * (0.8 + f * 0.5), ["#2fd36b", "#ffd23f", "#ff8a1f", "#ff4f5e"][n] ?? "#fff");
-      } else if (clock >= 0 && clock < 0.9 && !h.auto) label(g, "GO!", W / 2, H * 0.36, 130, "#2fd36b");
-      if (clock < 0 && !h.auto) label(g, C.name, W / 2, H * 0.2, Math.min(44, W * 0.1), "#ffffff");
-      // Map.
-      const ms = tall ? 92 : 120, mx = W - ms - 16, my = tall ? 76 : 72;
-      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-      for (let i = 0; i < N; i += 6) {
-        x0 = Math.min(x0, px[i]);
-        x1 = Math.max(x1, px[i]);
-        z0 = Math.min(z0, pz[i]);
-        z1 = Math.max(z1, pz[i]);
+      if (!both) {
+        map(W - (W < H ? 92 : 120) - 16, W < H ? 76 : 72, W < H ? 92 : 120);
+        return hud(me, W, H, W < H);
       }
-      const sc = (ms - 14) / Math.max(x1 - x0, z1 - z0), ox = mx + ms / 2 - ((x0 + x1) / 2) * sc, oy = my + ms / 2 - ((z0 + z1) / 2) * sc;
-      g.lineJoin = "round";
-      for (const [c, w] of [["rgba(20,16,40,.55)", 11], ["#ffffff", 5.5]] as [string, number][]) {
-        g.strokeStyle = c;
-        g.lineWidth = w;
-        g.beginPath();
-        for (let i = 0; i < N; i += 6) g.lineTo(ox + px[i] * sc, oy + pz[i] * sc);
-        g.closePath();
-        g.stroke();
-      }
-      for (const k of [...karts].reverse()) {
-        disc(g, ox + k.x * sc, oy + k.z * sc, k.me ? 7.5 : 5, "#1a1626");
-        disc(g, ox + k.x * sc, oy + k.z * sc, k.me ? 5.5 : 3.4, k.me ? (PAINT[h.skin] ?? PAINT.ziggy)[0] : DRIVERS[k.i].kart[0]);
-      }
-      if (clock > 0 && !me.done) {
-        const s = tall ? 52 : 62;
-        label(g, ORD[rank - 1], tall ? 58 : 74, tall ? 104 : H - 52, s, rank === 1 ? "#ffd23f" : rank <= 3 ? "#ffffff" : "#ffb3a8");
-      }
-      // Item slot; on phones it is also the button.
-      const touch = h.input.touch, bx = W / 2, by = touch ? H - 84 : 98, r = touch ? 44 : 35;
-      const shown: Item = me.roll > 0 ? (["boost", "rocket", "banana", "shield"] as Item[])[Math.floor(itemSpin * 14) % 4] : me.item;
-      itemSpin += dt;
-      if (me.item || touch) {
-        g.globalAlpha = me.item ? 1 : 0.35;
-        disc(g, bx, by + 4, r + 4, "rgba(20,16,40,.45)");
-        disc(g, bx, by, r + 3, "#ffffff");
-        disc(g, bx, by, r - 2, me.item ? "#5a49c9" : "#8b93a8");
-        if (shown) icon(shown, bx, by, r * 1.35 * (me.roll > 0 ? 0.8 : 1 + Math.sin(t * 6) * 0.05));
-        g.globalAlpha = 1;
-        if (me.uses > 1) label(g, `×${me.uses}`, bx + r * 0.8, by + r * 0.7, 22, "#ffd23f");
-        if (!touch && me.item && hint > 0.9 && hint < 6) label(g, "E or click", bx, by + r + 22, 18, "#ffffff");
-      }
-      if (me.drift && !me.done) {
-        const w = 84, k = clamp(me.charge / 1.9, 0, 1), y = H * 0.72;
-        rr(g, W / 2 - w / 2, y, w, 11, 6);
-        g.fillStyle = "rgba(20,16,40,.5)";
+      const stack = H > W, vw = stack ? W : W / 2, vh = stack ? H / 2 : H;
+      for (const k of [karts[0], karts[1]]) {
+        const x = stack ? 0 : k.i * vw, y = stack ? k.i * vh : 0, c = COL[k.i as Who];
+        g.save();
+        g.translate(x, y);
+        hud(k, vw, vh, vw < 460);
+        // Whose half is this, and what just happened to them.
+        const ty = stack ? 28 : 78, tx = k.i && !stack ? vw - 62 : 62;
+        rr(g, tx - 46, ty - 14, 92, 28, 14);
+        g.fillStyle = c;
         g.fill();
-        rr(g, W / 2 - w / 2 + 2, y + 2, Math.max(7, (w - 4) * k), 7, 4);
-        g.fillStyle = me.charge > 1.9 ? "#ff8a1f" : me.charge > 0.85 ? "#3fc8ff" : "#ffffff";
-        g.fill();
+        label(g, NAME[k.i], tx, ty + 1, 16, "#ffffff", "");
+        const lap = clamp(Math.floor(k.prog / L) + 1, 1, LAPS);
+        if (!k.done && clock > 0) label(g, `Lap ${lap}/${LAPS}`, stack ? vw - 50 : tx, stack ? vh * 0.5 : ty + 30, 18, "#ffffff");
+        if (k.done) label(g, ORD[k.done - 1], vw / 2, vh * 0.4, 84, k.done === 1 ? "#ffd23f" : "#ffffff");
+        else if (k.newsT > 0) {
+          g.globalAlpha = Math.min(1, k.newsT * 3);
+          label(g, k.news, vw / 2, vh * 0.3, Math.min(34, vw * 0.08), "#ffd23f");
+          g.globalAlpha = 1;
+        }
+        if (clock < 0 && !h.input.touch && !h.auto) label(g, k.i ? "Arrows, L drift, K item" : "WASD, F drift, G item", vw / 2, vh * 0.9, Math.min(24, vw * 0.05), "#ffffff");
+        g.restore();
+        seats[k.i].draw(ui, h.input, "Drift", "Item");
       }
-      if (warn > 0 && Math.floor(t * 8) % 2) label(g, "Rocket behind you!", W / 2, H * 0.62, Math.min(28, W * 0.065), "#ff4f5e");
-      if (Math.abs(me.lat) < 20 && Math.abs(wrapA(me.hd - dirAt(me.s))) > 2 && me.spin <= 0 && clock > 1) label(g, "Wrong way!", W / 2, H * 0.4, Math.min(48, W * 0.11), "#ff4f5e");
+      g.fillStyle = "#171320";
+      if (stack) g.fillRect(0, vh - 2, W, 4);
+      else g.fillRect(vw - 2, 0, 4, H);
+      if (stack) map(W - 88, 62, 76);
+      else map(W / 2 - 48, 58, 96);
     },
     poster() {
       const me = karts[0];

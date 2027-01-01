@@ -3,6 +3,7 @@ import { Overlay, meter } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { Crowd, boards, floodlight, footballGeo, grass, idle, net, outfit, party, stand, turnTo } from "../kit/stadium";
 import { TAU, clamp, ease, lerp, pick, rand, type Game, type Host } from "../kit/types";
+import { COL, NAME, Seat } from "../kit/duo";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 132, root: 40, mood: "major", chords: [0, 5, 3, 4], lead: [4, -1, 4, 2, 0, 2, 4, -1, 5, 4, 2, 4, 0, -1, -1, -1] };
@@ -132,20 +133,23 @@ export function create(h: Host): Game {
   trailM.frustumCulled = false;
   S.add(trailM);
   let trail: THREE.Vector3[] = [];
+  // Player 2's markers, in two-player games.
+  const flat2 = flatMat(COL[1]), ring2 = new THREE.Mesh(ring.geometry, flat2), dir2 = new THREE.Mesh(dirM.geometry, flat2), pass2 = new THREE.Mesh(passM.geometry, flatMat("#ffffff", 0.6)), tri2 = mesh(cyl(0.24, 0.02, 0.34, 4, COL[1]), mat.glow, false), tri1 = mesh(cyl(0.24, 0.02, 0.34, 4, COL[0]), mat.glow, false);
+  S.add(ring2, dir2, pass2, tri2, tri1);
 
   /* teams */
   const crew = new THREE.Group();
   S.add(crew);
   let men: Man[] = [], cast = "";
-  const T = () => TEAMS[(h.level - 1) % TEAMS.length], mine = () => KITS[h.skin] ?? KITS.sunrise, lv = () => Math.min(1, (h.level - 1) / 7), live = () => h.phase === "play";
+  const T = () => TEAMS[(h.level - 1) % TEAMS.length], mine = () => (h.duo ? KITS.sunrise : KITS[h.skin] ?? KITS.sunrise), rival = (): [string, string] => (h.duo ? [COL[1], "#ffffff"] : T().kit), lv = () => (h.duo ? 0.4 : Math.min(1, (h.level - 1) / 7)), live = () => h.phase === "play";
   function people() {
-    const key = `${h.skin}|${h.level}`;
+    const key = h.duo ? "duo" : `${h.skin}|${h.level}`;
     if (cast === key) return;
     cast = key;
     crew.clear();
     men = [];
     for (const side of [1, -1] as const) for (let n = 0; n < 5; n++) {
-      const kit = side > 0 ? mine() : T().kit, o = n ? outfit(kit[0], kit[1], kit[1] === "#ffffff" ? "#f4f6fc" : kit[1], n + (side > 0 ? 0 : h.level)) : outfit(side > 0 ? "#d4ff3a" : "#ff8ad1", "#23212e", "#23212e", 5 + side);
+      const kit = side > 0 ? mine() : rival(), o = n ? outfit(kit[0], kit[1], kit[1] === "#ffffff" ? "#f4f6fc" : kit[1], n + (side > 0 ? 0 : h.level)) : outfit(side > 0 ? "#d4ff3a" : "#ff8ad1", "#23212e", "#23212e", 5 + side);
       o.shoes = "#23212e";
       const k = lite(() => new Kid(o));
       if (!n) k.fore.forEach((f) => f.add(mesh(soft(0.24, 0.27, 0.2, 0.08, "#ffffff", [0, -0.34, 0]))));
@@ -156,8 +160,13 @@ export function create(h: Host): Game {
 
   /* state */
   type Ph = "kick" | "play" | "goal" | "end";
-  let ph: Ph = "kick", tm = 0, t = 0, clock = TIME, us = 0, them = 0, golden = false, over = false, turn: 1 | -1 = 1, me: Man, owner: Man | null = null, last: Man | null = null, charge = -1, cheer = 0, big = "", bigT = 0, bigC = "#ffffff", hold = 0, shotBy = 0, scorer: Man | null = null, ripT = 9, ripS = 1, ripZ = 0, passTo: Man | null = null, wasBtn = false, wasPass = false, sx = 0, sz = 0, stuck = 0, think = 0;
+  let ph: Ph = "kick", tm = 0, t = 0, clock = TIME, us = 0, them = 0, golden = false, over = false, turn: 1 | -1 = 1, owner: Man | null = null, last: Man | null = null, cheer = 0, big = "", bigT = 0, bigC = "#ffffff", hold = 0, shotBy = 0, scorer: Man | null = null, ripT = 9, ripS = 1, ripZ = 0, stuck = 0, think = 0;
   const b = new THREE.Vector3(), v = new THREE.Vector3(), look = new THREE.Vector3(), v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), tmp = new THREE.Vector3();
+  /** Who each human is steering, and what they are holding. The second is only used by two players. */
+  interface Pilot { side: 1 | -1; me: Man; charge: number; passTo: Man | null; btn: boolean; pass: boolean; x: number; z: number; seat: Seat }
+  const pilots: Pilot[] = ([1, -1] as const).map((side, i) => ({ side, me: null as unknown as Man, charge: -1, passTo: null, btn: false, pass: false, x: 0, z: 0, seat: new Seat(i as 0 | 1) }));
+  let matches = 0, even = false;
+  const P1 = pilots[0], crewed = () => (h.auto ? [] : h.duo ? pilots : [P1]), flown = (m: Man) => crewed().some((p) => p.me === m);
   let stick: { id: number; x: number; y: number } | null = null;
   const tall = () => st.cam.aspect < 0.9;
   const D = (a: { x: number; z: number }, c: { x: number; z: number }) => Math.hypot(a.x - c.x, a.z - c.z);
@@ -173,7 +182,11 @@ export function create(h: Host): Game {
     tm = 0;
     owner = null;
     hold = 0;
-    charge = -1;
+    pilots.forEach((p) => {
+      p.charge = -1;
+      p.passTo = null;
+      if (h.duo) p.seat.reset();
+    });
     trail = [];
     b.set(0, BR, 0);
     v.set(0, 0, 0);
@@ -186,7 +199,7 @@ export function create(h: Host): Game {
       m.dz = 0;
       m.k.root.rotation.set(0, (-m.side * Math.PI) / 2, 0);
     }
-    me = men[to > 0 ? 4 : 1];
+    for (const p of pilots) p.me = men.find((m) => m.side === p.side && m.n === (to === p.side ? 4 : 1))!;
   }
   function reset() {
     people();
@@ -194,9 +207,10 @@ export function create(h: Host): Game {
     clock = TIME;
     golden = over = false;
     cheer = bigT = 0;
-    kickoff(1);
+    // Take it in turns to start, match by match.
+    kickoff(h.duo && matches++ % 2 ? -1 : 1);
     camera(1);
-    if (h.phase === "play") shout(`vs ${T().name}`, "#ffd23f", 1.7);
+    if (h.phase === "play") shout(h.duo ? "Kick off!" : `vs ${T().name}`, "#ffd23f", 1.7);
   }
 
   function send(from: Man, vx: number, vy: number, vz: number, wait = 0.38) {
@@ -243,10 +257,7 @@ export function create(h: Host): Game {
     send(m, (dx / q) * sp, d > 13 ? 3 : 0.4, (dz / q) * sp, 0.4);
     m.dx = dx / q;
     m.dz = dz / q;
-    if (m.side > 0) {
-      me = o;
-      passTo = o;
-    }
+    for (const p of pilots) if (p.side === m.side) p.me = p.passTo = o;
   }
   function goal(side: 1 | -1) {
     ph = "goal";
@@ -254,19 +265,20 @@ export function create(h: Host): Game {
     scorer = last && last.side === side ? last : men.find((m) => m.side === side && m.n === 4)!;
     if (side > 0) us++;
     else them++;
-    cheer = side > 0 ? 3 : 1;
-    crowd.cheer = side > 0 ? 3 : 0.6;
-    shout("GOAL!", side > 0 ? "#ffd23f" : "#ff8a8a", 2);
+    const ours = side > 0 || h.duo;
+    cheer = ours ? 3 : 1;
+    crowd.cheer = ours ? 3 : 0.6;
+    shout("GOAL!", h.duo ? COL[side > 0 ? 0 : 1] : ours ? "#ffd23f" : "#ff8a8a", 2);
     ripT = 0;
     ripS = side;
     ripZ = b.z;
     owner = null;
     st.shake = 0.3;
-    const c = side > 0 ? mine() : T().kit;
+    const c = side > 0 ? mine() : rival();
     for (let i = 0; i < 6; i++) st.bits.burst(side * (L - 1), rand(1.5, 3.5), rand(-3, 3), [c[0], c[1], "#ffd23f"], 20, 7, 0.17, 1.6, 6);
     if (live()) {
       h.sound.noise(2.2, { f: 900, to: 1500, type: "bandpass", q: 0.7, vol: 0.34 });
-      if (side > 0) {
+      if (ours) {
         h.sound.winner();
         h.coin(8);
       } else h.sound.lose();
@@ -275,7 +287,10 @@ export function create(h: Host): Game {
   function finish() {
     over = true;
     ph = "end";
-    if (us > them) {
+    if (h.duo) {
+      crowd.cheer = 5;
+      h.duel(us > them ? 0 : 1, `Full time: ${us}-${them}`);
+    } else if (us > them) {
       h.coin(12);
       crowd.cheer = 5;
       h.win(us - them >= 3 ? 3 : us - them === 2 ? 2 : 1, `Won ${us}-${them}`);
@@ -283,8 +298,13 @@ export function create(h: Host): Game {
   }
 
   /** Player input in pitch space, plus the two buttons. */
-  function read() {
+  function read(p: Pilot) {
     const i = h.input;
+    if (h.duo) {
+      const s = p.seat;
+      s.read(i, h.w, h.h);
+      return { x: tall() ? -s.y : s.x, z: tall() ? s.x : s.y, A: s.a, P: s.b };
+    }
     let x = i.axis, y = (i.held("ArrowDown", "KeyS") ? 1 : 0) - (i.held("ArrowUp", "KeyW") ? 1 : 0), A = i.held("Space", "KeyK"), P = i.held("KeyX", "KeyE", "KeyJ", "ShiftLeft", "ShiftRight");
     if (i.touch) {
       if (stick && !i.fingers.has(stick.id)) stick = null;
@@ -342,42 +362,42 @@ export function create(h: Host): Game {
     if (live()) h.sound.noise(0.3, { f: 900, to: 300, vol: 0.12 });
   }
 
-  function user(dt: number) {
-    const i = read(), m = me;
-    sx = i.x;
-    sz = i.z;
-    const hitA = i.A && !wasBtn, relA = !i.A && wasBtn, hitP = i.P && !wasPass;
-    wasBtn = i.A;
-    wasPass = i.P;
+  function user(p: Pilot, dt: number) {
+    const i = read(p), m = p.me, s = p.side;
+    p.x = i.x;
+    p.z = i.z;
+    const hitA = i.A && !p.btn, relA = !i.A && p.btn, hitP = i.P && !p.pass;
+    p.btn = i.A;
+    p.pass = i.P;
     if (m.slide > 0 || m.down > 0) return;
     if (owner === m) {
-      passTo = choose(m, i.x || m.dx, i.z || m.dz);
-      if (hitA) charge = 0;
-      if (charge >= 0) {
-        charge = Math.min(1, charge + dt * 1.7);
+      p.passTo = choose(m, i.x || m.dx, i.z || m.dz);
+      if (hitA) p.charge = 0;
+      if (p.charge >= 0) {
+        p.charge = Math.min(1, p.charge + dt * 1.7);
         if (relA) {
-          const far = Math.hypot(L - m.x, m.z);
+          const far = Math.hypot(s * L - m.x, m.z), charge = p.charge;
           shoot(m, 0.25 + charge * 0.75, Math.abs(i.z) > 0.25 ? Math.sign(i.z) * (GW - 0.55) : clamp(m.z * -0.3, -1.6, 1.6), 0.25 + Math.max(0, far - 9) * 0.1 + (charge > 0.95 ? 0.8 : 0));
-          charge = -1;
+          p.charge = -1;
           return;
         }
       }
-      if (hitP && passTo) {
-        charge = -1;
-        pass(m, passTo, 0.3);
+      if (hitP && p.passTo) {
+        p.charge = -1;
+        pass(m, p.passTo, 0.3);
         return;
       }
-      drive(m, i.x, i.z, charge >= 0 ? 4.7 : 6.35, dt);
+      drive(m, i.x, i.z, p.charge >= 0 ? 4.7 : 6.35, dt);
     } else {
-      charge = -1;
+      p.charge = -1;
       if (hitA) return tackle(m);
-      if (hitP && (!owner || owner.side < 0)) {
-        const o = men.filter((q) => q.side > 0 && q.n && q !== m).sort((a, c) => D(a, b) - D(c, b))[0];
-        if (o) me = o;
+      if (hitP && (!owner || owner.side !== s)) {
+        const o = men.filter((q) => q.side === s && q.n && q !== m).sort((a, c) => D(a, b) - D(c, b))[0];
+        if (o) p.me = o;
       }
       let x = i.x, z = i.z;
       // A loose ball rolling to you: with no input, step to it.
-      if (!owner && Math.hypot(x, z) < 0.1 && D(m, b) < 9 && last && last.side > 0) {
+      if (!owner && Math.hypot(x, z) < 0.1 && D(m, b) < 9 && last && last.side === s) {
         const d = D(m, b) || 1;
         x = (b.x + v.x * 0.15 - m.x) / d;
         z = (b.z + v.z * 0.15 - m.z) / d;
@@ -386,7 +406,7 @@ export function create(h: Host): Game {
     }
   }
   function brain(m: Man, dt: number, rank: number) {
-    const s = m.side, foe = s < 0, sp = foe ? lerp(5.2, 6.9, lv()) : 6.3, opp = men.filter((q) => q.side !== s && q.n);
+    const s = m.side, foe = s < 0 && !h.duo, sp = foe ? lerp(5.2, 6.9, lv()) : 6.3, opp = men.filter((q) => q.side !== s && q.n);
     if (m.slide > 0 || m.down > 0) return;
     if (owner === m) {
       const gx = s * L - m.x, gz = -m.z, d = Math.hypot(gx, gz), press = opp.reduce((a, q) => Math.min(a, D(q, m) + (((q.x - m.x) * s > -0.4) ? 0 : 1.2)), 99);
@@ -432,7 +452,7 @@ export function create(h: Host): Game {
     goTo(m, x, z, sp * 0.94, dt, 0.5);
   }
   function keeper(m: Man, dt: number) {
-    const s = m.side, gx = -s * L, skill = (golden ? 0.4 : 1) * (s < 0 ? lerp(0.05, 0.75, lv()) : 0.45);
+    const s = m.side, gx = -s * L, skill = (golden ? 0.4 : 1) * (s < 0 && !h.duo ? lerp(0.05, 0.75, lv()) : 0.45);
     if (owner === m) {
       hold += dt;
       drive(m, 0, 0, 0, dt);
@@ -476,17 +496,20 @@ export function create(h: Host): Game {
   function step(dt: number) {
     think -= dt;
     // Who you are: the ball carrier, or whoever can get there first.
-    if (owner && owner.side > 0 && owner.n) me = owner;
-    else if (!passTo || owner || (last && last.side < 0)) {
-      const c = men.filter((m) => m.side > 0 && m.n && m.down <= 0).sort((a, q) => D(a, b) - D(q, b))[0];
-      if (c && c !== me && D(c, b) < D(me, b) - 1.6 && me.slide <= 0) me = c;
+    for (const p of pilots) {
+      if (owner && owner.side === p.side && owner.n) p.me = owner;
+      else if (!p.passTo || owner || (last && last.side !== p.side)) {
+        const c = men.filter((m) => m.side === p.side && m.n && m.down <= 0).sort((a, q) => D(a, b) - D(q, b))[0];
+        if (c && c !== p.me && D(c, b) < D(p.me, b) - 1.6 && p.me.slide <= 0) p.me = c;
+      }
+      if (owner && owner !== p.me) p.passTo = null;
     }
-    if (owner) {
-      if (owner !== me) passTo = null;
-    }
-    for (const s of [1, -1] as const) {
+    // Two players: neither team always gets to react to the other.
+    even = !even;
+    for (const s of h.duo && even ? ([-1, 1] as const) : ([1, -1] as const)) {
       const f = men.filter((m) => m.side === s && m.n).sort((a, c) => D(a, b) - D(c, b));
-      f.forEach((m, r) => (m === me && !h.auto ? user(dt) : brain(m, dt, s > 0 && !h.auto && m !== me ? r + (f[0] === me ? 0 : 1) : r)));
+      const p = crewed().find((q) => q.side === s);
+      f.forEach((m, r) => (p && m === p.me ? user(p, dt) : brain(m, dt, p ? r + (f[0] === p.me ? 0 : 1) : r)));
       keeper(men.find((m) => m.side === s && !m.n)!, dt);
     }
     for (const m of men) {
@@ -534,8 +557,8 @@ export function create(h: Host): Game {
       b.z = clamp(b.z, -W + BR, W - BR);
       if (m.n) for (const q of men) {
         if (q.side === m.side || !q.n || q.no > 0 || q.down > 0) continue;
-        const d = D(q, b), foe = q.side < 0;
-        if ((q.slide > 0 && d < 1.05) || (d < 0.74 && Math.random() < dt * (foe ? lerp(0.5, 1.5, lv()) : q === me ? 3.4 : 1.1))) {
+        const d = D(q, b), foe = q.side < 0 && !h.duo;
+        if ((q.slide > 0 && d < 1.05) || (d < 0.74 && Math.random() < dt * (foe ? lerp(0.5, 1.5, lv()) : flown(q) ? 3.4 : 1.1))) {
           const won = q.slide > 0;
           m.no = 0.55;
           if (won) {
@@ -612,7 +635,7 @@ export function create(h: Host): Game {
           crowd.cheer = Math.max(crowd.cheer, 0.8);
           if (live()) {
             h.sound.thud(1.2);
-            h.toast(best.side > 0 ? "What a save!" : "Saved!");
+            h.toast(best.side > 0 || h.duo ? "What a save!" : "Saved!");
           }
           st.bits.burst(b.x, b.y, b.z, ["#ffffff", "#ffd23f"], 12, 5, 0.12, 0.4);
         }
@@ -629,7 +652,7 @@ export function create(h: Host): Game {
           owner = last = best;
           hold = 0;
           think = 0.25;
-          passTo = null;
+          pilots.forEach((p) => (p.passTo = null));
           shotBy = 0;
         }
       }
@@ -720,7 +743,7 @@ export function create(h: Host): Game {
           tm = 0;
           owner = last = men.find((m) => m.side === turn && m.n === 4)!;
           think = 0.6;
-          wasBtn = wasPass = true;
+          pilots.forEach((p) => (p.btn = p.pass = true));
           if (live()) h.sound.tone(2100, 0.35, { type: "square", vol: 0.05 });
         }
       } else if (ph === "play") {
@@ -786,15 +809,22 @@ export function create(h: Host): Game {
       trailM.count = trail.length;
       trailM.instanceMatrix.needsUpdate = true;
       const on = live() && ph !== "goal" && ph !== "end" && !h.auto;
-      ring.visible = tri.visible = on;
-      ring.position.set(me.x, 0.03, me.z);
-      tri.position.set(me.x, 2.45 + Math.sin(t * 6) * 0.08, me.z);
-      tri.rotation.y = t * 2;
-      passM.visible = on && owner === me && !!passTo;
-      if (passTo) passM.position.set(passTo.x, 0.03, passTo.z);
-      dirM.visible = on && owner === me;
-      dirM.position.set(me.x, 0.03, me.z);
-      dirM.rotation.y = Math.atan2(-me.dx, -me.dz);
+      const me = P1.me;
+      tri.visible = tri1.visible = false;
+      (ring.material as THREE.MeshBasicMaterial).color.set(h.duo ? COL[0] : "#ffd23f");
+      (dirM.material as THREE.MeshBasicMaterial).color.set(h.duo ? COL[0] : "#ffd23f");
+      pilots.forEach((p, i) => {
+        const [r, a, q, d] = i ? [ring2, tri2, pass2, dir2] : [ring, h.duo ? tri1 : tri, passM, dirM], m = p.me, up = on && (!i || h.duo), own = up && owner === m;
+        r.visible = a.visible = up;
+        r.position.set(m.x, 0.03, m.z);
+        a.position.set(m.x, 2.45 + Math.sin(t * 6) * 0.08, m.z);
+        a.rotation.y = t * 2;
+        q.visible = own && !!p.passTo;
+        if (p.passTo) q.position.set(p.passTo.x, 0.03, p.passTo.z);
+        d.visible = own;
+        d.position.set(m.x, 0.03, m.z);
+        d.rotation.y = Math.atan2(-m.dx, -m.dz);
+      });
       if (ripT < 1.6) {
         const bp = nets[ripS > 0 ? 1 : 0].geometry.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < bp.count; i++) {
@@ -812,12 +842,12 @@ export function create(h: Host): Game {
       rr(g, x0, y0, bw, 46, 14);
       g.fillStyle = "rgba(20,16,40,.84)";
       g.fill();
-      for (const [x, k] of [[x0 + 18, mine()], [x0 + bw - 18, T().kit]] as [number, [string, string]][]) {
+      for (const [x, k] of [[x0 + 18, mine()], [x0 + bw - 18, rival()]] as [number, [string, string]][]) {
         disc(g, x, y0 + 23, 9, k[1]);
         disc(g, x, y0 + 23, 7, k[0]);
       }
-      label(g, "YOU", x0 + 34, y0 + 24, 19, "#ffffff", "", "left");
-      label(g, T().short, x0 + bw - 34, y0 + 24, 19, "#ffffff", "", "right");
+      label(g, h.duo ? "P1" : "YOU", x0 + 34, y0 + 24, 19, "#ffffff", "", "left");
+      label(g, h.duo ? "P2" : T().short, x0 + bw - 34, y0 + 24, 19, "#ffffff", "", "right");
       rr(g, c - 78, y0 + 5, 156, 36, 10);
       g.fillStyle = "rgba(255,255,255,.12)";
       g.fill();
@@ -832,11 +862,21 @@ export function create(h: Host): Game {
         g.globalAlpha = 1;
       }
       if (!on) return;
-      if (charge >= 0) {
+      for (const { me, charge } of h.duo ? pilots : [P1]) if (charge >= 0) {
         v3.set(me.x, 2.9, me.z).project(st.cam);
         meter(ui, (v3.x * 0.5 + 0.5) * w - 38, (0.5 - v3.y * 0.5) * H - 8, 76, 14, charge, charge > 0.95 ? "#ff5a36" : charge > 0.6 ? "#2fd36b" : "#ffd23f");
       }
-      if (h.input.touch) {
+      if (h.duo) {
+        pilots.forEach((p) => {
+          const own = owner === p.me;
+          p.seat.draw(ui, h.input, own ? "Shoot" : "Tackle", own ? "Pass" : "Switch");
+        });
+        if (!h.input.touch && clock > TIME - 12) {
+          label(g, `${NAME[0]}: WASD, F shoot, G pass`, 20, H - 28, Math.min(20, w * 0.022), "#ffffff", undefined, "left");
+          label(g, `${NAME[1]}: arrows, L shoot, K pass`, w - 20, H - 28, Math.min(20, w * 0.022), "#ffffff", undefined, "right");
+        }
+      } else if (h.input.touch) {
+        const { x: sx, z: sz } = P1;
         const bx = stick?.x ?? 84, by = stick?.y ?? H - 92;
         g.globalAlpha = stick ? 0.4 : 0.22;
         disc(g, bx, by, 54, "#ffffff");
@@ -844,7 +884,7 @@ export function create(h: Host): Game {
         disc(g, bx + (tall() ? sz : sx) * 36, by + (tall() ? -sx : sz) * 36, 25, "#ffffff");
         g.globalAlpha = 0.92;
         const own = owner === me;
-        for (const [x, y, r, s2, col, dn] of [[w - 70, H - 84, 44, own ? "Shoot" : "Tackle", "#ffd23f", wasBtn], [w - 160, H - 56, 33, own ? "Pass" : "Switch", "#ffffff", wasPass]] as [number, number, number, string, string, boolean][]) {
+        for (const [x, y, r, s2, col, dn] of [[w - 70, H - 84, 44, own ? "Shoot" : "Tackle", "#ffd23f", P1.btn], [w - 160, H - 56, 33, own ? "Pass" : "Switch", "#ffffff", P1.pass]] as [number, number, number, string, string, boolean][]) {
           disc(g, x, y + 4, r, "rgba(20,16,40,.5)");
           disc(g, x, y + (dn ? 3 : 0), r, col);
           label(g, s2, x, y + (dn ? 3 : 0), r * 0.43, "#1a1626", "");

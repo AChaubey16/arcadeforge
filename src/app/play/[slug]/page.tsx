@@ -30,7 +30,7 @@ export default async function PlayPage({ params }: Props) {
     url,
     image: SITE_URL + wide(g.slug),
     genre: g.cats.map((c) => CATEGORIES.find((q) => q.id === c)!.name),
-    playMode: "SinglePlayer",
+    playMode: g.duo ? ["SinglePlayer", "MultiPlayer"] : "SinglePlayer",
     gamePlatform: "Web browser",
     applicationCategory: "Game",
     operatingSystem: "Any",
@@ -78,6 +78,17 @@ export default async function PlayPage({ params }: Props) {
             </dt>
             <dd>{g.touch}</dd>
           </dl>
+          {g.duo && (
+            <>
+              <h2>Two players</h2>
+              <p>{g.duo.how}</p>
+              {g.duo.keys && (
+                <p>
+                  Player 1 uses <kbd>WASD</kbd>, <kbd>F</kbd> and <kbd>G</kbd>. Player 2 uses the arrow keys, <kbd>L</kbd> and <kbd>K</kbd>. {g.duo.touch}
+                </p>
+              )}
+            </>
+          )}
           <h2>Tips</h2>
           <ul>
             {g.tips.map((t) => (

@@ -27,6 +27,7 @@ export class Sound {
   private step = 0;
   private track: Track | null = null;
   private eng: { a: OscillatorNode; b: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null;
+  private hall: { f: BiquadFilterNode; g: GainNode } | null = null;
   private subs = new Set<(m: boolean) => void>();
 
   init() {
@@ -158,6 +159,26 @@ export class Sound {
     this.eng.g.gain.setTargetAtTime(vol, t, 0.06);
   }
 
+  /** The murmur of a full stadium; heat 0..1 turns it into a roar. Pass vol 0 to silence. */
+  crowd(heat: number, vol = 0.05) {
+    const c = this.ctx;
+    if (!c || c.state !== "running") return;
+    if (!this.hall) {
+      if (!vol) return;
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = this.noiseBuf;
+      s.loop = true;
+      f.type = "bandpass";
+      f.Q.value = 0.6;
+      g.gain.value = 0;
+      s.connect(f).connect(g).connect(this.out);
+      s.start();
+      this.hall = { f, g };
+    }
+    this.hall.f.frequency.setTargetAtTime(480 + heat * 620, c.currentTime, 0.25);
+    this.hall.g.gain.setTargetAtTime(vol * (1 + heat * 3.2), c.currentTime, vol ? 0.22 : 0.05);
+  }
+
   play(track: Track) {
     this.stopMusic();
     this.track = track;
@@ -173,6 +194,7 @@ export class Sound {
   quiet() {
     this.stopMusic();
     this.engine(0, 0);
+    this.crowd(0, 0);
   }
   private pump = () => {
     const c = this.ctx;

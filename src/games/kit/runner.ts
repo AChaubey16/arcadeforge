@@ -8,6 +8,8 @@ export interface Result {
   score: number;
   coins: number;
   stars: number;
+  /** Two-player matches only: who won, or -1 for a draw. */
+  duel?: 0 | 1 | -1;
 }
 
 export interface Hooks {
@@ -33,6 +35,7 @@ export class Runner implements Host {
   phase: Phase = "ready";
   auto = true;
   clean = false;
+  duo = false;
   skin = "";
   level = 1;
   best = 0;
@@ -146,6 +149,7 @@ export class Runner implements Host {
     sound.play(this.mod.music);
   }
   toMenu() {
+    this.duo = false;
     this.phase = "ready";
     this.auto = true;
     this.paused = false;
@@ -173,7 +177,7 @@ export class Runner implements Host {
     return this.runCoins;
   }
   get canRevive() {
-    return !!this.game.revive;
+    return !this.duo && !!this.game.revive;
   }
   score(n: number) {
     n = Math.floor(n);
@@ -182,7 +186,7 @@ export class Runner implements Host {
     this.hooks.onScore(n);
   }
   coin(n = 1) {
-    if (this.phase !== "play") return;
+    if (this.phase !== "play" || this.duo) return;
     this.runCoins += n;
     this.hooks.onCoins(this.runCoins);
   }
@@ -192,7 +196,7 @@ export class Runner implements Host {
   toast(s: string, big = false) {
     if (this.phase === "play") this.hooks.onToast(s, big);
   }
-  private end(won: boolean, title: string, stars: number, wait: number) {
+  private end(won: boolean, title: string, stars: number, wait: number, duel?: 0 | 1 | -1) {
     if (this.phase === "ready") {
       // Attract mode: quietly start the demo again.
       this.phase = "over";
@@ -210,7 +214,7 @@ export class Runner implements Host {
     sound.quiet();
     if (won) sound.winner();
     else sound.lose();
-    this.pending = { won, title, score: this.runScore, coins: this.runCoins, stars };
+    this.pending = { won, title, score: this.runScore, coins: this.runCoins, stars, duel };
     this.endIn = wait;
   }
   over(title = "Game over") {
@@ -218,6 +222,9 @@ export class Runner implements Host {
   }
   win(stars: number, title = "Level clear!") {
     this.end(true, title, stars, 0.8);
+  }
+  duel(winner: 0 | 1 | -1, line: string) {
+    this.end(true, line, 0, 1.1, winner);
   }
 
   destroy() {
