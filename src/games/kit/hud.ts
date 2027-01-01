@@ -1,5 +1,5 @@
 import type { Input } from "./input";
-import { Canvas2, disc, rr } from "./two";
+import { Canvas2, disc, label, rr } from "./two";
 import { clamp, type Host } from "./types";
 
 /** A see-through 2D layer above a 3D stage, for maps, cards and touch buttons. */
@@ -98,4 +98,35 @@ export function meter(o: Canvas2, x: number, y: number, w: number, h: number, k:
   rr(o.g, x + 2, y + 2, Math.max(h - 4, (w - 4) * clamp(k, 0, 1)), h - 4, h / 2 - 2);
   o.g.fillStyle = fill;
   o.g.fill();
+}
+
+export const INK = "rgba(18,14,38,.86)";
+
+/** Tap targets drawn on the stage. Rebuilt every frame, read by the next update. */
+export class Buttons {
+  list: { id: string; x: number; y: number; w: number; h: number }[] = [];
+  clear() {
+    this.list = [];
+  }
+  at(x: number, y: number) {
+    return this.list.find((b) => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3)?.id ?? "";
+  }
+  add(o: Overlay, id: string, s: string, x: number, y: number, w: number, h: number, c = "", sub = "", dark = false) {
+    const g = o.g;
+    this.list.push({ id, x, y, w, h });
+    rr(g, x, y + 4, w, h, 14);
+    g.fillStyle = "rgba(10,8,26,.55)";
+    g.fill();
+    rr(g, x, y, w, h, 14);
+    g.fillStyle = c || INK;
+    g.fill();
+    if (!c) {
+      g.lineWidth = 1.5;
+      g.strokeStyle = "rgba(255,255,255,.28)";
+      g.stroke();
+    }
+    const col = dark ? "#1a1626" : "#ffffff", z = Math.min(h * (sub ? 0.36 : 0.46), (w - 10) / Math.max(1, s.length) / 0.5);
+    label(g, s, x + w / 2, y + h * (sub ? 0.37 : 0.53), z, col, "");
+    if (sub) label(g, sub, x + w / 2, y + h * 0.74, Math.min(z * 0.8, (w - 10) / sub.length / 0.5), dark ? "#1a1626" : "#d9d4f2", "");
+  }
 }

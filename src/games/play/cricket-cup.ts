@@ -1,8 +1,8 @@
 import { Kid, Stage, THREE, bake, box, lite, mat, mesh, soft, tex, type V3 } from "../kit/three";
-import { Overlay, meter } from "../kit/hud";
+import { Buttons, INK, Overlay, meter } from "../kit/hud";
 import { label, rr } from "../kit/two";
 import { Replay } from "../kit/replay";
-import { Buttons, INK, card, fresh, overs, race, scorebar, timing, type Inn } from "./cricket-tv";
+import { card, fresh, overs, race, scorebar, timing, type Inn } from "./cricket-tv";
 import { read, write } from "@/lib/store";
 import { Crowd, boards, crouch, floodlight, idle, outfit, party, reach, stand, turnTo } from "../kit/stadium";
 import { BatControl, Batter, G, LEAD, PLANE, RELEASE, Stumps, athlete, bowlPose, cricketBall, delivery, flight, helmet, number, onStumps, shotName, strike, type Call, type Delivery } from "../kit/cricket";

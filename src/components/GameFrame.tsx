@@ -478,7 +478,7 @@ export function GameFrame({ game }: { game: GameItem }) {
                   <p className="text-5xl" style={{ color: "#f5a800" }} aria-label={`${end.stars} of 3 stars`}>
                     {starText(end.stars)}
                   </p>
-                ) : (
+                ) : end.won && !end.score ? null : (
                   <>
                     <p className="title text-6xl tabular-nums">{end.score.toLocaleString("en")}</p>
                     <p className="font-bold" style={{ color: end.record ? "var(--hot)" : "var(--soft)" }}>

@@ -36,4 +36,6 @@ export const LOADERS: Record<string, () => Promise<GameModule>> = {
   "odd-hours": () => import("./play/odd-hours"),
   "miss-hush": () => import("./play/miss-hush"),
   "last-ember": () => import("./play/last-ember"),
+  "ludo": () => import("./play/ludo"),
+  "snakes-and-ladders": () => import("./play/snakes-ladders"),
 };

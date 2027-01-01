@@ -55,9 +55,9 @@ export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: s
   { id: "puzzle", name: "Puzzle", blurb: "Free puzzle games with no timers: sort the potions, fit the blocks, pop the bubbles, merge the fruit.", color: "#23b26d" },
   { id: "action", name: "Action", blurb: "Free action games: slow-motion shootouts, zombie swarms, worm arenas, bike stunts and car chases.", color: "#ff3d6e" },
   { id: "sports", name: "Sports", blurb: "Free sports games: 3D cricket, gully cricket, five-a-side football, basketball, pool, mini golf and penalty shootouts.", color: "#12a5a0" },
-  { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: potions, pool, donuts, bubbles, fruit and blocks.", color: "#e868b0" },
+  { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: ludo, snakes and ladders, potions, pool, donuts, bubbles, fruit and blocks.", color: "#e868b0" },
   { id: "horror", name: "Horror", blurb: "Free horror games that are spooky, not gory: a night watch where things move, a house with someone in it, and a forest that hates the light.", color: "#7a3ff2" },
-  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: share the keyboard, split the screen or pass it back and forth.", color: "#e0453f" },
+  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: ludo, snakes and ladders, karts, football and more. Share the keyboard, split the screen or pass it back and forth.", color: "#e0453f" },
 ];
 
 const s = (id: string, name: string, cost: number, a: string, b: string): Skin => ({ id, name, cost, colors: [a, b] });
@@ -81,6 +81,16 @@ export const GAMES: GameItem[] = [
     touch: "Batting: swipe the way you want to hit as the ball arrives, and tap Run for more. Bowling: choose a delivery, drag to pick a spot, let go, then tap at the line.",
     tips: ["Hit with the line: leg-side balls to the left, off-side balls to the right.", "Watch the red ring. A full ball wants to go straight.", "The Run button turns green when a run is safe and red when it is not.", "Mix up your bowling. A slower ball only works if they were expecting a fast one."],
     search: "cricket world cup t20 odi batting bowling six over stick cricket lbw drs review", skins: [s("sky", "Sky", 0, "#1f7bff", "#ffd23f"), s("coral", "Coral", 120, "#ff5a36", "#ffffff"), s("mint", "Mint", 300, "#0fae86", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "ludo", title: "Ludo 3D", cats: ["3d", "duo", "casual"], color: "#ff5a36", unit: "points",
+    tagline: "Roll a six, run for home and send your friends back to the start.",
+    about: ["The board game everyone knows, on a 3D table. Fill the four seats with friends, computers or nobody, then race your tokens round the board and up the middle to home.", "Play Quick with two tokens when you have five minutes, or Classic with all four when you have a grudge. The dice are plain random numbers, the same for you and for the computer."],
+    controls: [{ keys: "Space / click", does: "Roll the dice" }, { keys: "Click a token", does: "Move it" }, { keys: "1 to 4", does: "Pick a token" }, { keys: "Hold click", does: "Hurry the computer players" }],
+    touch: "Tap to roll, then tap the token you want to move. Hold your finger down to hurry the computers.",
+    tips: ["A six brings a token out and gives you another roll. Three in a row ends your turn.", "Tokens on a star or a start square cannot be caught.", "Catching someone, or getting a token home, earns another roll.", "With nothing on the board you get three tries for a six.", "A red ring means that move catches someone."],
+    duo: { how: "Player 1 has red, Player 2 has blue. Pass the phone or share the mouse. For three or four people, press Play and tap the seats." },
+    search: "ludo king ludo club parchisi parcheesi pachisi board game dice 4 player family multiplayer offline", skins: [s("oak", "Oak", 0, "#a8683a", "#fff8ea"), s("night", "Night", 120, "#2c3358", "#e9ecff"), s("mint", "Mint", 300, "#7cc9a8", "#ffffff"), s("royal", "Royal", 700, "#7d2340", "#d9a22f")],
   },
   {
     slug: "kart-cup", title: "Kart Cup", cats: ["3d", "driving", "sports", "duo"], color: "#ff4f5e", unit: "cup", levels: 6,
@@ -109,6 +119,16 @@ export const GAMES: GameItem[] = [
     touch: "Left thumb walks, right thumb looks. Tap or press Fire to shoot.",
     tips: ["Stop and look before every step.", "Coloured arcs around the crosshair show where bullets are coming from.", "You can shoot a bullet out of the air."],
     search: "superhot time shooter fps slow motion gun matrix", skins: [s("steel", "Steel", 0, "#3a4256", "#4ef0ff"), s("coral", "Coral", 150, "#ff6b5a", "#ffffff"), s("mint", "Mint", 350, "#2fd3a0", "#1c2a3a"), s("gold", "Gold", 900, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "snakes-and-ladders", title: "Snakes & Ladders 3D", cats: ["3d", "duo", "casual"], color: "#2fb457", unit: "points",
+    tagline: "Climb the ladders, dodge the snakes, be first to 100.",
+    about: ["Roll, climb and try not to look a snake in the eye. Two to four players race to square 100, with friends, computers or both, and the snakes and ladders move to new places every match.", "Classic is just you and the dice. Power cards adds presents to land on: a Shield that stops a snake, a Pick that lets you choose your roll, and a Swap that trades places with whoever is winning."],
+    controls: [{ keys: "Space / click", does: "Roll the dice" }, { keys: "Click a card", does: "Use it before you roll" }, { keys: "C / V", does: "First card, second card" }, { keys: "1 to 6", does: "Choose a number with Pick" }, { keys: "Hold click", does: "Hurry the computer players" }],
+    touch: "Tap to roll. Tap a card to use it first. Hold your finger down to hurry the computers.",
+    tips: ["A six gives you another roll. Three in a row ends your turn.", "You need the exact number to finish. Roll too many and you walk back.", "Save Swap for when someone is nearly home.", "With Pick, green numbers reach a ladder and red ones meet a snake."],
+    duo: { how: "Player 1 is red, Player 2 is blue. Pass the phone or share the mouse. For three or four people, press Play and tap the seats." },
+    search: "snake and ladder sap sidi saanp seedhi chutes board game dice 4 player family multiplayer", skins: [s("jungle", "Jungle", 0, "#2fb457", "#ffe9a8"), s("beach", "Beach", 120, "#2b8fb0", "#ffe59a"), s("candy", "Candy", 300, "#ffb3d4", "#c9b2ff"), s("night", "Night", 600, "#39427f", "#3dff9a")],
   },
   {
     slug: "gully-cricket", title: "Gully Cricket", cats: ["3d", "sports", "casual"], color: "#ff8f2a", unit: "runs", levels: 12,

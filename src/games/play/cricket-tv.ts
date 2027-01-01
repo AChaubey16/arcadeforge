@@ -1,4 +1,4 @@
-import { Overlay, meter } from "../kit/hud";
+import { INK, Overlay, meter } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { clamp, TAU } from "../kit/types";
 
@@ -16,36 +16,6 @@ export interface Inn {
 }
 export const fresh = (names: string[], wkts: number): Inn => ({ runs: 0, wkts: 0, balls: 0, extras: 0, log: [], bats: names.slice(0, wkts + 1).map((name) => ({ name, r: 0, b: 0, f: 0, s: 0, out: false })), on: [0, 1], shots: [], reviews: 1, free: false });
 export const overs = (i: Inn) => `${Math.floor(i.balls / 6)}.${i.balls % 6}`;
-export const INK = "rgba(18,14,38,.86)";
-
-/** Tap targets drawn on the stage. Rebuilt every frame, read by the next update. */
-export class Buttons {
-  list: { id: string; x: number; y: number; w: number; h: number }[] = [];
-  clear() {
-    this.list = [];
-  }
-  at(x: number, y: number) {
-    return this.list.find((b) => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3)?.id ?? "";
-  }
-  add(o: Overlay, id: string, s: string, x: number, y: number, w: number, h: number, c = "", sub = "", dark = false) {
-    const g = o.g;
-    this.list.push({ id, x, y, w, h });
-    rr(g, x, y + 4, w, h, 14);
-    g.fillStyle = "rgba(10,8,26,.55)";
-    g.fill();
-    rr(g, x, y, w, h, 14);
-    g.fillStyle = c || INK;
-    g.fill();
-    if (!c) {
-      g.lineWidth = 1.5;
-      g.strokeStyle = "rgba(255,255,255,.28)";
-      g.stroke();
-    }
-    const col = dark ? "#1a1626" : "#ffffff", z = Math.min(h * (sub ? 0.36 : 0.46), (w - 10) / Math.max(1, s.length) / 0.5);
-    label(g, s, x + w / 2, y + h * (sub ? 0.37 : 0.53), z, col, "");
-    if (sub) label(g, sub, x + w / 2, y + h * 0.74, Math.min(z * 0.8, (w - 10) / sub.length / 0.5), dark ? "#1a1626" : "#d9d4f2", "");
-  }
-}
 
 export function scorebar(o: Overlay, i: Inn, side: { short: string; kit: string }, right: string, y = 56) {
   const g = o.g, w = Math.min(520, o.w - 16), x = (o.w - w) / 2, k = Math.min(1, w / 440);
