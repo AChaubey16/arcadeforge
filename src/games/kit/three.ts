@@ -124,6 +124,27 @@ export class Stage {
     this.cam.position.x = x;
     this.cam.position.y = y;
   }
+  /** Split screen: two cameras side by side, or stacked when the screen is tall. */
+  split(w: number, h: number, dt: number, aim: (i: 0 | 1) => void) {
+    this.bits.update(dt);
+    const c = this.cam, tall = h > w, vw = tall ? w : w / 2, vh = tall ? h / 2 : h, full = c.aspect;
+    this.r.setScissorTest(true);
+    for (const i of [0, 1] as const) {
+      // WebGL counts rows from the bottom.
+      const x = tall ? 0 : i * vw, y = tall ? (1 - i) * vh : 0;
+      // A viewport carries its own pixels, so the picture is never stretched.
+      this.r.setViewport(x, y, vw, vh);
+      this.r.setScissor(x, y, vw, vh);
+      c.aspect = vw / vh;
+      aim(i);
+      c.updateProjectionMatrix();
+      this.dome.position.copy(c.position);
+      this.r.render(this.scene, c);
+    }
+    this.r.setScissorTest(false);
+    this.r.setViewport(0, 0, w, h);
+    c.aspect = full;
+  }
   destroy() {
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

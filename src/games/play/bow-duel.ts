@@ -1,5 +1,6 @@
 import { Bits, Canvas2, disc, label, rr, shade, type Ctx } from "../kit/two";
 import { clamp, ease, rand, type Game, type Host } from "../kit/types";
+import { COL, NAME, other, plates, type Who } from "../kit/duo";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 100, root: 33, mood: "minor", chords: [0, 5, 3, 4], lead: [0, -1, -1, 2, -1, 1, 0, -1, 3, -1, 2, -1, 1, -1, -1, -1], beat: "break" };
@@ -53,6 +54,107 @@ export function create(h: Host): Game {
   const cv = new Canvas2(h);
   const bits = new Bits();
   let me: Doll, foes: Doll[] = [], arrows: Arrow[] = [], wave = 0, kills = 0, t = 0, slow = 1, s = 1, cx = 0, cy = 0, aiming = false, ax = 0, ay = 0, next = 0, best = 0, botT = 0, botA = 0, over = false, reach = 700, streak = 0, posing = false;
+  /** Two players: shots in turn, shifting wind, first to three rounds. */
+  const FIRST = 3;
+  let cur: Who = 0, starts = 0, round = 0, wins: [number, number] = [0, 0], flying: Arrow | null = null, pause = 0, wind = 0, shots = 0, banner = "", bannerT = 0, bannerC = "#fff";
+  const say = (q: string, c = "#fff", d = 1.3) => {
+    banner = q;
+    bannerC = c;
+    bannerT = d;
+  };
+  const archer = () => (cur ? foes[0] : me);
+  function bout() {
+    round++;
+    reach = clamp((cv.w / cv.h) * 520, 400, 900);
+    const d = reach * rand(0.82, 1.1);
+    me = doll(0, rand(-110, 90), 1, COL[0], "#ffd23f", 100);
+    foes = [doll(d, rand(-110, 90), -1, COL[1], "#ffffff", 100)];
+    foes[0].hat = 1;
+    foes[0].aim = Math.PI - 0.35;
+    (foes[0] as Doll & { ty: number }).ty = foes[0].y;
+    arrows = [];
+    flying = null;
+    shots = 0;
+    wind = 0;
+    pause = 0;
+    cur = ((starts + round) % 2) as Who;
+    aiming = false;
+    say(`Round ${round}`, "#ffd23f", 1.5);
+  }
+  /** Slide a pillar, and everyone on it, up or down. */
+  function lift(d: Doll, to: number, dt: number) {
+    const ny = d.y + (to - d.y) * ease(4, dt);
+    d.j.forEach((q) => {
+      q.y += ny - d.y;
+      q.py += ny - d.y;
+    });
+    d.y = ny;
+  }
+  function duoTurn(dt: number) {
+    const i = h.input, d = archer(), foe = cur ? me : foes[0];
+    if (pause > 0) {
+      pause -= dt;
+      if (pause <= 0) {
+        if (!me.alive || !foes[0].alive) {
+          const w: Who = me.alive ? 0 : 1;
+          if (wins[w] >= FIRST) {
+            over = true;
+            return h.duel(w, `${wins[w]} rounds to ${wins[other(w)]}`);
+          }
+          return bout();
+        }
+        cur = other(cur);
+        // The same wind for one shot each, then it turns.
+        if (++shots % 2 === 0) wind = rand(-1, 1) * Math.min(260, 120 + shots * 20);
+        say(`${NAME[cur]}’s shot`, "#fff", 1);
+        botT = 1;
+        botA = 0;
+      }
+      return;
+    }
+    if (flying) {
+      if (flying.in || flying.ground || flying.life <= 0) {
+        pause = me.alive && foes[0].alive ? 0.8 : 2;
+        if (!me.alive || !foes[0].alive) {
+          const w: Who = me.alive ? 0 : 1;
+          wins[w]++;
+          say(`${NAME[w]} takes the round!`, COL[w], 2);
+        }
+        flying = null;
+      }
+      return;
+    }
+    const loose = (p: number) => {
+      fire(d, d.aim, p, !cur);
+      flying = arrows[arrows.length - 1];
+    };
+    if (h.auto) {
+      botT -= dt;
+      if (!botA) botA = (solve(d, foe.j[NECK].x - wind * 0.35, foe.j[NECK].y, 0.8) ?? (cur ? Math.PI + 0.5 : -0.5)) + rand(-0.07, 0.07);
+      d.aim += (botA - d.aim) * ease(8, dt);
+      d.pull = clamp(1 - botT / 0.75, 0, 1);
+      if (botT < 0) loose(0.8);
+      return;
+    }
+    if (i.pressed) {
+      aiming = true;
+      ax = i.x;
+      ay = i.y;
+    }
+    if (!aiming) return;
+    // Player 2 faces left, so mirror the pull.
+    const dx = (ax - i.x) * d.dir, dy = ay - i.y, l = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    d.pull = clamp(l / (Math.min(cv.w, cv.h) * 0.34), 0, 1);
+    if (l > 8) {
+      const q = Math.abs(a) > 1.6 ? (dy < 0 ? -1.45 : 0.9) : clamp(a, -1.45, 0.9);
+      d.aim = d.dir > 0 ? q : Math.PI - q;
+    }
+    if (i.released || !i.down) {
+      aiming = false;
+      if (d.pull > 0.12) loose(d.pull);
+      else d.pull = 0;
+    }
+  }
 
   function doll(x: number, y: number, dir: number, c: string, c2: string, hp: number, sz = 1): Doll {
     return { j: POSE.map(([a, b]) => ({ x: x + a * dir * sz, y: y + b * sz, px: x + a * dir * sz, py: y + b * sz })), x, y, dir, hp, max: hp, s: sz, alive: true, aim: 0.35, pull: 0, c, c2, cool: 1.8, hurt: 0, err: 0, deadT: 0, hat: 0, stiff: 1 };
@@ -98,7 +200,7 @@ export function create(h: Host): Game {
   }
   function hurt(d: Doll, a: Arrow, j: number) {
     const mine = a.me, head = j === HEAD;
-    const dmg = mine ? (head ? 110 : j === NECK || j === HIP ? 48 : 30) : head ? 28 : j === NECK || j === HIP ? 17 : 10;
+    const dmg = h.duo ? (head ? 62 : j === NECK || j === HIP ? 36 : 22) : mine ? (head ? 110 : j === NECK || j === HIP ? 48 : 30) : head ? 28 : j === NECK || j === HIP ? 17 : 10;
     d.hp -= dmg;
     d.hurt = 1;
     d.stiff = 0.12;
@@ -111,7 +213,9 @@ export function create(h: Host): Game {
     if (head) bits.ring(p.x, p.y, "#fff", 70);
     h.sound.thud(head ? 1.3 : 0.8);
     cv.shake = head ? 9 : 5;
-    if (mine) {
+    // A hit archer never stays at the same height, so no shot works twice.
+    if (h.duo) (d as Doll & { ty: number }).ty = clamp(d.y + rand(50, 130) * (d.y > -10 ? -1 : 1), -150, 110);
+    if (mine || h.duo) {
       bits.text(p.x, p.y - 50, head ? "HEADSHOT!" : `-${dmg}`, head ? "#ffd23f" : "#fff", head ? 34 : 25);
       if (head) h.coin(2);
     }
@@ -123,7 +227,8 @@ export function create(h: Host): Game {
         q.px -= a.vx * 0.004;
         q.py += rand(1, 4);
       });
-      if (mine) {
+      if (h.duo) h.sound.pop(8);
+      else if (mine) {
         kills++;
         streak = head ? streak + 1 : 0;
         h.coin(d.s > 1.2 ? 15 : 3);
@@ -309,7 +414,7 @@ export function create(h: Host): Game {
       disc(g, 13, 4, 2.6, ink);
       g.strokeStyle = ink;
       g.lineWidth = 2;
-      if (d !== me) {
+      if (d !== me && !h.duo) {
         g.beginPath();
         g.moveTo(1, -1);
         g.lineTo(8, 1.4);
@@ -367,6 +472,7 @@ export function create(h: Host): Game {
       foes = [];
       arrows = [];
       bits.list = [];
+      wind = bannerT = 0;
       wave = kills = t = streak = 0;
       slow = 1;
       next = 0.01;
@@ -375,14 +481,28 @@ export function create(h: Host): Game {
       best = h.best;
       cx = 350;
       cy = -60;
+      if (h.duo) {
+        starts++;
+        round = next = 0;
+        wins = [0, 0];
+        bout();
+      }
     },
     update(rdt) {
       slow += (1 - slow) * ease(1.6, rdt);
       const dt = rdt * slow;
       t += dt;
       bits.update(dt);
+      bannerT = Math.max(0, bannerT - dt);
+      if (h.duo && !over) {
+        for (const d of [me, foes[0]]) {
+          const ty = (d as Doll & { ty?: number }).ty;
+          if (d.alive && ty !== undefined && !(aiming && d === archer())) lift(d, ty, dt);
+        }
+        duoTurn(dt);
+      }
       if (next > 0 && !over && (next -= dt) <= 0) spawn();
-      if (!over) {
+      if (!over && !h.duo) {
         const i = h.input;
         const f = foes.find((q) => q.alive && Math.abs(q.y - (q as Doll & { ty: number }).ty) < 3);
         me.cool -= dt;
@@ -450,6 +570,7 @@ export function create(h: Host): Game {
         const n = 4;
         for (let q = 0; q < n && !a.in && !a.ground; q++) {
           a.vy += (G * dt) / n;
+          a.vx += (wind * dt) / n;
           a.x += (a.vx * dt) / n;
           a.y += (a.vy * dt) / n;
           a.a = Math.atan2(a.vy, a.vx);
@@ -472,7 +593,7 @@ export function create(h: Host): Game {
           }
           if (!a.in)
             for (const d of [me, ...foes])
-              if (Math.abs(a.x - d.x) < 62 * d.s && a.y > d.y && a.y < d.y + 700 && !(a.me && d === me && a.x < d.x + 40)) {
+              if (Math.abs(a.x - d.x) < 62 * d.s && a.y > d.y && a.y < d.y + 700 && !(a.me && d === me && a.x < d.x + 40) && !(!a.me && d !== me && a.x > d.x - 40)) {
                 a.ground = true;
                 h.sound.thud(0.3);
                 bits.burst(a.x, a.y, ["#ffcf7a", "#c25f3b"], 6, 160, 4);
@@ -482,7 +603,7 @@ export function create(h: Host): Game {
         if (Math.random() < 0.5 && !a.in) bits.list.push({ x: a.x - Math.cos(a.a) * 50, y: a.y - Math.sin(a.a) * 50, vx: 0, vy: 0, r: 2.4, life: 0.25, max: 0.25, c: a.me ? "#ffe9a8" : "#ffb3bf", grav: 0, rot: 0, kind: "dot" });
       }
       arrows = arrows.filter((a) => a.life > 0 && (!a.in || foes.includes(a.in.d) || a.in.d === me));
-      h.stat(`Wave ${Math.max(1, wave)} · ♥ ${Math.max(0, Math.ceil(me.hp))}`);
+      h.stat(h.duo ? `Round ${round}` : `Wave ${Math.max(1, wave)} · ♥ ${Math.max(0, Math.ceil(me.hp))}`);
     },
     draw(dt) {
       const g = cv.g;
@@ -517,9 +638,10 @@ export function create(h: Host): Game {
       g.scale(s, s);
       g.translate(-cx, -cy);
       [me, ...foes].forEach((d) => pillar(g, d));
-      if (aiming && me.pull > 0.1) {
-        const vx = Math.cos(me.aim) * V(me.pull);
-        let x = me.j[HL].x, y = me.j[HL].y, vy = Math.sin(me.aim) * V(me.pull);
+      const who = h.duo ? archer() : me;
+      if (aiming && who.pull > 0.1) {
+        const vx = Math.cos(who.aim) * V(who.pull);
+        let x = who.j[HL].x, y = who.j[HL].y, vy = Math.sin(who.aim) * V(who.pull);
         for (let i = 0; i < 11; i++) {
           for (let k = 0; k < 3; k++) {
             vy += G * 0.014;
@@ -556,8 +678,37 @@ export function create(h: Host): Game {
         disc(g, ax, ay, 7, "rgba(255,255,255,.7)");
         disc(g, i.x, i.y, 13, "#fff");
       }
-      if (h.phase === "play" && !posing && wave <= 1 && kills === 0 && !aiming && !over) label(g, "Drag back to aim, release to shoot", cv.w / 2, cv.h * 0.86, 25);
-      if (h.phase === "play" && best > 0 && kills > best) label(g, "NEW BEST!", cv.w / 2, 60, 18, "#ffd23f");
+      if (h.duo && h.phase !== "ready") {
+        plates(cv, over || pause > 0 ? -1 : cur, [0, 1].map((k) => `${Math.max(0, Math.ceil((k ? foes[0] : me).hp))} health`) as [string, string], wins.map(String) as [string, string]);
+        if (!over && Math.abs(wind) > 8) {
+          // Longer arrow, stronger wind.
+          const x = cv.w / 2, y = 132, l = (Math.abs(wind) / 260) * 46 + 12, q = Math.sign(wind);
+          rr(g, x - 76, y - 17, 152, 34, 17);
+          g.fillStyle = "rgba(22,16,40,.7)";
+          g.fill();
+          label(g, "Wind", x - 62, y + 1, 15, "#ffffff", "", "left");
+          g.strokeStyle = g.fillStyle = "#7ce7ff";
+          g.lineWidth = 5;
+          g.lineCap = "round";
+          const m = x + 28;
+          g.beginPath();
+          g.moveTo(m - (q * l) / 2, y);
+          g.lineTo(m + q * (l / 2 - 5), y);
+          g.stroke();
+          g.beginPath();
+          g.moveTo(m + q * (l / 2 + 4), y);
+          g.lineTo(m + q * (l / 2 - 8), y - 8);
+          g.lineTo(m + q * (l / 2 - 8), y + 8);
+          g.fill();
+        }
+        if (bannerT > 0 && !over) {
+          g.globalAlpha = Math.min(1, bannerT * 3);
+          label(g, banner, cv.w / 2, Math.max(190, cv.h * 0.36), Math.min(50, cv.w * 0.085), bannerC);
+          g.globalAlpha = 1;
+        }
+        if (round === 1 && shots < 2 && !aiming && !flying && pause <= 0 && !h.auto) label(g, "Drag back to aim, release to shoot", cv.w / 2, cv.h * 0.9, Math.min(25, cv.w * 0.05));
+      } else if (h.phase === "play" && !posing && wave <= 1 && kills === 0 && !aiming && !over) label(g, "Drag back to aim, release to shoot", cv.w / 2, cv.h * 0.86, 25);
+      if (h.phase === "play" && !h.duo && best > 0 && kills > best) label(g, "NEW BEST!", cv.w / 2, 60, 18, "#ffd23f");
     },
     poster() {
       foes = [];

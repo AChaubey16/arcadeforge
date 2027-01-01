@@ -1,14 +1,15 @@
 "use client";
-import { ChevronLeft, ChevronRight, Expand, Grid3x3, Heart, Home, Link2, Pause, Play, RotateCcw, Shrink, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, Grid3x3, Heart, Home, Link2, Pause, Play, RotateCcw, Shrink, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cover, type GameItem, type Skin } from "@/data/games";
 import type { Result, Runner } from "@/games/kit/runner";
+import { COL, NAME } from "@/games/kit/duo";
 import { sound } from "@/games/kit/sound";
 import { LOADERS } from "@/games/registry";
 import { betweenRuns, rewarded } from "@/lib/ads";
 import { K, NONE, NO_STARS, addRecent, read, toggleFav, useStored, write } from "@/lib/store";
 
-type Screen = "loading" | "menu" | "play" | "paused" | "end" | "levels" | "broken";
+type Screen = "loading" | "menu" | "play" | "paused" | "end" | "levels" | "duo" | "broken";
 
 const starText = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
 
@@ -39,6 +40,10 @@ export function GameFrame({ game }: { game: GameItem }) {
   const banked = useRef(0);
   const revived = useRef(false);
   const busy = useRef(false);
+  /** Two-player match on, and how many each has won since leaving the menu. */
+  const [duo, setDuo] = useState(false);
+  const [tally, setTally] = useState<[number, number]>([0, 0]);
+  const match = useRef(0);
 
   /** Move coins from the run into the wallet, once. */
   const bank = useCallback(() => {
@@ -56,16 +61,27 @@ export function GameFrame({ game }: { game: GameItem }) {
     banked.current = 0;
     revived.current = false;
     if (lv) r.level = lv;
+    // Two-player matches tour the levels, so rematches feel new.
+    if (r.duo && game.levels) r.level = (match.current++ % game.levels) + 1;
+    setDuo(r.duo);
     r.best = read(K.best(slug), 0);
     setEnd(null);
     setToast(null);
     setScreen("play");
     r.start();
-  }, [bank, slug]);
+  }, [bank, slug, game]);
 
   const onEnd = useCallback((res: Result) => {
     const r = run.current!;
     bank();
+    if (res.duel !== undefined) {
+      const w = res.duel;
+      if (w >= 0) setTally((q) => [q[0] + (w === 0 ? 1 : 0), q[1] + (w === 1 ? 1 : 0)]);
+      setEnd({ ...res, level: r.level, record: false });
+      setCanRevive(false);
+      setScreen("end");
+      return;
+    }
     const old = read(K.best(slug), 0);
     const value = game.levels ? (res.won ? r.level : 0) : res.score;
     if (value > old) write(K.best(slug), value);
@@ -135,8 +151,9 @@ export function GameFrame({ game }: { game: GameItem }) {
     return () => void (document.body.style.overflow = "");
   }, [full]);
 
-  const play = useCallback((lv?: number) => {
+  const play = useCallback((lv?: number, two?: boolean) => {
     if (busy.current || !run.current) return;
+    if (two !== undefined) run.current.duo = two;
     sound.unlock();
     sound.click();
     addRecent(slug);
@@ -158,11 +175,16 @@ export function GameFrame({ game }: { game: GameItem }) {
   }, []);
   const menu = useCallback(() => {
     bank();
-    run.current?.toMenu();
+    if (run.current) {
+      run.current.level = level;
+      run.current.toMenu();
+    }
+    setDuo(false);
+    setTally([0, 0]);
     setEnd(null);
     setToast(null);
     setScreen("menu");
-  }, [bank]);
+  }, [bank, level]);
   const revive = async () => {
     if (busy.current) return;
     busy.current = true;
@@ -210,7 +232,9 @@ export function GameFrame({ game }: { game: GameItem }) {
       // Let a focused button or link do its own job.
       if (go && onButton) return;
       if (go && screen === "menu") play(level);
-      else if (go && screen === "end") void replay(end?.won ? level : undefined);
+      else if (go && screen === "duo") play(undefined, true);
+      // Two people hammering keys should not skip their own result.
+      else if (go && screen === "end" && !(duo && e.code === "Space")) void replay(end?.won && !duo ? level : undefined);
       else if (go && screen === "paused") pause(false);
       else if (e.code === "KeyP" && (screen === "play" || screen === "paused")) pause(screen === "play");
       else if (e.code === "Escape" && screen === "play" && !document.fullscreenElement) pause(true);
@@ -227,9 +251,9 @@ export function GameFrame({ game }: { game: GameItem }) {
       window.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", away);
     };
-  }, [screen, play, replay, pause, level, end]);
+  }, [screen, play, replay, pause, level, end, duo]);
 
-  const last = !!game.levels && end?.won && end.level === game.levels;
+  const last = !duo && !!game.levels && end?.won && end.level === game.levels;
   return (
     <div>
       <div ref={box} className={full ? "full" : ""}>
@@ -247,10 +271,10 @@ export function GameFrame({ game }: { game: GameItem }) {
           )}
           <div className="hud" hidden={screen !== "play" && screen !== "paused"} style={screen !== "play" && screen !== "paused" ? { display: "none" } : undefined}>
             <div>
-              <span ref={scoreEl} className="score" style={game.levels ? { display: "none" } : undefined}>
+              <span ref={scoreEl} className="score" style={game.levels || duo ? { display: "none" } : undefined}>
                 0
               </span>
-              <span className="pill">
+              <span className="pill" style={duo ? { display: "none" } : undefined}>
                 <i className="coin" />
                 <span ref={coinEl}>0</span>
               </span>
@@ -304,6 +328,11 @@ export function GameFrame({ game }: { game: GameItem }) {
               <button className="btn go play-btn" onClick={() => play(level)}>
                 <Play fill="currentColor" size={34} /> Play
               </button>
+              {game.duo && (
+                <button className="btn duo-btn" onClick={() => setScreen("duo")}>
+                  <Users size={21} /> 2 players
+                </button>
+              )}
               <div className="skins" role="group" aria-label="Looks">
                 {game.skins.map((s) => {
                   const has = s.cost === 0 || owned.includes(s.id);
@@ -320,6 +349,43 @@ export function GameFrame({ game }: { game: GameItem }) {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+          )}
+          {screen === "duo" && game.duo && (
+            <div className="over">
+              <div className="sheet flex flex-col gap-4" style={{ width: "min(100%, 480px)" }}>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl">2 players, one screen</h2>
+                  <button className="icon-btn" aria-label="Close" onClick={() => setScreen("menu")}>
+                    <X size={20} />
+                  </button>
+                </div>
+                <p className="font-semibold">{game.duo.how}</p>
+                {game.duo.keys && (
+                  <div className="seats grid grid-cols-2 gap-3">
+                    {(["WASD", "↑←↓→"] as const).map((move, i) => (
+                      <div key={move} style={{ "--c": COL[i] } as React.CSSProperties}>
+                        <h3>{NAME[i]}</h3>
+                        <p>
+                          <kbd>{move}</kbd> {game.duo!.keys!.move}
+                        </p>
+                        <p>
+                          <kbd>{i ? "L" : "F"}</kbd> {game.duo!.keys!.a}
+                        </p>
+                        {game.duo!.keys!.b && (
+                          <p>
+                            <kbd>{i ? "K" : "G"}</kbd> {game.duo!.keys!.b}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {game.duo.touch && <p className="seats-touch font-semibold">{game.duo.touch}</p>}
+                <button className="btn go" onClick={() => play(undefined, true)}>
+                  <Play fill="currentColor" size={20} /> Start
+                </button>
               </div>
             </div>
           )}
@@ -376,7 +442,35 @@ export function GameFrame({ game }: { game: GameItem }) {
               </div>
             </div>
           )}
-          {screen === "end" && end && (
+          {screen === "end" && end && end.duel !== undefined && (
+            <div className="over">
+              <div className="sheet flex flex-col gap-3">
+                <h2 className="text-4xl" style={end.duel !== -1 ? { color: COL[end.duel] } : undefined}>
+                  {end.duel !== -1 ? `${NAME[end.duel]} wins!` : "It’s a draw!"}
+                </h2>
+                <p className="font-bold" style={{ color: "var(--soft)" }}>
+                  {end.title}
+                </p>
+                <p className="title flex items-center justify-center gap-4 text-6xl tabular-nums" aria-label={`Matches won: ${NAME[0]} ${tally[0]}, ${NAME[1]} ${tally[1]}`}>
+                  <span style={{ color: COL[0] }}>{tally[0]}</span>
+                  <span className="text-3xl">–</span>
+                  <span style={{ color: COL[1] }}>{tally[1]}</span>
+                </p>
+                <button className="btn go" onClick={() => replay()}>
+                  <RotateCcw size={20} /> Rematch
+                </button>
+                <div className="grid grid-cols-2 gap-3">
+                  <button className="btn" onClick={() => sound.setMuted(!muted)}>
+                    {muted ? <VolumeX size={19} /> : <Volume2 size={19} />} Sound
+                  </button>
+                  <button className="btn" onClick={menu}>
+                    <Home size={19} /> Menu
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {screen === "end" && end && end.duel === undefined && (
             <div className="over">
               <div className="sheet flex flex-col gap-3">
                 <h2 className="text-3xl">{last ? "You beat them all!" : end.title}</h2>

@@ -2,6 +2,7 @@ import { Stage, THREE, bake, cyl, mat, mesh, soft, tex } from "../kit/three";
 import { Overlay } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
+import { COL, NAME } from "../kit/duo";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 92, root: 41, mood: "minor", chords: [0, 3, 4, 0], lead: [0, -1, 2, 4, -1, 3, 2, -1, 4, -1, 5, 4, 2, -1, 0, -1] };
@@ -386,14 +387,15 @@ export function create(h: Host): Game {
     dress();
     rack();
     over = false;
-    turn = 0;
+    // Whoever did not break last time breaks now.
+    turn = h.duo ? ((breaks++ % 2) as 0 | 1) : 0;
     groups = [0, 0];
     breaking = true;
     shots = run = bestRun = 0;
     angle = 0;
     bigT = 0;
     begin(true);
-    if (live()) shout(`vs ${foe().name}`, "#ffd23f", 1.8);
+    if (live()) shout(h.duo ? `${named(turn)} breaks` : `vs ${foe().name}`, "#ffd23f", 1.8);
   }
   function begin(hand: boolean) {
     power = top = side = 0;
@@ -420,7 +422,7 @@ export function create(h: Host): Game {
     const c = cueB(), ok = mineToHit(turn), near = w.balls.filter((b) => b.on && ok(b.n)).sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z))[0];
     if (near) angle = Math.atan2(near.z - c.z, near.x - c.x);
   }
-  const bot = () => turn === 1 || h.auto;
+  const bot = () => (turn === 1 && !h.duo) || h.auto, named = (w: 0 | 1) => (h.duo ? NAME[w] : w ? foe().name : "You");
   function seat(x: number, z: number) {
     x = clamp(x, -X + R + 0.1, kitchen ? -X / 2 : X - R - 0.1);
     z = clamp(z, -Z + R + 0.1, Z - R - 0.1);
@@ -533,11 +535,11 @@ export function create(h: Host): Game {
     ph = "roll";
     tm = 0;
     acc = 0;
-    if (turn === 0) shots++;
+    if (turn === 0 || h.duo) shots++;
     if (live()) h.sound.click();
     if (live()) h.sound.thud(0.5 + shot0);
   }
-  let acc = 0, wallS = 0;
+  let acc = 0, wallS = 0, breaks = 0;
   const heard: Hit = (k, v, b) => {
     if (k === "pocket") {
       fall[b.n] = 0.001;
@@ -578,7 +580,7 @@ export function create(h: Host): Game {
     if (!breaking && !groups[0] && first && !foul) {
       groups[turn] = kind(first);
       groups[other] = 3 - kind(first);
-      shout(`${turn ? foe().name : "You"}: ${groups[turn] === 1 ? "solids" : "stripes"}`, "#ffd23f", 1.6);
+      shout(`${named(turn)}: ${groups[turn] === 1 ? "solids" : "stripes"}`, "#ffd23f", 1.6);
     }
     const good = p.filter((n) => n && n !== 8 && (groups[turn] ? kind(n) === groups[turn] : true)).length;
     breaking = false;
@@ -591,7 +593,7 @@ export function create(h: Host): Game {
       return;
     }
     if (good) {
-      if (turn === 0) {
+      if (turn === 0 || h.duo) {
         run += good;
         bestRun = Math.max(bestRun, run);
         if (run >= 2 && bigT <= 0) shout(`${run} in a row!`, "#8dffb0", 1.1);
@@ -600,13 +602,17 @@ export function create(h: Host): Game {
     } else {
       run = 0;
       turn = other;
+      if (h.duo) shout(`${named(turn)}’s turn`, "#ffffff", 1.1);
       begin(false);
     }
   }
   function finish(who: 0 | 1, clean: boolean) {
     over = true;
     ph = "end";
-    if (who === 0) {
+    if (h.duo) {
+      for (let i = 0; i < 6; i++) st.bits.burst(rand(-30, 30), 6, rand(-12, 12), [COL[who], "#ffd23f", "#ffffff"], 18, 26, 1.1, 1.6, 20);
+      h.duel(who, clean ? "Cleared the table and sank the black" : `${NAME[1 - who]} lost it on the black`);
+    } else if (who === 0) {
       h.coin(15);
       const l = groups[1] ? left(groups[1]) : 7;
       for (let i = 0; i < 6; i++) st.bits.burst(rand(-30, 30), 6, rand(-12, 12), ["#ffd23f", "#ff4f7b", "#2fd3a0", "#ffffff"], 18, 26, 1.1, 1.6, 20);
@@ -744,7 +750,7 @@ export function create(h: Host): Game {
     }
   }
   function guide() {
-    const c = cueB(), ca = Math.cos(angle), sa = Math.sin(angle), show = (ph === "aim" || ph === "place") && !(turn === 1 && think < 0.5) && !h.clean;
+    const c = cueB(), ca = Math.cos(angle), sa = Math.sin(angle), show = (ph === "aim" || ph === "place") && !(turn === 1 && !h.duo && think < 0.5) && !h.clean;
     lineA.visible = lineB.visible = lineC.visible = ghost.visible = false;
     if (!show) return;
     let best = 1e9, hitB: Ball | null = null;
@@ -765,7 +771,7 @@ export function create(h: Host): Game {
     ghost.position.set(gx, 0.14, gz);
     (ghost.material as THREE.MeshBasicMaterial).color.set("#ffffff");
     if (hitB && best < wall) {
-      const na = Math.atan2(hitB.z - gz, hitB.x - gx), cut = Math.cos(na - angle), bad = !mineToHit(turn)(hitB.n), long = turn === 0 && h.level > 6 ? 13 : 20;
+      const na = Math.atan2(hitB.z - gz, hitB.x - gx), cut = Math.cos(na - angle), bad = !mineToHit(turn)(hitB.n), long = !h.duo && turn === 0 && h.level > 6 ? 13 : 20;
       layLine(lineB, hitB.x + Math.cos(na) * R, hitB.z + Math.sin(na) * R, na, long * cut);
       const s = Math.sign(Math.sin(angle - na)) || 1;
       layLine(lineC, gx + Math.cos(na + (s * Math.PI) / 2) * R, gz + Math.sin(na + (s * Math.PI) / 2) * R, na + (s * Math.PI) / 2, 13 * Math.sqrt(Math.max(0, 1 - cut * cut)));
@@ -807,7 +813,8 @@ export function create(h: Host): Game {
       }
       const mineLeft = groups[0] ? left(groups[0]) : 7;
       h.score((groups[0] ? 7 - mineLeft : 0) * 10 + (over ? 0 : bestRun * 5));
-      h.stat(turn ? `${foe().name}'s turn` : mineLeft ? "Your turn" : "Pot the black");
+      if (h.duo) h.stat(`${named(turn)}’s turn`);
+      else h.stat(turn ? `${foe().name}'s turn` : mineLeft ? "Your turn" : "Pot the black");
     },
     draw(dt) {
       const e = Math.min(dt || 0.016, 1 / 30);
@@ -831,8 +838,8 @@ export function create(h: Host): Game {
       guide();
       // Rings under the balls you want.
       let n = 0;
-      if (turn === 0 && (ph === "aim" || ph === "place") && groups[0] && !h.clean) {
-        const ok = mineToHit(0);
+      if ((turn === 0 || h.duo) && (ph === "aim" || ph === "place") && groups[0] && !h.clean) {
+        const ok = mineToHit(turn);
         for (const b of w.balls) if (b.on && ok(b.n)) halo.setMatrixAt(n++, m4.compose(v3.set(b.x, 0.1, b.z), q0, one));
         halo.instanceMatrix.needsUpdate = true;
       }
@@ -859,9 +866,9 @@ export function create(h: Host): Game {
       if (h.phase === "ready" || h.clean) return;
       const g = ui.g, W = ui.w, H = ui.h, cx = W / 2, pw = Math.min(300, (W - 26) / 2), y0 = 58;
       const plate = (x: number, who: 0 | 1) => {
-        const on = turn === who && !over, r = who === 1, name = who ? foe().name : "You", gr = groups[who];
+        const on = turn === who && !over, r = who === 1, name = named(who), gr = groups[who];
         rr(g, x, y0, pw, 48, 13);
-        g.fillStyle = on ? "rgba(91,61,245,.95)" : "rgba(22,16,40,.82)";
+        g.fillStyle = on ? (h.duo ? COL[who] : "rgba(91,61,245,.95)") : "rgba(22,16,40,.82)";
         g.fill();
         if (on) {
           g.lineWidth = 2.5;
@@ -869,7 +876,7 @@ export function create(h: Host): Game {
           g.stroke();
         }
         const ax = r ? x + pw - 25 : x + 25;
-        disc(g, ax, y0 + 24, 16, who ? foe().face : "#ffd23f");
+        disc(g, ax, y0 + 24, 16, h.duo ? (on ? "#ffffff" : COL[who]) : who ? foe().face : "#ffd23f");
         disc(g, ax - 5.5, y0 + 21, 2.3, "#1a1626");
         disc(g, ax + 5.5, y0 + 21, 2.3, "#1a1626");
         g.strokeStyle = "#1a1626";
@@ -898,7 +905,7 @@ export function create(h: Host): Game {
       };
       plate(cx - pw - 5, 0);
       plate(cx + 5, 1);
-      const mine = turn === 0 && !h.auto && (ph === "aim" || ph === "place");
+      const mine = !bot() && (ph === "aim" || ph === "place");
       if (mine && live()) {
         // Power slider and the spin picker.
         g.save();

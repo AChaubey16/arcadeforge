@@ -226,7 +226,7 @@ h2,
 .cats-row {
   display: none;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .top .nav.main {
     display: none;
   }
@@ -831,5 +831,36 @@ kbd {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+.btn.duo-btn {
+  background: #fff;
+  color: #0b3a33;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+}
+.btn.duo-btn:active {
+  transform: translateY(5px);
+  box-shadow: none;
+}
+.seats > div {
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 14%, var(--card));
+  border-top: 5px solid var(--c);
+  font-size: 15px;
+  font-weight: 600;
+}
+.seats p {
+  margin-top: 8px;
+}
+.seats-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .seats {
+    display: none;
+  }
+  .seats-touch {
+    display: block;
   }
 }

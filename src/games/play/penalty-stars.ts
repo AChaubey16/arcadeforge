@@ -2,6 +2,7 @@ import { Kid, Stage, THREE, bake, ball, box, cyl, lite, mat, mesh, soft, tex, ty
 import { Overlay } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, pick, rand, seeded, type Game, type Host } from "../kit/types";
+import { COL, NAME, Seat, other, type Who } from "../kit/duo";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 124, root: 36, mood: "major", chords: [0, 4, 5, 3], lead: [0, 0, 4, -1, 2, 2, 4, -1, 5, 4, 2, -1, 4, 2, 1, -1] };
@@ -204,7 +205,28 @@ export function create(h: Host): Game {
   let foeKeeper: Kid | null = null, foeShown = -1;
   const team = () => TEAMS[(match - 1) % TEAMS.length];
   const mine = () => KITS[h.skin] ?? KITS.sunrise;
+  function pair() {
+    const keep = other(kicker);
+    if (!shooters[kicker]) shooters[kicker] = new Kid(suit(DKIT[kicker], kicker ? "#c98a5e" : "#f3b98c", kicker ? "#23212e" : "#5b3420"));
+    if (!divers[keep]) {
+      const d = (divers[keep] = new Kid({ skin: keep ? "#c98a5e" : "#f3b98c", hair: keep ? "#23212e" : "#5b3420", top: COL[keep], trim: "#23212e", legs: "#23212e", shoes: "#ffffff" }));
+      d.root.rotation.y = Math.PI;
+      for (const f of d.fore) f.add(mesh(ball(0.19, "#ffffff", [0, -0.36, 0], [1, 1.1, 0.8], 14), mat.gloss));
+    }
+    if (me) S.remove(me.root);
+    if (foeKeeper) tilt.remove(foeKeeper.root);
+    S.add((me = shooters[kicker]).root);
+    tilt.add((foeKeeper = divers[keep]).root);
+    // Solo play builds its own people again afterwards.
+    shown = "duo";
+    foeShown = -1;
+    if (!foe) {
+      foe = new Kid(suit(team().kit, team().skin, team().hair));
+      S.add(foe.root);
+    }
+  }
   function people() {
+    if (h.duo) return pair();
     if (shown !== h.skin) {
       shown = h.skin;
       if (me) S.remove(me.root);
@@ -235,6 +257,11 @@ export function create(h: Host): Game {
   let hx = 0, hy = 1.75, kDelay = 0, kErrX = 0, kErrY = 0, kFall = 0, kLean = 0, sway = 0;
   let gx = 0, gy = 1.2, ax = 0, ay = 1.2, charge = 0, keyAim = false, path: { x: number; y: number; t: number }[] = [], drag = false, wait = 0, slow = 1, over = false, foeT = 0, botX = 0, botY = 0, tip = 0;
   const b = new THREE.Vector3(0, 0.215, SPOT), bv = new THREE.Vector3();
+  /* two players: one shoots, the other dives, and they swap after every kick */
+  const seats = [new Seat(0), new Seat(1)];
+  const DKIT: [string, string][] = [["#ff5a36", "#ffffff"], ["#2f8bff", "#ffffff"]];
+  const shooters: Kid[] = [], divers: Kid[] = [];
+  let kicker: Who = 0, opens = 0, kBase = 0, flickId = -1, diveId = -1;
   const hard = () => match - 1 + (h.auto ? 1 : 0);
   const live = () => h.phase === "play";
 
@@ -288,6 +315,9 @@ export function create(h: Host): Game {
     keyAim = false;
     wait = rand(0.7, 1.4);
     foeT = 0;
+    kBase = 0;
+    flickId = diveId = -1;
+    if (h.duo) seats.forEach((q) => q.reset());
     const s = turn === "shoot";
     me!.root.visible = s;
     foe!.root.visible = !s;
@@ -319,6 +349,7 @@ export function create(h: Host): Game {
     my = [];
     their = [];
     turn = "shoot";
+    if (h.duo) kicker = (opens++ % 2) as Who;
     over = false;
     cheer = sad = fade = 0;
     tip = 0;
@@ -357,6 +388,17 @@ export function create(h: Host): Game {
     result = r;
     ph = "after";
     tm = 0;
+    if (h.duo) {
+      (kicker ? their : my).push(r === "goal");
+      cheer = 1.8;
+      if (live()) {
+        h.toast(r === "goal" ? "GOAL!" : r === "save" ? `${NAME[other(kicker)]} saves it!` : r === "post" ? "Off the post!" : "Missed!", r === "goal" || r === "save");
+        h.sound.winner();
+        h.sound.noise(1.5, { f: 900, to: 1500, type: "bandpass", q: 0.7, vol: 0.3 });
+      }
+      if (r !== "miss") for (let i = 0; i < 4; i++) st.bits.burst(rand(-4, 4), rand(2.6, 4), 0.5, [COL[r === "goal" ? kicker : other(kicker)], "#ffffff", "#ffd23f"], 16, 6, 0.16, 1.4, 6);
+      return;
+    }
     const good = turn === "shoot" ? r === "goal" : r !== "goal";
     (turn === "shoot" ? my : their).push(r === "goal");
     const corner = clamp((Math.abs(tx) / GW) * 0.6 + (Math.abs(ty - GH / 2) / (GH / 2)) * 0.5 - 0.2, 0, 1);
@@ -389,6 +431,18 @@ export function create(h: Host): Game {
   }
   function next() {
     const d = decided();
+    if (h.duo) {
+      const a = my.filter(Boolean).length, c = their.filter(Boolean).length;
+      if (d) {
+        over = true;
+        h.duel(d > 0 ? 0 : 1, `${Math.max(a, c)}-${Math.min(a, c)} on penalties`);
+        return;
+      }
+      kicker = other(kicker);
+      setup();
+      tm = 0;
+      return;
+    }
     if (d) {
       const a = my.filter(Boolean).length, c = their.filter(Boolean).length;
       if (d > 0) {
@@ -437,7 +491,113 @@ export function create(h: Host): Game {
     kid.fore.forEach((f) => (f.rotation.x = 0.1));
   }
 
+  /** Turn a swipe into a shot. */
+  function flick() {
+    const a = path[0], z = path[path.length - 1];
+    const len = a && z ? Math.hypot(z.x - a.x, z.y - a.y) : 0;
+    if (len > 34 && a.y - z.y > 20) {
+      const time = Math.max(0.05, z.t - a.t), speed = len / h.h / time;
+      let ex = z.x, ey = z.y, [wx, wy] = toGoal(ex, ey);
+      // A short flick still reaches the goal, along the same line.
+      const ux = (z.x - a.x) / len, uy = (z.y - a.y) / len;
+      for (let n = 0; n < 160 && wy < 0.32; n++) {
+        ex += ux * 6;
+        ey += uy * 6;
+        [wx, wy] = toGoal(ex, ey);
+      }
+      let dev = 0;
+      for (const p of path) {
+        const e = (p.x - a.x) * -uy + (p.y - a.y) * ux;
+        if (Math.abs(e) > Math.abs(dev)) dev = e;
+      }
+      strike(clamp(wx, -9, 9), clamp(wy, 0.215, 6), clamp(1.02 - speed * 0.2, 0.46, 1.02), clamp((dev / h.h) * 16, -3, 3));
+    }
+    path = [];
+  }
+  function duoTurn(dt: number) {
+    const i = h.input, K = seats[kicker], D = seats[other(kicker)], air = ph === "run" || ph === "fly";
+    seats.forEach((q) => q.read(i, h.w, h.h));
+    if (ph === "aim" && h.auto) {
+      wait -= dt;
+      if (wait < 0) {
+        strike(rand(0.3, 0.93) * pick([-1, 1]) * GW, rand(0.4, GH - 0.35), rand(0.6, 0.85), rand(-1, 1));
+        botX = Math.random() < 0.55 ? tx : -tx;
+      }
+    } else if (ph === "aim" && tm > 0.25) {
+      // Swipes: the lower part of the screen belongs to the shooter.
+      if (flickId < 0) i.fingers.forEach((f, id) => {
+        if (id !== diveId && flickId < 0 && f.y > h.h * (i.touch ? 0.55 : 0.36)) {
+          flickId = id;
+          path = [];
+          keyAim = false;
+        }
+      });
+      if (flickId >= 0) {
+        const f = i.fingers.get(flickId);
+        drag = !!f;
+        if (f) {
+          const l = path[path.length - 1];
+          if (!l || Math.hypot(l.x - f.x, l.y - f.y) > 3) path.push({ x: f.x, y: f.y, t });
+        } else {
+          flickId = -1;
+          flick();
+        }
+      } else if (!i.touch) {
+        if (K.x || K.y || K.a) keyAim = true;
+        if (keyAim) {
+          ax = clamp(ax + K.x * 5 * dt, -GW - 0.4, GW + 0.4);
+          ay = clamp(ay - K.y * 3.4 * dt, 0.25, GH + 0.3);
+          if (K.a) charge = Math.min(1, charge + dt * 1.15);
+          else if (K.aUp && charge > 0) strike(ax, ay, lerp(1, 0.52, charge), 0);
+        }
+      }
+    }
+    /* the keeper: shuffle along the line, then one dive */
+    let wx = 0, wy = 0;
+    if (h.auto) {
+      if (ph === "fly" && tm > 0.16) {
+        wx = clamp(botX - hx, -1, 1);
+        wy = clamp(ty - hy, -1, 1);
+      }
+    } else if (i.touch) {
+      if (diveId < 0) i.fingers.forEach((f, id) => {
+        if (id !== flickId && diveId < 0 && (f.y <= h.h * 0.55 || ph !== "aim")) diveId = id;
+      });
+      const f = i.fingers.get(diveId);
+      if (f) {
+        const [gx1, gy1] = toGoal(f.x, f.y), dx = gx1 - hx, dy = gy1 + 0.3 - hy, d = Math.hypot(dx, dy);
+        if (d > 0.08) {
+          const q = Math.min(1, d / 0.3) / d;
+          wx = dx * q;
+          wy = dy * q;
+        }
+      } else diveId = -1;
+    } else {
+      wx = D.x;
+      wy = -D.y;
+    }
+    if (ph === "aim") {
+      hx = clamp(hx + clamp(wx, -1, 1) * 3.2 * dt, -1.3, 1.3);
+      kBase = hx;
+    } else if (air && !result) {
+      const sp = ph === "run" ? 5 : 9.2;
+      hx = clamp(hx + wx * sp * dt, -GW + 0.2, GW - 0.2);
+      hy = clamp(hy + wy * sp * 0.8 * dt, 0.35, GH + 0.05);
+    }
+    if (ph === "run") runUp();
+  }
+  function runUp() {
+    const k2 = clamp(tm / 0.34, 0, 1);
+    kick(me!, k2);
+    me!.root.position.set(lerp(-1.15, -0.24, k2), 0, lerp(SPOT + 1.7, SPOT + 0.28, k2));
+    if (k2 >= 1) {
+      ph = "fly";
+      tm = 0;
+      thump();
+    }
+  }
   function shootTurn(dt: number) {
+    if (h.duo) return duoTurn(dt);
     const i = h.input;
     if (ph === "aim") {
       if (h.auto) {
@@ -455,26 +615,7 @@ export function create(h: Host): Game {
         if (!l || Math.hypot(l.x - i.x, l.y - i.y) > 3) path.push({ x: i.x, y: i.y, t });
         if (!i.down) {
           drag = false;
-          const a = path[0], z = path[path.length - 1];
-          const len = a && z ? Math.hypot(z.x - a.x, z.y - a.y) : 0;
-          if (len > 34 && a.y - z.y > 20) {
-            const time = Math.max(0.05, z.t - a.t), speed = len / h.h / time;
-            let ex = z.x, ey = z.y, [wx, wy] = toGoal(ex, ey);
-            // A short flick still reaches the goal, along the same line.
-            const ux = (z.x - a.x) / len, uy = (z.y - a.y) / len;
-            for (let n = 0; n < 160 && wy < 0.32; n++) {
-              ex += ux * 6;
-              ey += uy * 6;
-              [wx, wy] = toGoal(ex, ey);
-            }
-            let dev = 0;
-            for (const p of path) {
-              const e = (p.x - a.x) * -uy + (p.y - a.y) * ux;
-              if (Math.abs(e) > Math.abs(dev)) dev = e;
-            }
-            strike(clamp(wx, -9, 9), clamp(wy, 0.215, 6), clamp(1.02 - speed * 0.2, 0.46, 1.02), clamp((dev / h.h) * 16, -3, 3));
-          }
-          path = [];
+          flick();
         }
         return;
       }
@@ -486,16 +627,7 @@ export function create(h: Host): Game {
         if (i.held("Space")) charge = Math.min(1, charge + dt * 1.15);
         else if (charge > 0) strike(ax, ay, lerp(1, 0.48, charge), 0);
       }
-    } else if (ph === "run") {
-      const k2 = clamp(tm / 0.34, 0, 1);
-      kick(me!, k2);
-      me!.root.position.set(lerp(-1.15, -0.24, k2), 0, lerp(SPOT + 1.7, SPOT + 0.28, k2));
-      if (k2 >= 1) {
-        ph = "fly";
-        tm = 0;
-        thump();
-      }
-    }
+    } else if (ph === "run") runUp();
   }
   function thump() {
     st.bits.burst(0, 0.15, SPOT, ["#7fdc6a", "#4bb34b", "#ffffff"], 9, 3, 0.11, 0.4);
@@ -589,7 +721,9 @@ export function create(h: Host): Game {
       /* the keeper */
       if (s) {
         sway = Math.sin(t * 2.6) * 0.32 * (ph === "aim" || ph === "intro" ? 1 : 0.4);
-        if (ph === "fly" && !result && tm > kDelay) {
+        if (h.duo && ph !== "after") {
+          // Moved by the other player.
+        } else if (ph === "fly" && !result && tm > kDelay) {
           const gxx = clamp(tx + kErrX * (1 - k * 0.45), -GW + 0.2, GW - 0.2), gyy = clamp(ty + kErrY, 0.35, GH + 0.05);
           const v2 = (4.9 + Math.min(4.2, hard() * 0.42)) * dt, dx = gxx - hx, dy = gyy - hy, d = Math.hypot(dx, dy);
           if (d > 0.01) {
@@ -597,7 +731,7 @@ export function create(h: Host): Game {
             hy += (dy / d) * Math.min(d, v2);
           }
         } else if (ph !== "fly" && ph !== "after") hx += (sway - hx) * ease(6, dt);
-        kLean += (clamp(hx / 2.1, -1, 1) * 1.38 * (ph === "fly" || ph === "after" ? 1 : 0) - kLean) * ease(16, dt);
+        kLean += (clamp(h.duo ? (hx - kBase) / 1.7 : hx / 2.1, -1, 1) * 1.38 * (ph === "fly" || ph === "after" ? 1 : 0) - kLean) * ease(16, dt);
         if (ph === "after") {
           kFall += dt;
           const rest = Math.abs(kLean) > 0.5 ? 0.36 : 1.75;
@@ -676,7 +810,7 @@ export function create(h: Host): Game {
         if (trail.length > 18) trail.pop();
       }
       h.score(pts);
-      h.stat(`Round ${match} · ${my.filter(Boolean).length}-${their.filter(Boolean).length}`);
+      h.stat(h.duo ? `${my.filter(Boolean).length}-${their.filter(Boolean).length}` : `Round ${match} · ${my.filter(Boolean).length}-${their.filter(Boolean).length}`);
     },
     draw(dt) {
       const d = Math.min(dt || 0.016, 1 / 30);
@@ -708,7 +842,9 @@ export function create(h: Host): Game {
       });
       const show = s && ph === "aim" && (keyAim || (drag && path.length > 3)) && !h.auto;
       aimM.visible = show;
-      if (show) {
+      // The other player is watching: no marker while you swipe or charge.
+      if (h.duo && (charge > 0 || drag)) aimM.visible = false;
+      else if (show) {
         const [wx, wy] = keyAim ? [ax, ay] : toGoal(h.input.x, h.input.y);
         aimM.visible = wy > 0;
         aimM.position.set(wx, wy, 0.02);
@@ -785,13 +921,27 @@ export function create(h: Host): Game {
           }
         }
       };
-      row(x0, "You", mine(), my, true, s);
-      row(x0 + w / 2 + 4, K.name, K.kit, their, false, !s);
-      if (ph === "intro" && !h.auto) {
+      row(x0, h.duo ? NAME[0] : "You", h.duo ? DKIT[0] : mine(), my, true, h.duo ? !kicker : s);
+      row(x0 + w / 2 + 4, h.duo ? NAME[1] : K.name, h.duo ? DKIT[1] : K.kit, their, false, h.duo ? !!kicker : !s);
+      if (h.duo) {
+        if ((ph === "intro" || (ph === "aim" && tm < 1.6)) && !drag) {
+          g.globalAlpha = ph === "aim" ? clamp((1.6 - tm) * 3, 0, 1) : 1;
+          label(g, `${NAME[kicker]} shoots`, W / 2, H * 0.34, Math.min(44, W * 0.09), COL[kicker], "rgba(255,255,255,.95)");
+          label(g, `${NAME[other(kicker)]} in goal`, W / 2, H * 0.34 + Math.min(44, W * 0.09), Math.min(26, W * 0.055), "#ffffff");
+          g.globalAlpha = 1;
+        }
+        if (ph === "aim" && my.length + their.length < 2 && !h.auto && !drag && charge <= 0) {
+          const z = Math.min(21, W * 0.043), keys = (w: Who) => (w ? ["arrows", "L"] : ["WASD", "F"]);
+          if (h.input.touch) {
+            label(g, `${NAME[other(kicker)]}: drag here to move`, W / 2, H * 0.52, z, "#ffffff");
+            label(g, `${NAME[kicker]}: swipe up from the ball`, W / 2, H * 0.93, z, "#ffd23f");
+          } else label(g, `${NAME[kicker]}: swipe with the mouse, or ${keys(kicker)[0]} to aim and hold ${keys(kicker)[1]}. ${NAME[other(kicker)]}: ${keys(other(kicker))[0]}`, W / 2, H * 0.94, Math.min(20, W * 0.024), "#ffffff");
+        }
+      } else if (ph === "intro" && !h.auto) {
         label(g, `Round ${match}`, W / 2, H * 0.36, Math.min(34, W * 0.07), "#ffd23f");
         label(g, `vs ${K.name}`, W / 2, H * 0.36 + 50, Math.min(58, W * 0.115), "#ffffff");
       }
-      if (h.phase === "play" && !h.auto && ph === "aim" && match === 1 && my.length < 2) {
+      if (h.phase === "play" && !h.duo && !h.auto && ph === "aim" && match === 1 && my.length < 2) {
         const size = Math.min(24, W * 0.05);
         if (s) {
           if (!drag && !keyAim) {

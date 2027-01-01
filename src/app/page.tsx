@@ -25,7 +25,7 @@ export default function HomePage() {
       <div className="mosaic">
         <div>
           <Tile game={hero} className="s3" eager />
-          {(["driving", "horror", "puzzle"] as const).map((id) => {
+          {(["duo", "horror", "puzzle"] as const).map((id) => {
             const c = CATEGORIES.find((q) => q.id === id)!;
             return (
               <Link key={id} href={`/c/${id}/`} className="cat-tile s1" style={{ "--c": c.color } as React.CSSProperties}>
@@ -40,7 +40,7 @@ export default function HomePage() {
         ))}
       </div>
       <Mine />
-      <nav className="mt-10 grid grid-cols-2 gap-3 *:last:col-span-2 lg:grid-cols-3 lg:*:last:col-span-1" aria-label="Browse by type">
+      <nav className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Browse by type">
         {CATEGORIES.map((c) => (
           <Link key={c.id} href={`/c/${c.id}/`} className="cat-row" style={{ "--c": c.color } as React.CSSProperties}>
             <CatIcon id={c.id} size={26} />
