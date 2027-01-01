@@ -110,6 +110,10 @@ export class Walker {
   /** Click or tap that was not on a button. */
   tap = false;
   btns: Btn[] = [];
+  /** How far down and up you can look, when a game needs more than usual. */
+  span: [number, number] | null = null;
+  /** A menu is up: clicks go to it and do not grab the mouse. */
+  menu = false;
   private fired = new Set<string>();
   private down = new Map<string, number>();
   private mx = 0;
@@ -126,7 +130,7 @@ export class Walker {
     this.my += e.movementY;
   };
   private lock = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || this.h.phase !== "play" || this.h.auto || document.pointerLockElement === this.h.el) return;
+    if (this.menu || e.pointerType !== "mouse" || this.h.phase !== "play" || this.h.auto || document.pointerLockElement === this.h.el) return;
     try {
       (this.h.el.requestPointerLock?.() as unknown as Promise<void> | undefined)?.catch?.(() => {});
     } catch {}
@@ -171,12 +175,12 @@ export class Walker {
       this.yaw += ((i.held("ArrowLeft") ? 1 : 0) - (i.held("ArrowRight") ? 1 : 0)) * 2.4 * dt;
       if (this.locked) {
         this.yaw -= this.mx * 0.0022;
-        this.pitch = clamp(this.pitch - this.my * 0.002, -1, 0.9);
+        this.pitch = clamp(this.pitch - this.my * 0.002, this.span?.[0] ?? -1, this.span?.[1] ?? 0.9);
       } else if (i.x || i.y) {
         // No pointer lock here: the view leans towards the cursor instead.
         const sx = clamp((i.x / this.h.w) * 2 - 1, -1, 1), sy = clamp(1 - (i.y / this.h.h) * 2, -1, 1);
         this.yaw -= Math.max(0, Math.abs(sx) - 0.3) * Math.sign(sx) * 3.6 * dt;
-        this.pitch += (sy * 0.35 - this.pitch) * ease(4, dt);
+        this.pitch += (sy * (this.span ? 1.1 : 0.35) - this.pitch) * ease(4, dt);
       }
       this.tap = i.pressed;
     }
@@ -221,7 +225,7 @@ export class Walker {
     if (this.look) {
       const f = F.get(this.look.id)!, l = this.look;
       this.yaw -= (f.x - l.x) * 0.0062;
-      this.pitch = clamp(this.pitch - (f.y - l.y) * 0.0045, -0.8, 0.7);
+      this.pitch = clamp(this.pitch - (f.y - l.y) * 0.0045, this.span?.[0] ?? -0.8, this.span?.[1] ?? 0.7);
       l.d += Math.hypot(f.x - l.x, f.y - l.y);
       l.x = f.x;
       l.y = f.y;

@@ -111,7 +111,7 @@ export class Stage {
     this.cam.fov = this.baseFov * (this.cam.aspect < 1 ? 1 + (1 - this.cam.aspect) * 0.62 : 1);
     this.cam.updateProjectionMatrix();
   }
-  render(dt: number) {
+  render(dt: number, how: () => void = () => this.r.render(this.scene, this.cam)) {
     this.bits.update(dt);
     this.dome.position.copy(this.cam.position);
     const { x, y } = this.cam.position;
@@ -120,7 +120,7 @@ export class Stage {
       this.cam.position.y += rand(-1, 1) * this.shake;
       this.shake *= Math.exp(-7 * dt);
     }
-    this.r.render(this.scene, this.cam);
+    how();
     this.cam.position.x = x;
     this.cam.position.y = y;
   }
