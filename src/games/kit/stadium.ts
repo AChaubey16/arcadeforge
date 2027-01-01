@@ -40,6 +40,8 @@ export class Crowd {
   private u = { uT: { value: 0 }, uJ: { value: 0.07 }, uS: { value: 3 } };
   private m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   private fan = bake([box(0.56, 0.74, 0.36, "#ffffff", [0, 0.37, 0]), ball(0.24, "#ffffff", [0, 0.99, 0], undefined, 7)]);
+  /** Simpler people for seats that are always far away. */
+  private far = bake([box(0.56, 0.74, 0.36, "#ffffff", [0, 0.37, 0]), box(0.36, 0.4, 0.36, "#ffffff", [0, 0.99, 0])]);
   private t = 0;
   constructor() {
     this.m.onBeforeCompile = (s) => {
@@ -52,9 +54,9 @@ export class Crowd {
     };
   }
   /** Seat rows of width w, stepping up and away along -z from the group's origin. */
-  stand(parent: THREE.Object3D, w: number, rows: number, seed: number, step = 0.95, gap = 0.12) {
+  stand(parent: THREE.Object3D, w: number, rows: number, seed: number, step = 0.95, gap = 0.12, far = false) {
     const r = seeded(seed), per = Math.floor(w / step), n = per * rows;
-    const im = new THREE.InstancedMesh(this.fan, this.m, n), m4 = new THREE.Matrix4(), c = new THREE.Color();
+    const im = new THREE.InstancedMesh(far ? this.far : this.fan, this.m, n), m4 = new THREE.Matrix4(), c = new THREE.Color();
     let k = 0;
     for (let i = 0; i < rows; i++) for (let j = 0; j < per; j++) {
       if (r() < gap) continue;
@@ -76,12 +78,20 @@ export class Crowd {
 }
 
 /** One block of seating with roof, columns and an advert board. Faces +z from the origin. */
-export function stand(crowd: Crowd, w: number, rows: number, seed: number, o: { roof?: string; ad?: THREE.Texture; trim?: string } = {}) {
+export function stand(crowd: Crowd, w: number, rows: number, seed: number, o: { roof?: string; ad?: THREE.Texture; trim?: string; tier?: number } = {}) {
   const G = new THREE.Group(), parts: THREE.BufferGeometry[] = [], top = rows * 0.72;
   for (let i = 0; i < rows; i++) parts.push(box(w, 1 + i * 0.72, 1.25, i % 2 ? "#46507a" : "#3d4670", [0, (1 + i * 0.72) / 2 + 0.5, -i * 1.25]));
-  parts.push(box(w, 0.35, rows * 1.25 + 1.6, o.roof ?? "#f4f6fc", [0, top + 5.6, -rows * 0.62], [0.13, 0, 0]), box(w, 0.7, 0.3, o.trim ?? "#5b3df5", [0, top + 4.8, 0.2]));
+  const T = o.tier ?? 0, z2 = 3.4 - rows * 1.25, y2 = top + 2.7;
+  if (T) {
+    // A second deck that hangs over the back of the first.
+    for (let i = 0; i < T; i++) parts.push(box(w, 0.9, 1.25, i % 2 ? "#4f5a88" : "#454f7c", [0, y2 + i * 0.72 + 0.1, z2 - i * 1.25]));
+    parts.push(box(w, 1.5, 0.35, o.trim ?? "#5b3df5", [0, y2 - 0.05, z2 + 0.8]), box(w, 0.16, 0.4, "#ffffff", [0, y2 + 0.78, z2 + 0.8]), box(w, 2.4, 0.4, "#2b3152", [0, top + 1.4, -rows * 1.25 - 0.4]));
+    const ry = y2 + T * 0.72 + 4.2;
+    parts.push(box(w, 0.4, T * 1.25 + 4, o.roof ?? "#f4f6fc", [0, ry, z2 - T * 0.5], [0.16, 0, 0]), box(w, y2 + T, 0.5, "#3a4268", [0, (y2 + T) / 2, z2 - T * 1.25 - 0.6]));
+    for (const k of [-0.5, 0, 0.5]) parts.push(box(0.3, ry - y2, 0.3, "#dfe5ef", [k * (w - 0.5), (ry + y2) / 2, z2 - T * 1.25]));
+  } else parts.push(box(w, 0.35, rows * 1.25 + 1.6, o.roof ?? "#f4f6fc", [0, top + 5.6, -rows * 0.62], [0.13, 0, 0]), box(w, 0.7, 0.3, o.trim ?? "#5b3df5", [0, top + 4.8, 0.2]));
   const cols = Math.max(1, Math.round(w / 12));
-  for (let i = 0; i <= cols; i++) parts.push(box(0.35, top + 5.6, 0.35, "#dfe5ef", [(i / cols - 0.5) * (w - 0.4), (top + 5.6) / 2, -rows * 1.25]));
+  if (!T) for (let i = 0; i <= cols; i++) parts.push(box(0.35, top + 5.6, 0.35, "#dfe5ef", [(i / cols - 0.5) * (w - 0.4), (top + 5.6) / 2, -rows * 1.25]));
   G.add(mesh(bake(parts), mat.solid, false, true));
   if (o.ad) {
     const t = o.ad.clone();
@@ -93,6 +103,12 @@ export function stand(crowd: Crowd, w: number, rows: number, seed: number, o: { 
     G.add(ad);
   }
   crowd.stand(G, w, rows, seed);
+  if (T) {
+    const up = new THREE.Group();
+    up.position.set(0, y2 - 0.95, z2);
+    crowd.stand(up, w, T, seed + 50, 0.95, 0.1, true);
+    G.add(up);
+  }
   return G;
 }
 
@@ -147,6 +163,7 @@ export function reach(k: Kid, i: number, x: number, y: number, z: number) {
 }
 export function idle(k: Kid, t: number) {
   k.run(0, 0);
+  k.shins.forEach((s) => (s.rotation.x = -0.1));
   k.arms.forEach((a, i) => a.rotation.set(0.1, 0, (i ? 1 : -1) * (0.26 + Math.sin(t * 2) * 0.04)));
   k.fore.forEach((f) => (f.rotation.x = 0.35));
   k.body.position.y = 0.72 + Math.sin(t * 2.4) * 0.012;

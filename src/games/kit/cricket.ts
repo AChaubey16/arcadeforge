@@ -1,4 +1,4 @@
-import { Kid, THREE, bake, ball, box, cyl, mat, mesh, soft, type Outfit } from "./three";
+import { Kid, THREE, bake, ball, box, cyl, mat, mesh, rod, soft, tex, type Outfit } from "./three";
 import { reach } from "./stadium";
 import { clamp, lerp, rand, type Host } from "./types";
 
@@ -45,6 +45,25 @@ export function onStumps(d: Delivery) {
 }
 
 export type Call = "perfect" | "good" | "early" | "late" | "edge" | "miss";
+/** How the bat moves: straight, across the line, down on one knee, or just in the way. */
+export type Style = "drive" | "cross" | "sweep" | "block";
+/** What a commentator would call it. */
+export function shotName(d: Delivery, aim: number, loft: boolean, perfect: boolean): { name: string; style: Style } {
+  const short = d.bz < -6.6, full = d.bz > -2.9, a = aim;
+  if (!loft && Math.abs(a) < 0.12) return { name: "Solid push", style: "block" };
+  const up = (s: string) => (loft ? `Lofted ${s}` : s[0].toUpperCase() + s.slice(1));
+  if (loft && perfect && full && a > -1.3 && a < 0.35) return { name: "Helicopter shot", style: "drive" };
+  if (Math.abs(a) <= 0.35) return { name: short ? (loft ? "Upper hit" : "Back-foot punch") : up("straight drive"), style: "drive" };
+  if (a > 0) {
+    if (a < 1.05) return { name: short ? "Back-foot punch" : up("cover drive"), style: "drive" };
+    if (a < 1.75) return short ? { name: loft ? "Slash over point" : "Square cut", style: "cross" } : { name: "Square drive", style: "cross" };
+    return { name: loft ? "Ramp shot" : "Late cut", style: "cross" };
+  }
+  if (a > -0.95) return { name: short ? "Short-arm jab" : up("on drive"), style: "drive" };
+  if (a > -1.8) return short ? { name: loft ? "Pull shot" : "Rolled pull", style: "cross" } : { name: loft ? "Slog sweep" : "Flick", style: loft ? "sweep" : "drive" };
+  return short ? { name: loft ? "Hook shot" : "Leg glance", style: "cross" } : { name: "Sweep", style: "sweep" };
+}
+
 export interface Shot {
   call: Call;
   v: THREE.Vector3;
@@ -73,6 +92,33 @@ export function strike(d: Delivery, off: number, aim: number, loft: boolean, pow
 
 export const batGeo = (blade: string, tape: string) => bake([cyl(0.032, 0.032, 0.34, 8, "#23212e", [0, 0.02, 0]), soft(0.13, 0.62, 0.07, 0.03, blade, [0, -0.44, 0]), soft(0.135, 0.12, 0.075, 0.03, tape, [0, -0.28, 0]), box(0.03, 0.5, 0.06, blade, [0, -0.44, -0.03])]);
 
+/** Helmet with a grille, for anyone facing hard bowling. */
+export function helmet(k: Kid, c: string) {
+  const bars = [0.24, 0.16, 0.08].map((y) => rod([-0.25, y, -0.29], [0.25, y, -0.29], 0.014, "#dfe5ef", 5));
+  k.head.add(mesh(bake([ball(0.4, c, [0, 0.38, 0.03], [1, 0.94, 1], 20), soft(0.6, 0.06, 0.3, 0.03, c, [0, 0.4, -0.38]), ball(0.06, "#ffffff", [0, 0.5, -0.33], [1, 1, 0.4]), soft(0.08, 0.3, 0.3, 0.03, c, [-0.35, 0.2, -0.06]), soft(0.08, 0.3, 0.3, 0.03, c, [0.35, 0.2, -0.06]), ...bars, rod([0, 0.28, -0.32], [0, 0.04, -0.31], 0.014, "#dfe5ef", 5)]), mat.gloss));
+}
+const nums = new Map<string, THREE.Material>();
+/** Number on the back of a shirt. */
+export function number(k: Kid, n: number, c: string) {
+  const key = n + c;
+  if (!nums.has(key)) nums.set(key, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.8, map: tex(128, 128, (g) => {
+    g.fillStyle = c;
+    g.font = "900 96px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(String(n), 64, 70);
+  }) }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), nums.get(key)!);
+  m.position.set(0, 0.37, 0.196);
+  k.body.add(m);
+}
+/** Longer legs and a smaller head than the cartoon default. */
+export function athlete(k: Kid) {
+  k.head.scale.setScalar(0.8);
+  k.root.scale.set(0.96, 1.13, 0.96);
+  return k;
+}
+
 /** A batter standing side-on, with a bat that really swings through the line. */
 export class Batter {
   kid: Kid;
@@ -81,6 +127,7 @@ export class Batter {
   /** Seconds since the swing began, or -1 while waiting. */
   sw = -1;
   aim = 0;
+  style: Style = "drive";
   private lift = 0;
   constructor(o: Outfit, blade = "#e8c48a", tape = "#ff4f5e", pads = true) {
     this.kid = new Kid(o);
@@ -90,10 +137,11 @@ export class Batter {
     this.grip.add(this.bat);
     this.kid.body.add(this.grip);
     if (pads) this.kid.shins.forEach((s) => s.add(mesh(bake([soft(0.27, 0.46, 0.14, 0.06, "#ffffff", [0, -0.08, -0.13]), ...[0.06, -0.08, -0.2].map((y) => box(0.2, 0.02, 0.02, "#cfd6e4", [0, y, -0.205]))]))));
-    if (pads) this.kid.fore.forEach((f) => f.add(mesh(soft(0.22, 0.2, 0.2, 0.08, "#ffffff", [0, -0.3, 0]))));
+    if (pads) this.kid.fore.forEach((f) => f.add(mesh(soft(0.27, 0.27, 0.26, 0.1, "#ffffff", [0, -0.31, 0]))));
     this.kid.root.rotation.y = -Math.PI / 2;
   }
-  swing(aim: number) {
+  swing(aim: number, style: Style = "drive") {
+    this.style = style;
     this.sw = 0;
     this.aim = aim;
   }
@@ -108,19 +156,20 @@ export class Batter {
     if (s >= 0) {
       const c = LEAD;
       if (s < c) ph = lerp(2.55, -0.12, (s / c) ** 1.6);
-      else ph = lerp(-0.12, -2.75, 1 - (1 - Math.min(1, (s - c) / 0.2)) ** 2);
+      else ph = lerp(-0.12, this.style === "block" ? -0.3 : -2.75, 1 - (1 - Math.min(1, (s - c) / 0.2)) ** 2);
       tw = Math.min(1, s / (c + 0.1));
       lean = Math.sin(Math.min(1, s / 0.4) * Math.PI) * 0.16;
     }
-    const flat = clamp(Math.abs(this.aim) - 0.7, 0, 1) * tw;
+    const low = this.style === "sweep" && s >= 0 ? Math.sin(Math.min(1, s / 0.75) * Math.PI) ** 0.5 : 0;
+    const flat = (this.style === "cross" || this.style === "sweep" ? 1 : this.style === "block" ? 0 : clamp(Math.abs(this.aim) - 0.7, 0, 1)) * tw;
     k.body.rotation.set(-0.22 + flat * 0.1, tw * (this.aim < 0 ? 1.0 : 0.35), lean * 0.6);
-    k.body.position.y = 0.66;
+    k.body.position.y = 0.66 - low * 0.26;
     k.head.rotation.set(0.1, 1.25 - k.body.rotation.y * 0.7, 0);
     k.legs.forEach((l, i) => {
-      l.position.y = 0.72;
-      l.rotation.set(0.32, 0, (i ? 1 : -1) * (0.24 + (i ? 0 : tw * 0.18)));
+      l.position.y = 0.72 - low * 0.26;
+      l.rotation.set(0.32 + low * (i ? 0.1 : 0.95), 0, (i ? 1 : -1) * (0.24 + (i ? 0 : tw * 0.18)));
     });
-    k.shins.forEach((q) => (q.rotation.x = -0.55));
+    k.shins.forEach((q, i) => (q.rotation.x = -0.55 - low * (i ? 1.1 : 0.75)));
     const px = -0.02 - Math.sin(ph) * -0.16, py = 0.24 + (1 - Math.cos(ph)) * 0.13, pz = -0.44;
     this.grip.position.set(px, py, pz);
     this.grip.rotation.set(-0.15 - flat * 0.9, 0, ph);

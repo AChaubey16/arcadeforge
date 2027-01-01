@@ -75,12 +75,12 @@ export const GAMES: GameItem[] = [
   },
   {
     slug: "cricket-cup", title: "Cricket Cup 3D", cats: ["3d", "sports"], color: "#1f7bff", unit: "runs", levels: 8,
-    tagline: "Two overs, three wickets and a full stadium.",
-    about: ["Bat and bowl your way past eight teams. Every match is two overs a side: time the ball to clear the ropes, then take it in hand and defend what you made.", "Bowlers get quicker and start to swing, spin and bluff. So can you."],
-    controls: [{ keys: "Mouse + click", does: "Point where to hit, click to swing" }, { keys: "← → + Space", does: "Pick a side and hit" }, { keys: "X", does: "Play it along the ground" }, { keys: "Click, then click again", does: "Bowl: pick the spot, then stop the pace bar" }],
-    touch: "Batting: swipe the way you want to hit as the ball arrives, or tap to push it along the ground. Bowling: drag to pick a spot, let go, then tap at the line.",
-    tips: ["Hit with the line: leg-side balls to the left, off-side balls to the right.", "Watch the red ring. A full ball wants to go straight.", "When you bowl, do not hit the same spot twice in a row."],
-    search: "cricket world cup t20 ipl batting bowling six over stick cricket", skins: [s("sky", "Sky", 0, "#1f7bff", "#ffd23f"), s("coral", "Coral", 120, "#ff5a36", "#ffffff"), s("mint", "Mint", 300, "#0fae86", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+    tagline: "Bat, bowl, run and review your way to the cup.",
+    about: ["Eight matches stand between you and the cup, by day, at dusk and under the lights. Choose 2, 5 or 10 overs, win the toss, then play every ball: more than twenty shots, from the late cut to the helicopter.", "Call your own runs, and risk the run-out. When you bowl, pick from six deliveries, set the field and take the catches yourself. Think the umpire got it wrong? Send it upstairs."],
+    controls: [{ keys: "Mouse + click", does: "Point where to hit, click to swing" }, { keys: "← → + Space", does: "Pick a side and hit" }, { keys: "G", does: "Hit in the air or along the ground" }, { keys: "Space", does: "Call for another run" }, { keys: "1 to 6", does: "Choose your delivery" }, { keys: "Click, then click again", does: "Bowl: pick the spot, then stop the pace bar" }, { keys: "V", does: "Change the field" }, { keys: "R", does: "Review the umpire" }],
+    touch: "Batting: swipe the way you want to hit as the ball arrives, and tap Run for more. Bowling: choose a delivery, drag to pick a spot, let go, then tap at the line.",
+    tips: ["Hit with the line: leg-side balls to the left, off-side balls to the right.", "Watch the red ring. A full ball wants to go straight.", "The Run button turns green when a run is safe and red when it is not.", "Mix up your bowling. A slower ball only works if they were expecting a fast one."],
+    search: "cricket world cup t20 odi batting bowling six over stick cricket lbw drs review", skins: [s("sky", "Sky", 0, "#1f7bff", "#ffd23f"), s("coral", "Coral", 120, "#ff5a36", "#ffffff"), s("mint", "Mint", 300, "#0fae86", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
   },
   {
     slug: "kart-cup", title: "Kart Cup", cats: ["3d", "driving", "sports", "duo"], color: "#ff4f5e", unit: "cup", levels: 6,
