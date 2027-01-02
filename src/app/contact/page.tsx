@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CONTACT_EMAIL, SITE_NAME } from "@/data/games";
 
-export const metadata: Metadata = { title: "Contact", description: `How to reach ${SITE_NAME}.`, alternates: { canonical: "/contact/" } };
+export const metadata: Metadata = { title: "Contact", description: `Contact ${SITE_NAME}: how to report a bug in a game, ask a question, or tell us about a copyright problem.`, alternates: { canonical: "/contact/" } };
 export default function Contact() {
   return (
     <article className="prose">

@@ -43,6 +43,10 @@ export class Sound {
     if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.02);
     this.subs.forEach((f) => f(m));
   }
+  /** Silence while an ad plays. Leaves the player's own sound setting alone. */
+  hush(on: boolean) {
+    if (this.ctx) this.out.gain.setTargetAtTime(on || this.muted ? 0 : 0.8, this.ctx.currentTime, 0.02);
+  }
   /** Must be called from a user gesture. */
   unlock() {
     if (!this.ctx) {

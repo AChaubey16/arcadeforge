@@ -1,6 +1,6 @@
 export const SITE_NAME = "Bopzi";
 /** Set NEXT_PUBLIC_SITE_URL at build time once the site has its own domain. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://arcadeforge.pages.dev").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://arcadeforge.autoapply-web.workers.dev").replace(/\/$/, "");
 /** Shown on the contact page. Leave unset until the inbox really exists. */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 /**
@@ -48,7 +48,7 @@ export interface GameItem {
 
 export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual" | "horror" | "duo" | "board" | "shooting";
 export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: string }[] = [
-  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: night drifting, stunt flying, a block world to build in, cricket, bowling, tower defence, zombies and a very hungry hole.", color: "#2fa8ff" },
+  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: night drifting, stunt flying, a block world to build in, cricket, bowling, zombies and a very hungry hole.", color: "#2fa8ff" },
   { id: "driving", name: "Driving", blurb: "Free driving games: drift through a neon city, run a rickshaw taxi, race karts, crash bumper cars, unjam a car park, loop a dirt bike and shake off the police.", color: "#ff5b2e" },
   { id: "running", name: "Endless", blurb: "Free endless runners and crowd runners. The speed goes up, the mistakes add up, and one more go is always one tap away.", color: "#ffb31a" },
   { id: "skill", name: "Skill", blurb: "Free skill games about timing, nerve and learning from a silly number of failures: towers to stack, blades to throw, rings to fly through and kites to cut.", color: "#8a5bff" },
@@ -57,8 +57,8 @@ export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: s
   { id: "sports", name: "Sports", blurb: "Free sports games: 3D cricket, gully cricket, five-a-side football, big-head football, basketball, bowling, table tennis, air hockey, carrom, pool and mini golf.", color: "#12a5a0" },
   { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: swap sweets, go fishing, stack a tower, run a shop, play solitaire, ludo, potions, donuts and bubbles.", color: "#e868b0" },
   { id: "horror", name: "Horror", blurb: "Free horror games that are spooky, not gory: a night watch where things move, a house with someone in it, and a forest that hates the light.", color: "#7a3ff2" },
-  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: table tennis, air hockey, tanks, chess, ludo, carrom, karts and football. Share the keyboard, split the screen or pass it back and forth.", color: "#e0453f" },
-  { id: "board", name: "Board & Cards", blurb: "Free board and card games: chess, checkers, ludo, snakes and ladders, carrom, solitaire, mahjong, sudoku, four in a row and last card. Play the computer or the person next to you.", color: "#c47a1e" },
+  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: table tennis, air hockey, tanks, chess, ludo, carrom, karts and football.", color: "#e0453f" },
+  { id: "board", name: "Board & Cards", blurb: "Free board and card games: chess, checkers, ludo, snakes and ladders, carrom, solitaire, mahjong, sudoku, four in a row and last card.", color: "#c47a1e" },
   { id: "shooting", name: "Shooting", blurb: "Free shooting games: star fighters, tanks with bouncing shells, slow-motion gunfights, archery, zombies, and towers that do the shooting for you.", color: "#4a5bd8" },
 ];
 

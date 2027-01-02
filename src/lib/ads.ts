@@ -1,15 +1,14 @@
 "use client";
+import { sound } from "@/games/kit/sound";
 import { ADS_BUILT, PUB_ID } from "@/data/games";
 import { K, read } from "./store";
 
 interface Break {
   type: "next" | "reward";
   name: string;
-  beforeAd?: () => void;
   beforeReward?: (show: () => void) => void;
   adDismissed?: () => void;
   adViewed?: () => void;
-  adBreakDone?: () => void;
 }
 declare global {
   interface Window {
@@ -18,7 +17,9 @@ declare global {
 }
 
 export const adsOn = () => ADS_BUILT && read<string>(K.consent, "") === "all";
-let loaded = false;
+let loaded = false, ready = false;
+/** Ads have loaded, so a break can start at once. Until then no break is asked for. */
+export const adsReady = () => ready && adsOn();
 export function loadAds() {
   if (loaded || !adsOn()) return;
   loaded = true;
@@ -26,19 +27,46 @@ export function loadAds() {
   const s = document.createElement("script");
   s.async = true;
   s.crossOrigin = "anonymous";
+  s.dataset.adFrequencyHint = "120s";
+  // Test ads only: set NEXT_PUBLIC_ADS_TEST=1 while trying things out, never on the live site.
+  if (process.env.NEXT_PUBLIC_ADS_TEST) s.dataset.adbreakTest = "on";
   s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${PUB_ID}`;
   document.head.append(s);
-  window.adsbygoogle.push({ preloadAdBreaks: "on", sound: "on" });
+  window.adsbygoogle.push({ preloadAdBreaks: "on", sound: "on", onReady: () => void (ready = true) });
 }
-/** Resolves when the break is over, or shortly after if no ad turns up (ad blockers). */
+
+/** What to do if an ad opens after we stopped waiting for it: the game must not run behind it. */
+let onLate = () => {};
+export const whenLate = (fn: () => void) => {
+  onLate = fn;
+  return () => void (onLate = () => {});
+};
+
+const PATIENCE = 2500;
+/** Resolves when the break is over, or shortly after if no ad turns up. */
 function run(b: Break): Promise<void> {
-  if (!adsOn()) return Promise.resolve();
-  loadAds();
+  // An ad that is still loading could open in the middle of play, so do not ask for one.
+  if (!adsReady()) return Promise.resolve();
   return new Promise((resolve) => {
-    const timer = window.setTimeout(resolve, 2500);
+    let gone = false;
+    const timer = window.setTimeout(() => {
+      gone = true;
+      resolve();
+    }, PATIENCE);
     window.adsbygoogle!.push({
       ...b,
-      beforeAd: () => window.clearTimeout(timer),
+      // A rewarded ad waits for permission, so a late one is simply never shown.
+      ...(b.beforeReward && {
+        beforeReward: (show: () => void) => {
+          if (!gone) b.beforeReward!(show);
+        },
+      }),
+      beforeAd: () => {
+        window.clearTimeout(timer);
+        sound.hush(true);
+        if (gone) onLate();
+      },
+      afterAd: () => sound.hush(false),
       adBreakDone: () => {
         window.clearTimeout(timer);
         resolve();

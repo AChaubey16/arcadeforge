@@ -3,7 +3,8 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { GameFrame } from "@/components/GameFrame";
 import { Tile } from "@/components/Tile";
-import { CATEGORIES, GAMES, SITE_URL, getGame, related, wide } from "@/data/games";
+import { CATEGORIES, GAMES, SITE_NAME, SITE_URL, getGame, related, wide } from "@/data/games";
+import { GUIDES } from "@/data/guides";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => GAMES.map((g) => ({ slug: g.slug }));
@@ -36,10 +37,21 @@ export default async function PlayPage({ params }: Props) {
     operatingSystem: "Any",
     offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
   };
+  const home = CATEGORIES.find((q) => q.id === g.cats[0])!;
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: `${home.name} games`, item: `${SITE_URL}/c/${home.id}/` },
+      { "@type": "ListItem", position: 3, name: g.title, item: url },
+    ],
+  };
+  const [how, more, q1, a1, q2, a2] = GUIDES[g.slug];
   const others = related(g, 12);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
       <div className="play">
         <GameFrame key={g.slug} game={g} />
         <aside className="side" aria-label="More games">
@@ -97,6 +109,20 @@ export default async function PlayPage({ params }: Props) {
           </ul>
         </section>
       </div>
+      <section className="guide prose mt-10">
+        <div>
+          <h2>How to play {g.title}</h2>
+          <p>{how}</p>
+          <p>{more}</p>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <h3>{q1}</h3>
+          <p>{a1}</p>
+          <h3>{q2}</h3>
+          <p>{a2}</p>
+        </div>
+      </section>
       <h2 className="mb-4 mt-10 text-3xl">Play next</h2>
       <div className="shelf">
         {others.map((o) => (

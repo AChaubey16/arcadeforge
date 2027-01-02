@@ -873,3 +873,24 @@ kbd {
     display: block;
   }
 }
+
+/* Longer guide under a game: two columns when there is room. */
+.guide {
+  max-width: none;
+  display: grid;
+  gap: 8px 56px;
+}
+.guide h2 {
+  margin-top: 0;
+}
+.guide h3 {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 18px 0 4px;
+}
+@media (min-width: 1024px) {
+  .guide {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}

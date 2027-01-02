@@ -3,14 +3,14 @@ import { Lilita_One, Rubik } from "next/font/google";
 import { Consent } from "@/components/Consent";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { SITE_NAME, SITE_URL } from "@/data/games";
+import { ADS_BUILT, PUB_ID, SITE_NAME, SITE_URL } from "@/data/games";
 import "./globals.css";
 
 const body = Rubik({ subsets: ["latin"], variable: "--font-body" });
 const title = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font-title" });
 
 const headline = `${SITE_NAME}: free online games, no download`;
-const text = "Play free browser games on your phone or computer. Run from trains, dodge traffic, fit blocks, swing, slide and shoot. No download, no sign-up.";
+const text = "Play free browser games on your phone or computer. Chess, ludo, cricket, racing, puzzles and two-player games. No download, no sign-up.";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: headline, template: `%s | ${SITE_NAME}` },
@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: SITE_NAME, title: headline, description: text, url: "/", images: [{ url: "/games/bopzi-wide.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
+  // Lets Google check that the AdSense account owns this site.
+  ...(ADS_BUILT && { other: { "google-adsense-account": PUB_ID } }),
 };
 export const viewport: Viewport = {
   viewportFit: "cover",

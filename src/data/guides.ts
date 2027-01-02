@@ -1,0 +1,482 @@
+import type { CategoryId } from "./games";
+
+/**
+ * Longer texts for the game and category pages. Only server pages import this file,
+ * so none of it is sent to the browser as script.
+ * Each game: two paragraphs, then question, answer, question, answer.
+ */
+type Guide = [string, string, string, string, string, string];
+export const GUIDES: Record<string, Guide> = {
+  "metro-dash": [
+    "Every run starts gently, which is the time to settle into the rhythm: pick a lane, read what is coming, move early. There is always one open route laid through the traffic, so if a wall of trains looks solid, look again. The gap is usually two lanes over, or up a ramp.",
+    "Coins are not placed at random either. A line of them that bends over a barrier is showing you the jump, and a trail that climbs a ramp is telling you the roof is the good route. Clip the side of a train and you bounce back once. Do it again straight away and the run is over.",
+    "What do the power-ups do?", "The magnet pulls coins in from every lane for nine seconds. The hoverboard is your shield: it takes one crash for you and breaks, and you carry on running.",
+    "How do I get a higher score?", "Stay alive first, coins second. Distance is worth more than any single coin, so skip the ones that need a risky lane change. Once the speed climbs, roofs give you the longest quiet stretches.",
+  ],
+  "midnight-drift": [
+    "Nine events take you from the Neon Mile and Lantern Pass to Crane Yard, Glass Canyon and the Last Container. The gas is always on, so the whole game is about angle: turn in, tap the handbrake to break the back loose, then feed in just enough steering to keep it sliding.",
+    "Points build while you are sideways and the multiplier grows with them. The combo waits a moment after you straighten up, which is what lets you link one corner to the next. Touch the barrier and everything you have not banked is gone.",
+    "How do I hold a longer drift?", "Start earlier and steer less than feels right. Too much lock spins the car and too little lets it grip again. Follow the outside of the corner, where the glowing arrows pay more than double.",
+    "How many stars do I need?", "One star opens the next event. Each event has three score targets, and the third one usually needs the whole lap joined into a few big combos.",
+  ],
+  "sky-pilot": [
+    "Fuel is your clock. It runs down the whole time and every ring you pass through puts some back, so missing one costs more than the points. Fly through the exact centre for a Perfect and you get extra.",
+    "Courses are laid out so each ring faces the line between the one before and the one after. Use that: as you go through a ring, you are already pointing at roughly the right bit of sky. Small, early turns keep the plane smooth, while late hard ones swing you past the next ring.",
+    "What happens if I hit an island?", "You bounce off and lose two seconds of fuel. It never ends the flight by itself, but two or three knocks on a late course will leave you dry before the finish arch.",
+    "How do I earn three stars?", "Go through every single ring and finish with a strong score, which means hitting plenty of them in the middle.",
+  ],
+  "chess-royal": [
+    "You can play the full set of eight opponents in order: Pawnie, Biscuit, Otto, Marigold, Bishop Bo, Lady Rook, The Count and the Grandmaster. Each looks further ahead than the last and makes fewer slips, so the ladder works as a gentle course in getting better.",
+    "If you are new to chess, tap a piece to see every square it may go to. That alone teaches the moves in a game or two. Three hints a game show you a strong move when you are stuck, and Undo lets you take back a blunder and see what would have happened instead.",
+    "Does it follow the real rules?", "Yes. Castling, en passant, promotion, check, checkmate and stalemate all work as they do over the board, and so do the quieter draws such as repeating the same position.",
+    "Can two people play on one screen?", "Yes. Choose 2 players and take turns. The board turns round after each move, so whoever is next always sees their own pieces at the near side.",
+  ],
+  "cricket-cup": [
+    "The cup is a run of eight matches against teams such as the Harbour Hawks, Desert Foxes, Snow Bears and, at the end, the Royal Tigers. Later sides bowl faster, swing it more and give you less to hit. Pick two overs for a quick game or ten if you want to build an innings.",
+    "Batting is about line and timing. Look at where the ball will pitch, decide which side of the wicket it is on, and swing through it rather than across it. Keep it along the ground while fielders are close, then go over the top once you know where the gaps are.",
+    "Which balls can I bowl?", "Six: fast, inswing, outswing, off spin, leg spin and a slower ball. Choose one, pick where it should land, then stop the pace bar. You can also switch between a balanced, attacking and defensive field.",
+    "How do reviews work?", "If you think the umpire got a decision wrong, press Review. The replay follows the ball and the decision is kept or turned over. You only lose a review when the umpire was right, so save it for the ones you are fairly sure about.",
+  ],
+  "sugar-swap": [
+    "The early levels teach one idea at a time: make a score, then collect a colour, then break the ice under the sweets. By the later ones you have all of them at once on boards with odd shapes, and the number of moves is the real opponent.",
+    "Special sweets are how you win. A striped one clears a line, a wrapped one from an L or T shape blows up what is around it, and a chocolate ball takes every sweet of one colour. Put two specials next to each other and swap them for something much bigger than either.",
+    "What happens to the moves I have left?", "They turn into striped sweets and go off one after another when you reach the goal. Finishing early is the best way to reach three stars.",
+    "What if there are no swaps left?", "The board mixes itself and you lose nothing. If you simply cannot see a swap, stop for a moment and one will start to wiggle.",
+  ],
+  "crowd-rush": [
+    "Each road is a string of small decisions. Two gates, two sums, and about a second to pick. After them come spinning saws, spikes and crowds of red runners who trade with yours one for one, so the number over your heads goes down as quickly as it goes up.",
+    "The fort at the end is what you are saving up for. Everyone who reaches it joins the fight, and you need enough of them to outlast the defenders. That is why keeping thirty runners safe past a saw is often worth more than one more gate.",
+    "Is times two better than plus fifteen?", "Only if you have more than fifteen people. Below that, adding wins. Count roughly as you run and the choice becomes automatic.",
+    "How do I avoid losing runners at traps?", "Line up early. Your crowd bunches together as it gets close to a trap, so there is always room to pass if you are already on the right side.",
+  ],
+  "rickshaw-rush": [
+    "Traffic keeps left, like in a real Indian town, and turns whenever it feels like it. Pull up by someone waving, let them hop in, then follow the arrow to the green ring. Each fare you finish adds time to the clock, so a good run is one job after another with no dawdling in between.",
+    "Passengers care about comfort. Every bump takes a little off what they pay, and a perfectly smooth trip earns a best-ride bonus. The rickshaw has three wheels and not much grip, so it slides if you throw it into a corner. Brake before the turn, not in it.",
+    "Which passenger should I pick?", "The nearest one, nearly always. The seconds you save on the way to them are worth more than a slightly longer fare.",
+    "Do I get anything for driving close to cars?", "Yes, a small bonus for each near miss. It is a nice extra on a clear road, but not worth a dent in the fare.",
+  ],
+  "ludo": [
+    "Any of the four seats can be a person, a computer player or empty, so it works for a family of four round one tablet, two people with two computers, or just you against three. The first to bring every token home wins, and the match ends there.",
+    "Good ludo is mostly about choosing which token to move. Spread out and you have more safe choices for each roll. Race one token alone and everybody chases it. Before you move, count back six squares behind you: any enemy there could catch you on the next turn.",
+    "Are the dice fair?", "Yes. Every roll is a plain random number from one to six. The computer players use the same dice and do not get any help from them.",
+    "What is the difference between Quick and Classic?", "Quick gives everybody two tokens and is over in a few minutes. Classic uses all four and plays like the board at home, with plenty of time for revenge.",
+  ],
+  "big-heads": [
+    "A match lasts one minute, which is short enough that the first goal matters. The ball bounces high, so most of the play is in the air: jump to meet it with your head, then follow up with a kick while the other player is still landing.",
+    "Presents drop on the pitch during play. One makes you twice as big, one gives you springy legs, one freezes your rival on the spot and one sets the ball on fire for a much harder shot. They go to whoever touches them first, so keep half an eye on the sky.",
+    "What happens if it is level?", "The clock stops and the next goal wins. Sit a little deeper than usual and wait for a mistake, because one miss is all it takes.",
+    "How do two people play?", "Both on the same keyboard, or with two sets of buttons on a phone or tablet. Player 1 uses WASD with F to kick. Player 2 uses the arrow keys with L.",
+  ],
+  "castle-guard": [
+    "You begin each map with enough gold for two or three towers and ten hearts. Every enemy that reaches the gate takes at least one heart. Beating them pays gold, clearing a wave pays a bonus, and what you have not spent earns a little interest between waves.",
+    "The four towers each have a job. Archers are quick, cheap and can hit flyers. Cannons hit a whole group but cannot reach anything in the air. Frost slows everyone down. Storm jumps between three enemies at once. Most good defences are one of each kind around the same bend rather than four of one.",
+    "Should I upgrade or build more?", "Upgrade the tower in the best spot first. It covers the most road, so extra strength there is used all the time. Build new ones when something gets past it.",
+    "How do I get three stars?", "Finish all eight waves with at least nine of your ten hearts left.",
+  ],
+  "tank-tangle": [
+    "Every yard is a mirror image of itself, so nobody starts with an advantage. Walls stop shells and bounce them, crates break after a hit, and there is always a way through without breaking anything. You have three hits before your tank is scrap.",
+    "The trick is to shoot at the wall, not the tank. Your shells bounce twice, so look for the surface that turns an impossible shot into an easy one. Then move. Enemy tanks do the same to you, and a shell you fired can come back.",
+    "How do I beat the boss tanks?", "They turn up on every fifth level, and they are big and slow. Keep a wall between you, hit from an angle with a bounce, then change sides before the answer arrives.",
+    "Is there a two-player mode?", "Yes, first to five. Both of you drive in the same yard, on one keyboard or with your own controls at each side of a touch screen.",
+  ],
+  "solitaire": [
+    "This is the one-card draw version of the game most people call Klondike. There are a hundred numbered deals, and each has been played to the end by the computer before it reaches you, so losing is never down to the cards.",
+    "Most games are decided by the long columns on the right. Each hidden card you turn there opens a new choice, so prefer a move that flips something over to one that only looks tidy. Before you empty a column, check that you have a king ready to fill it.",
+    "How are the stars worked out?", "By moves. Under 150 is worth three stars and under 210 is worth two. Hints cost no stars, but every move counts, so a plan beats shuffling cards about.",
+    "Can I go back after a mistake?", "Yes, as far as you like. Undo is free, so try a line of play and rewind if it goes nowhere.",
+  ],
+  "cube-isle": [
+    "Your first day is the important one. Cut a few trees, turn the wood into planks, make a stone pick and find some coal for lamps. When the sky turns orange, slimes are on the way, and they stay out of the light. A small hut with a lamp at the door is plenty.",
+    "After that the island is yours. Dig down for gold and gems to make better tools, make glass from sand and coal, lay stone bricks and roof tiles, and work through the small goals in the corner if you want something to aim for.",
+    "Is my island saved?", "Yes, on the device you are using. Survival and Build each keep their own island, so you can have a cosy base in one and a castle in the other. Clearing your browser data removes them.",
+    "How do I stop slimes?", "Light. They never appear close to a lamp and daylight melts them. A sword helps if one is already hopping towards you.",
+  ],
+  "puck-rush": [
+    "First to seven goals wins. You move your mallet freely in your own half, and how hard the puck leaves depends on how fast you were moving when you touched it. A standing mallet blocks. A moving one shoots.",
+    "The side walls are your best weapon. A straight shot is easy to cover, but one that bounces once arrives from the side and makes the other player slide across. After you shoot, drop back towards the goal straight away, because a missed shot comes back just as fast.",
+    "What if the puck gets stuck?", "It will not for long. If it dies on the centre line or is trapped in a corner, the table blows it free.",
+    "How does two-player work?", "The table turns sideways and each player takes one end. On a touch screen you each drag your own mallet, even at the same moment. On a keyboard it is WASD against the arrow keys.",
+  ],
+  "kart-cup": [
+    "Six tracks make up the cup: Daisy Loop, Cactus Canyon, Frosty Pass, Sunset Bay, Candy Swirl and Volcano Night. Each race is three laps against seven rivals, and the grass is slow, so a clean line through the bends beats a wild one.",
+    "Drifting is what wins races. Hold it through a corner and sparks gather behind the wheels. Let go and they turn into a burst of speed, so a long bend done properly is a free boost. Drive over the arrows on the road for another.",
+    "How do I get a fast start?", "Press Space, or tap the right side of the screen, at the moment the lights say GO. Too early does nothing.",
+    "Can I race a friend?", "Yes. Two-player splits the screen, so you both see your own kart. You race each other and the computer karts at the same time.",
+  ],
+  "star-raid": [
+    "Enemies arrive in patterns, and each kind behaves in its own way. Darts come past in a line, wings hold a row and shoot, and the big hulks take a lot of hits. Learn what a shape does and you can be in the safe lane before it fires.",
+    "Your guns never stop, so your hands are free to dodge. Only a small spot in the middle of your ship can be hit, which means you can slip through gaps that look far too tight. Hits in a row raise the multiplier up to eight, and it is the biggest part of any good score.",
+    "What do the boxes do?", "Power adds another gun, up to five. A shield soaks up damage, a bomb clears every shot on the screen, and a repair gives back a piece of your hull.",
+    "When does the mother ship appear?", "At the end of every fifth wave, a little tougher each time. Keep moving side to side and shoot between its bursts.",
+  ],
+  "parking-jam": [
+    "Cars only go forwards and backwards, and each one needs a clear path to the edge of the lot. Once it is out, it drives round to the exit by itself. Tap one that is blocked and it bumps into its neighbour, which counts against you.",
+    "Work from the outside in. Find a car with nothing between it and the edge, send it off, and look at what it was blocking. In the fuller lots it helps to pick the car you want out and trace back: what blocks it, and what blocks that?",
+    "Can a level become impossible?", "No. Every lot is checked from start to finish when it is made, and cars only ever leave, so each one you send away makes the rest easier.",
+    "How do I get three stars?", "Clear the lot without touching another car. One or two bumps gives two stars.",
+  ],
+  "strike-alley": [
+    "A game here is six frames instead of ten, so a match takes a few minutes. Scoring is the real thing: a strike adds your next two balls, a spare adds the next one, and the last frame gives you extra balls if you earn them.",
+    "Use the arrows on the lane to line up, then press and flick. The direction of your flick is the aim and the bend in it becomes the hook. A ball that curves into the gap just beside the front pin knocks the pins into each other, which is where strikes come from.",
+    "How do I pick up a spare?", "Move your start position, not just your aim. Going across the lane at the last pin gives you much more room than throwing straight down the edge.",
+    "Can we play together?", "Yes, take turns on one screen. Player 1 bowls a frame, then Player 2, with both score cards shown at the top.",
+  ],
+  "happy-mart": [
+    "The loop is simple and hard to put down. Pick what has grown, fill the shelf, take the money at the till, then spend it on the next dashed square. Each square adds something: another plot, a hen house, a kitchen that turns corn into popcorn.",
+    "Helpers change everything. A cashier frees you from the till, and carriers keep the shelves full while you plan. Upgrades for how much you can carry and how fast you walk are worth buying whenever the queue starts to grumble.",
+    "How many shops are there?", "Three. Sunny Farm sells tomatoes, eggs, corn, milk and popcorn. Coconut Bay adds fish, pineapples, honey and smoothies. Snowy Peak finishes with berries, salmon and berry cakes.",
+    "Will I lose my shop if I close the page?", "No. It is saved in your browser as you play, so you come back to the same shelves, helpers and money on this device.",
+  ],
+  "bumper-bash": [
+    "The arena is made of rings. Every few seconds the outside one shakes and drops, so the fight is pushed towards the middle whether anyone likes it or not. When a ring shakes you have a moment to get off it, and no longer.",
+    "A hit is decided by speed. The faster car keeps going and the slower one flies, which makes the dash your main weapon and also your main risk: miss, and you are the one sliding towards the edge. Save it for when the other car is between you and the drop.",
+    "How do I get three stars?", "Be the last one on top and knock out at least three cars yourself. Waiting in the middle can win a round, but it only earns one star.",
+    "What changes in later levels?", "The other drivers get braver. They line up their dashes better, stay away from the edge and pick on whoever is closest to it.",
+  ],
+  "carrom-king": [
+    "You play white, with nine coins to pocket. The striker sits on your base line and you choose the spot before every flick, so half of each shot is done before you aim. Pocket one of yours and you go again. Miss and it is the other side's turn.",
+    "The queen is worth fighting for but comes with a condition: after pocketing her you must cover her by pocketing one of your own on the next flick, or she goes back to the middle. The last coin may not go down before the queen has, so do not leave her too late.",
+    "What is the penalty for pocketing the striker?", "Anything of yours that went down comes back, and one more of your coins is returned as the fine.",
+    "Who are the ten opponents?", "Chotu, Meera, Babu, Farah, Raju, Auntie Jo, Kabir, Lata, The Uncle and the Maharani, in rising order of skill. You can also play a friend by turns on the same board.",
+  ],
+  "kite-fight": [
+    "Patang fights are won with the string, not the kite. When two strings cross they start to rub, and whichever is sliding faster does the cutting. Fly across your rival's string rather than at their kite, a good way down the line, then saw to and fro.",
+    "Pulling makes your string bite harder, but it heats up and wears if you hold on. Short bursts work best. If you are losing the exchange, dive away, let the bar fill again and come back from the other side.",
+    "How do I catch a cut kite?", "Touch it with yours as it floats down. A kite belongs to whoever catches it, so you earn a bonus even if somebody else made the cut.",
+    "What do I need for three stars?", "Cut every rival on the evening without losing one of your own three kites.",
+  ],
+  "moto-flip": [
+    "The bike reacts to your weight as much as to the throttle. On the ground, leaning changes how much grip the back wheel has. In the air it is your only control, so start turning as soon as you leave the ramp and aim to touch down with both wheels flat to the slope.",
+    "Fifteen courses move from open canyons to jungle and a neon city, with loops, moving platforms, saws that rise on a timer and crates of dynamite. Checkpoints are generous and a crash puts you back in a second, so it is worth trying the brave line.",
+    "How do I get three stars?", "Beat the par time. Each full flip takes a second off your clock, so a clean double flip on a big jump can be the difference.",
+    "I keep flipping over backwards. What now?", "Ease off the gas on steep climbs and lean forward. Full throttle lifts the front wheel, and on a slope that is all it takes.",
+  ],
+  "spin-table": [
+    "Games are first to seven and you have to be two points clear. Your bat follows the mouse or finger, and you hit the ball just by being there. Where it meets the bat decides the direction: the left side sends it left, the right side sends it right.",
+    "Spin comes from movement. Swipe across the ball as you meet it and it bends in flight, so a shot that looks wide can drop on the line. Mix curved shots with flat ones. A player who has just run to one corner is already late for the other.",
+    "Who do I play against?", "Ten players, one after another, with Master Lin at the end. Early ones leave big gaps. Later ones hit to where you are not and add spin of their own.",
+    "How do I earn three stars?", "Win and let the other player have no more than two points.",
+  ],
+  "bullet-pause": [
+    "Each of the twelve levels is closer to a puzzle than a gunfight. The world crawls while you stand still, so you have all the time you like to count the gunmen, see where the shots are heading and choose a path. Moving is what spends time.",
+    "Guns hold only a few bullets. When one is empty, throw it: a hit knocks the weapon out of your target's hands and it spins through the air towards you. If you are close enough, a punch works too. The smoothest runs hardly ever stop to look for ammunition.",
+    "What counts for the stars?", "Game time, not real time, and staying unhurt. Finish quickly on the level's own clock without being hit for all three. Standing still to think costs next to nothing.",
+    "Can I stop a bullet?", "You can shoot one out of the air. It takes a steady aim, which you have time for, because it is barely moving.",
+  ],
+  "sudoku-zen": [
+    "Sixty puzzles go from friendly to hard. Each has exactly one answer, which is checked when the puzzle is made, so if you find yourself guessing there is a step you have not spotted yet.",
+    "Start by scanning: pick a number that appears a lot, follow its rows and columns, and see which boxes have only one place left for it. When that dries up, switch on notes and pencil in what each square could be. Two squares in a row that share the same two options rule those numbers out for everyone else.",
+    "What happens when I make a mistake?", "You lose one of three hearts and the number is marked. The third mistake ends the puzzle and you can try it again.",
+    "How do I get three stars?", "Finish with all three hearts and all three hints unused.",
+  ],
+  "turf-grab": [
+    "You start with a small patch of colour. Step outside it and you leave a line behind you. Make it back and everything inside the loop becomes yours, including land that belonged to somebody else. The trail is the weak spot: if anyone crosses it, you are out.",
+    "Take modest bites near home until you have a base worth returning to. When a rival goes on a long trip, do not chase them. Run for the middle of their line instead. In a head-on meeting the player at home wins, and out in the open the one with the shorter line does.",
+    "How do I win outright?", "Hold more than half of the island. Anyone left without a single square is out, so swallowing a rival's last patch also removes them.",
+    "How does the two-player match work?", "You both play on the same island for two minutes, and the most land wins. If you get cut off you lose what you had, and start again from a new patch a moment later.",
+  ],
+  "snakes-and-ladders": [
+    "The board is drawn fresh for each match. The snakes and ladders are spread so you can read them easily, with at least one long ladder near the start and a snake waiting close to the top. Nobody can learn it by heart, and no lead is ever quite safe.",
+    "Classic mode is pure luck, which makes it ideal for playing with small children. Power cards add a few decisions: a Shield stops one snake by itself, Pick lets you choose your number, and Swap trades places with the leader. You can hold two at a time.",
+    "How many people can play?", "Two to four, in any mix of people and computer players, all on one device.",
+    "Do I need an exact roll to finish?", "Yes. If you roll more than you need, you walk to 100 and then back by the extra steps, which may well take you past a snake.",
+  ],
+  "brick-burst": [
+    "Thirty-six walls, each a small picture made of bricks. Some bricks take more than one hit and the solid ones never break, so you have to send the ball around them. The further through you get, the quicker the ball leaves the paddle.",
+    "You steer with the paddle itself. Hit the ball near the middle and it goes up steeply. Hit it with the edge and it flies off at a low angle. Use that to open a channel at one side and get the ball above the wall, where it clears row after row without you.",
+    "Which power-ups are there?", "Extra balls, a wider paddle, a fireball that burns through bricks, lasers, a slower ball and a spare life. Falling ones are easy to miss, so take the ball first and the prize second.",
+    "How do I get three stars?", "Clear the wall without losing any of your three balls.",
+  ],
+  "super-fives": [
+    "The boards keep the ball in play the whole time, so matches feel quick and there is no rest. You control the player nearest the ball. Team-mates find space by themselves, and a pass goes to whoever is most open in the direction you are facing.",
+    "Shooting is on a bar. Hold for power, but let go before it turns red. Hold up or down as you shoot to choose a corner. In defence, stay between the ball and your goal and slide only when you are close, because a missed tackle leaves you on the ground.",
+    "Which teams do I face?", "Eight, from Puddle Park and Lantern City to Emerald Athletic and Crown United. Each one runs faster, presses sooner and finishes better.",
+    "What happens in a draw?", "Play carries on until the next goal, and that goal wins the match.",
+  ],
+  "deep-hook": [
+    "A trip has two halves. On the way down you steer past fish to reach the deep water, and on the way up you try to touch as many good ones as your hook can hold. When the line is full, it is time to go home and sell.",
+    "Deeper water has more fish and better ones, from sprats and clownfish near the top to rays, swordfish, lantern fish and the Star Whale far below. So the order of upgrades matters: length first, then room for more fish, then the price you get for them.",
+    "Is my progress saved?", "Yes. Your money, line and upgrades are kept in your browser, so you can fish for two minutes now and carry on tomorrow on the same device.",
+    "How do I find the treasure chests?", "They sit among the fish and are small and easy to pass. Slow your steering as you come up and keep one space on the hook free.",
+  ],
+  "zombie-swarm": [
+    "You never press fire. Your job is to choose where to stand, because crystals only drop where zombies fall, and you need them to level up. Walk in wide circles and the swarm bunches behind you, where one good weapon can hit all of it.",
+    "Every level offers three choices. Weapons include the Blaster, Saw Ring, Lightning, Rockets, a Drone and the Frost Ring. The rest make you stronger: more power, quicker firing, faster shoes, extra health and a magnet for crystals. Pick two or three weapons and feed them.",
+    "Which upgrades work well together?", "The Frost Ring with the Saw Ring is a good start: slowed zombies stay in the blades longer. Add Rockets or Lightning for the crowd further out.",
+    "Is it gory?", "No. The zombies are cartoon ones and pop into coloured bits. There is no blood.",
+  ],
+  "four-drop": [
+    "The rules fit in one sentence: drop a disc, it falls to the lowest free space, and the first to line up four across, down or diagonally wins. What makes it deep is that each disc you place is also a step for the next one.",
+    "Play the middle early, since more lines of four pass through it than any other column. Then look for shapes that threaten in two places at once. Before each move ask a simple question: if I drop here, what can they put on top?",
+    "Who are the opponents?", "Dot, Plink, Domino, Zig, Zag, Trixie, Gravity and Mother Board. The first ones miss easy blocks. The last one looks many moves ahead.",
+    "How do I get three stars?", "Win quickly. Fewer than twenty discs on the board when you make your four earns all three.",
+  ],
+  "gully-cricket": [
+    "This is the cricket you play between two rows of houses. Each of the twelve rounds gives you a target and a set number of balls. Walls are in play, windows are in play, and painted badges on the walls give you bonus runs if you hit them.",
+    "The rules are the ones every street agrees on. Hit it over a roof and you are out. A catch after one bounce is out. Three outs and the bat goes to the next kid. So the straight hit down the lane is your safest big shot, and the ground shot off a wall is the clever one.",
+    "How do I stop getting out on the roof?", "Press X to keep the ball down when it is wide, and save the big swing for balls you can hit straight.",
+    "How are stars given?", "Win with at least three balls left and no outs for three stars. Win with a ball to spare for two.",
+  ],
+  "sky-stack": [
+    "There is only one control and nothing to learn, which is why it is so hard to stop. Slabs slide in from two sides by turns. Tap, and the part that hangs over falls off. The tower gets thinner with every small mistake until there is nothing left to land on.",
+    "Accuracy pays twice. A perfect drop costs you no width and starts a streak, and from the fifth perfect in a row the slab grows back a little each time. A calm player can recover from a thin tower. A rushed one never does.",
+    "Does it get faster?", "Yes, gently, as the tower grows. The movement stays even though, so you can count it like a beat and tap on time.",
+    "Is there an end?", "No. The sky changes colour as you climb, and the only goal is to beat your own best height.",
+  ],
+  "mahjong-garden": [
+    "A tile is free when nothing lies on top of it and its left or right side is open. Match two free tiles with the same picture and both disappear. Ten layouts with names such as Lantern, Bridge, Butterfly, Pagoda, Turtle and Dragon come round three times, in thirty levels.",
+    "The pile is built backwards, pair by pair, so a way to clear it always exists. You can still block yourself by taking the wrong pair, so look first at the tallest stack and the longest row. Those hide the most, and freeing them early keeps your choices open.",
+    "What happens if no pairs are left?", "The tiles that remain are shuffled, as long as you have a shuffle to use. You start with two.",
+    "How do I earn three stars?", "Clear the garden without any help: no hints, no shuffles. There is no clock, so take as long as you like.",
+  ],
+  "last-ember": [
+    "Each night has the same shape. Your friends are somewhere out in the trees, each with a warm lantern, and the fire in the middle is burning down. You need logs to feed it and light to find your way, and you cannot carry on with either one alone.",
+    "The Long Ones stand among the trunks and wait. Shine your torch on one and it freezes. Hold the light there and it gives up. But the battery drains while you do it and only fills by the fire, so plan trips that end back at camp. From later nights on there are more of them.",
+    "How do I find my friends quickly?", "Look for a steady warm glow. Green lights that flicker are a trap, and walking to one brings you somewhere you do not want to be.",
+    "How scary is it?", "Spooky rather than gory. It is about darkness, sounds and shapes that move when you look away. There is no blood, but it may be too much for young children.",
+  ],
+  "cube-merge": [
+    "Aim along the tray and let a cube slide. If it touches one with the same number, they join into the next one up, hop, and look for another match by themselves. A good shot can set off three or four merges before everything settles.",
+    "Think of the tray as a shelf. Push the big numbers to the back and keep them in order, so that one small merge at the front can run all the way up. A glancing hit turns and nudges cubes, which is handy when two twins sit just a little too far apart.",
+    "When does the game end?", "When the pile crosses the red line near you. Cubes that are only passing over it while they slide do not count.",
+    "Can I go past 2048?", "Yes. Nothing stops there. 4096 and beyond are waiting if you have the space for them.",
+  ],
+  "pool-king": [
+    "You get standard eight-ball: one player has the solid colours, the other the stripes, and the black goes last. Pot one of yours and you stay at the table. A foul, such as potting the white or hitting the wrong ball first, lets the other player place the cue ball anywhere.",
+    "Position is what separates a good break from a lucky one. Before you shoot, decide where you want the white to stop. The small cue ball in the corner lets you choose where to strike it: low to pull it back, high to follow through, left or right to change the bounce off a cushion.",
+    "Who do I play?", "Ten opponents: Milo, Tilda, Boz, Duchess, Sprocket, Old Fitz, Vesper, Knox, Marble and The King. They get better at potting, then at leaving you nothing.",
+    "How do I get three stars?", "Win while the other player still has at least four balls on the table.",
+  ],
+  "hole-city": [
+    "You have 100 seconds and a hole that is barely wide enough for a traffic cone. Everything you swallow makes you grow, and at each new size something bigger fits: benches, cars, buses, then houses. Early on, speed of eating matters far more than the size of each bite.",
+    "Other holes are doing the same. They are harmless while you are bigger and a real danger when you are not, so check the sizes on the board before you cross a junction. Big things tip in only when enough of them hangs over the edge, so come at buildings from a corner.",
+    "What is the best route?", "Begin in a park or along the pavement where small things stand close together, then follow a road so you never cross empty ground.",
+    "Can another hole swallow me?", "Yes, if it is clearly bigger than you. You are back after a few seconds, but in a game this short the time you lost hurts.",
+  ],
+  "cloud-hop": [
+    "The bird bounces by itself, so all you do is steer. The higher you go, the thinner the clouds get, and the sky changes from meadow to blue to stars. Falling past the bottom of the screen ends the climb.",
+    "Learn the clouds by colour. The ones with grass on top are solid. Some drift from side to side, some fade away, and brown ones break as you land. You are never left with only a broken one, because there is always a solid cloud close by, so look twice before you jump.",
+    "What are the balloons and bubbles for?", "Balloons carry you up a long way without a bounce. A bubble shield takes one hit from an enemy for you.",
+    "How do I deal with enemies?", "Land on top of them and they pop, with a good bounce for you. Coming up from below is what hurts, so go round.",
+  ],
+  "potion-sort": [
+    "Pick a bottle, then pick where to pour. You can pour only onto the same colour or into an empty bottle, and only while there is room. When each bottle holds one colour, the corks go in and the shelf is finished.",
+    "An empty bottle is the most valuable thing you have. Before you fill it, look at the colour you would uncover and where that one could go next. Mystery bottles hide what lies under the top layer, so open those early while you still have room to react.",
+    "Can every level be solved?", "Yes. All fifty are checked by a solver first, and a given level is the same for everyone.",
+    "How do I get three stars?", "Use about as few pours as the best solution and do not take the extra bottle. Undo and restart are free, so it is fine to practise a shelf.",
+  ],
+  "miss-hush": [
+    "Each night you look for the keys to the front door in rooms such as the library, the nursery, the kitchen and the gallery. Miss Hush walks the house while you do. She is not following you. She goes where the last sound came from, and that is what you can use.",
+    "Running is loud, walking is quieter and tiptoeing makes almost no noise. Listen for her humming to judge how near she is. If she sees you, break her line of sight before you hide, because a wardrobe is no help when she watched you climb in.",
+    "What is the wind-up duck for?", "It makes a noise where you drop it, and she goes to look. Leave it at one end of the house and you have a little time at the other.",
+    "Is it very frightening?", "It is tense, with a few jumps when she catches you, but there is no blood or violence. We would still leave it to older children and adults.",
+  ],
+  "blade-spin": [
+    "Every stage gives you a set number of blades. Stick them all and the wheel bursts. Touch one that is already in the wood and it is over. The wheel does the moving, so your only decision is when.",
+    "Watch the gap you want, not the spot where the blade lands. It takes a moment to fly, so throw slightly before the gap reaches the bottom. Apples on the rim give coins when you split them, but one is never worth a throw you are not sure of.",
+    "What are the bosses?", "Every fifth stage is a special wheel, such as the Big Melon, the Cheese Wheel, the Donut or the Full Moon. They change speed and direction in their own way, so watch one full turn before your first throw.",
+    "Should I throw quickly?", "Only when the wheel is steady. Two fast throws into a wide gap are safe. Everything else gets better with patience.",
+  ],
+  "bubble-pop": [
+    "You have a bag with a fixed number of bubbles and a board to bring down. Three or more of one colour pop, and anything that was hanging from them falls too. Those falling ones are free, so the best shots cut high and let gravity do the work.",
+    "Walls are part of the aim. A shot bounces off a wall at the angle it came in, and a bank shot is often the only way to reach a colour tucked behind others. If the bubble you hold is no use, swap it for the next one before wasting it.",
+    "What do stones and bombs do?", "Stones have no colour and do not match. A match next to one cracks it, or you can cut it loose from above. A bomb clears everything close to it, whatever the colour.",
+    "I find some colours hard to tell apart. Can I still play?", "Yes. Each colour also has its own mark on the bubble, so you never have to rely on colour alone.",
+  ],
+  "hoop-heat": [
+    "You start with a short clock and every basket adds to it, so the game lasts as long as you keep scoring. After each shot you move to a new spot on the rooftop. Anything from the blue part of the court, behind the line, counts for three.",
+    "Drag up to aim and watch the power bar. The green part is the sweet spot, and it sits higher the further away you are. A clean swish without touching the rim or board gives an extra point and a little more time. Three baskets in a row set the ball alight and double everything.",
+    "What changes later on?", "The hoop begins to slide from side to side, so aim at where it will be. Then a defender steps in front of you, and you need to shoot while their arms are down.",
+    "What breaks a streak?", "One miss. When the ball is on fire, take the extra half second to settle the aim.",
+  ],
+  "last-card": [
+    "Four players, seven cards each. Play a card that matches the colour or the number on the pile, or draw if you have none. Skips, reverses and plus cards change who goes next, and wild cards let you name the colour. The ring of arrows around the pile shows which way play is running.",
+    "Hold on to your options. Play from the colour you have most of, and keep a wild card for the end so you are never stuck with one card that does not fit. Watch how many cards the others are holding, too. A player with one left is the one to hit with a plus two.",
+    "What happens if I forget to call Last card?", "Anyone may catch you before the next card goes down, and you draw two. It works the other way as well: press Catch when a computer player forgets.",
+    "Can two people play on one device?", "Yes. The screen hides both hands between turns, so you can pass the phone without showing your cards.",
+  ],
+  "hill-truck": [
+    "The truck is tall, heavy and top-heavy, and the ground is never flat. Gas tips the nose up and braking tips it down, both on the ground and in the air. Most crashes come from holding the gas over the top of a hill, so let the truck roll over and then speed up on the way down.",
+    "Fifteen levels bring in ramps, loose planks, bridges and gaps. Each later one ends with a piece of an earlier level, so what you learned comes back when you are tired. Coins sit where the good line runs and help you read the jump.",
+    "How do I clear the wide gaps?", "Take the whole run-up, keep the gas on to the lip, and brake gently in the air so the nose comes down to match the landing slope.",
+    "Can I do flips?", "Yes, and a full backflip pays five coins. Save it for a big jump with a long, smooth landing.",
+  ],
+  "sky-obby": [
+    "Twelve courses hang above the clouds, each made of short sections: a few moving platforms, a row of crumbling tiles, a bar that sweeps round, a pad that throws you upwards. You can look at each part from solid ground before you try it.",
+    "The jump is longer if you hold the button, and you can steer in the air. Your shadow shows exactly where you will come down, which makes narrow landings far easier. Do not run across a whole section in one go if there is a safe tile halfway.",
+    "What happens when I fall?", "You go back to the last checkpoint and lose a few seconds. Nothing else is lost, so there is no reason to play it too safe on a first try.",
+    "How do I get three stars?", "Reach the end without falling once. Up to three falls still gives you two.",
+  ],
+  "word-five": [
+    "You have six tries. After each word, the letters turn green if they are in the right place, orange if they are in the word but somewhere else, and grey if they are not in it. Solve it and a new word starts at once, with your streak carried on.",
+    "A strong first word has several common letters and at least two vowels. For the second, resist the urge to reuse what you found and test five new letters instead. By the third try you usually know four or five letters and it becomes a matter of order.",
+    "How many words can I play a day?", "As many as you like. There is no daily limit and no wait for the next word.",
+    "What if I am stuck?", "You can show a letter twice in a run. It is best kept for words with unusual endings or a repeated letter, where the colours tell you less.",
+  ],
+  "mini-putt": [
+    "Eighteen holes, from First Tee and Sandy Toes through the Old Mill, Ice Rink and Pipe Dream to the Grand Finale. Each is small enough to see all at once, so you can plan the whole shot before you touch the ball.",
+    "Power is the hard part. A ball that is going too fast will roll over the cup, so aim to arrive with just enough. Use the walls: many bends have cut corners that turn the ball for you if you hit them square. On slopes, aim higher than the hole and let it drift back.",
+    "What is par for?", "It is the number of strokes a good round takes on that hole. Match it or beat it for three stars, one over for two.",
+    "Can we play as two?", "Yes. You play a round of six holes, taking shots in turn with your own ball, and the card keeps both scores.",
+  ],
+  "odd-hours": [
+    "You look after a place at night from a desk of cameras: a toy shop, a moonlit diner or a museum. Before midnight nothing happens, so use that time. Count the chairs, look at the portraits, notice which way the clock faces. At midnight the changes begin.",
+    "Something only changes in a room you are not watching. That makes the switch between cameras the whole game: stay too long and the other rooms go wrong, move too fast and you miss what is in front of you. Click on anything odd to put it right.",
+    "What if I report something that is normal?", "It costs you. Wrong reports raise the dread, so when you are unsure, hold up the old photo first. You have three to use each night.",
+    "What is the tall dark shape?", "The one thing that will end your shift early. It comes nearer every few seconds, so click it before you do anything else.",
+  ],
+  "checkers-club": [
+    "These are the rules most people know as draughts or American checkers. Men move diagonally forwards, jump over a neighbour to take it and must keep jumping while they can. Reach the far row and your man is crowned, and from then on it can go both ways.",
+    "Since a jump is compulsory, a well-placed gift can drag the other side wherever you want it. Look for moves where you lose one and take two. When you are ahead, trade pieces evenly: ten against eight is a small lead, four against two is a winning one.",
+    "Who do I play against?", "Button, Pickles, Mr Plaid, Nana Jo, Hopper, Duchess, Iron Ida and The Champ. The early ones grab whatever they can. The last ones see the trap first.",
+    "How do I get three stars?", "Win without using Undo. Take back one or two moves and you still get two stars.",
+  ],
+  "worm-arena": [
+    "Size is no protection here. The biggest worm in the arena bursts like any other if its head touches somebody else, and everything it ate is scattered for whoever is nearest. So a tiny worm with good timing is always in the game.",
+    "Boosting uses up your own length, so treat it as a tool and not a way to travel. Use it to cross in front of another head, or to get out when a bigger worm starts to curl round you. Food dropped by burst worms is worth far more than the sweets on the floor.",
+    "What are the glowing power-ups?", "A magnet draws food in, double makes every bite count twice, and ghost means nothing can pop you for a short while.",
+    "Am I playing against real people?", "No, the other worms are played by the computer. That means no waiting for a match, no lag and nobody to chat to.",
+  ],
+  "penalty-stars": [
+    "You take five kicks and save five, one after the other. If it is level after that, it goes to sudden death. Knock a team out and the next is waiting, from Pebble Town and Lobster Bay up to Thunder Park and the Iron Bears.",
+    "For a shot, swipe from the ball towards the goal. Faster means harder, and a bend in the swipe bends the ball, which is the best way to fool a keeper who has read your first two. When you are in goal, watch the run-up and move your gloves late but quickly.",
+    "Where should I aim?", "Low corners are safest. The top corners score more points and are very hard to save, but a little too much and the ball goes wide or hits the post.",
+    "How do two players share it?", "You swap roles with each kick: one shoots while the other moves the gloves, both on the same screen.",
+  ],
+  "mole-garden": [
+    "It is the old mine-finding puzzle with a happier story. Numbers show how many moles sleep in the eight squares around them. Mark each mole with a flower and dig the rest. Thirty gardens grow from small and quick to wide and tricky.",
+    "Gardens are made so that logic alone solves them. If you think you have to guess, there is a number somewhere that still has something to say. Look along the edge of the area you have opened and compare neighbours: a 2 beside a 1 often settles a square that neither can alone.",
+    "How do I dig faster?", "Click a number once you have planted all its flowers and it opens every other square around it. Good players do most of their digging this way.",
+    "How do I earn three stars?", "Finish quickly and without a hint. You have a little under a second per square, so a bigger garden gives you more time.",
+  ],
+  "slope-rush": [
+    "The ball rolls by itself and never stops speeding up. The track is a chain of tilted platforms with gaps between them and red blocks in the way. Touch a block or roll off the side and the run is over, usually within a minute, and a new one starts at once.",
+    "Most falls come from steering too much. A tilt pulls you down it, so sit towards the high side and make tiny corrections. When the track ends, straighten up before you take off. You keep whatever sideways speed you had, and in the air there is no way to get rid of it quickly.",
+    "How do I get past two rows of red blocks?", "Look at the second row as you pick your gap in the first. They are set close enough that one smooth line goes through both.",
+    "Does the track stay the same?", "No, it is built as you roll, so you have to read it and cannot learn it by heart.",
+  ],
+  "road-hopper": [
+    "One press, one square. Roads have traffic in both directions at different speeds, rivers need you to ride a log, and the railway gives you only a flash of its lights. The camera keeps creeping forward, so waiting for ever is not an option either.",
+    "Think in rests. Strips of grass are safe, so plan from one to the next and cross what lies between in a single burst. On a river, each log carries you sideways, so step on near the upstream end and move on before it reaches the edge of the screen.",
+    "Is it safe to move sideways on a road?", "Often it is the best move. If the next lane is busy, hopping along between two cars keeps you out of trouble better than stopping.",
+    "What ends a run?", "A car, a train, the water, or being left behind by the camera. Your score is the furthest row you reached.",
+  ],
+  "donut-clicker": [
+    "Tap the donut, earn a donut. Spend them on a rolling pin and your taps are worth more. Hire a baker and they arrive while you do nothing. From there it is ovens, food trucks, a donut farm, a factory, a sprinkle rocket and finally the Donut Moon.",
+    "Spread your money at the start, then look at the round numbers. Every tenth helper of one kind doubles the output of that whole crew, so the ninth and tenth baker can be better value than a first oven. Quick tapping fills a frenzy bar that multiplies each tap for a while.",
+    "Does it run while I am away?", "Yes. When you come back you are told how many donuts your crew has baked since your last visit.",
+    "What is the golden donut?", "A rare visitor that floats across the screen. Catch it for a pile of donuts at once, or a golden rush with everything multiplied by seven.",
+  ],
+  "helix-drop": [
+    "The ball always bounces on the same spot. What you turn is the tower. Bring a gap under it and it falls to the next floor, and the further it falls without touching anything, the better. Dark slices end the attempt.",
+    "Three floors in one drop sets the ball on fire, and the next thing it hits is smashed, dark or not. So do not take the first gap you see. Wait one more bounce, line up two or three that overlap, and let it go.",
+    "How do I get three stars?", "Be quick. The stars depend on how long you take for each floor, so long burning drops are worth far more than careful single steps.",
+    "What changes in later towers?", "There are more dark slices, narrower gaps and floors that turn by themselves. On those, watch one bounce to see which way they move.",
+  ],
+  "fruit-drop-merge": [
+    "There are eleven fruits, from a cherry through strawberry, grape, lime, orange, apple, pear, peach, pineapple and melon to the watermelon. Two that are the same turn into the next one the moment they touch. The fruit is round and heavy, so it rolls and settles where it wants to.",
+    "Order beats luck. Keep the biggest fruit in one bottom corner and go down in size from there, so that each merge lands beside its next partner. Big merges push their neighbours aside, which can close a gap for you or ruin your plan.",
+    "When is it over?", "When the pile stays above the line at the top of the crate. A fruit that only bounces over it for a moment does not count.",
+    "How do chains work?", "If a merge sets off another one straight away, the multiplier goes up. A tidy slope of sizes can run from a cherry to a peach in a single drop.",
+  ],
+  "traffic-rush-3d": [
+    "You are always going faster than everyone else, so the whole game is choosing gaps. There is always at least one free lane in reach, though it may not be the one you are looking at. Cars brake for what is ahead of them, and a truck can hide two more.",
+    "Passing close to a car gives a near-miss bonus. Several in a row multiply, and each fills the nitro tank. Use nitro on an open stretch to gather distance, or to get past a group before the gap closes, never to squeeze into one.",
+    "Is there any point in braking?", "Yes. Half a second on the brake lets a messy bunch of cars sort itself out, and you keep both your combo and your car.",
+    "Why does it get dark?", "The time of day changes as you drive, from daylight to night and back. At night the tail lights are the thing to watch.",
+  ],
+  "oops-level": [
+    "Every room looks like a plain walk to a door. None of them is. Floors drop away, spikes pop up where you were about to land, and once in a while the controls themselves are turned round. You restart in an instant, so each failure costs about two seconds.",
+    "It sounds unfair, but it is not random. A trap does the same thing each time, so what caught you once will not catch you again if you remember it. Move a little, stop, and see whether the room reacts. Curiosity is a better plan than speed.",
+    "How do I get three stars?", "Finish a room on your first try. Up to five tries gives two stars, and after that you can go back and show off what you learned.",
+    "How long does it take?", "There are twelve rooms. Most people need ten to twenty minutes for the first time through, and a couple of minutes once they know the tricks.",
+  ],
+  "stick-swing": [
+    "Hold to throw a rope to the nearest hook and let go to fly. The swing carries your speed from one hook to the next, so a good run feels like one long movement. Twenty levels add bounce pads, saw blades and longer gaps.",
+    "When to let go is everything. Let go at the very bottom and you shoot forward but low. Let go at the top and you go up and stop. The best moment is on the way up, a bit before level with the hook, when you still have most of your speed.",
+    "How do I get more speed?", "Catch the next hook while you are falling, not while you are rising. The drop turns into swing, and a short rope turns it even faster.",
+    "What do bounce pads do?", "They throw you back up at the angle you came in. Fall on them flat with your feet first and you will clear almost anything after them.",
+  ],
+  "block-pop": [
+    "You get three pieces at a time and place them anywhere on an eight by eight board. A full row or column disappears. There is no turning the pieces and no clock, and the game ends only when none of the pieces you hold will fit.",
+    "You are always dealt three pieces that can be placed in some order, so if you are stuck, the order is the puzzle. Clear several lines at once or keep clearing turn after turn and the combo grows. Emptying the whole board gives a bonus of 300.",
+    "What is the most common mistake?", "Leaving single holes. They need an exact piece to fill. Keep your gaps straight and wide, and keep room for a three by three block somewhere.",
+    "How do I get a big score?", "Hold back a line that is one piece from done until you can finish two or three together. Combos are worth far more than the same lines one by one.",
+  ],
+  "snow-sled-3d": [
+    "The hill has no end and the sled has no brakes. You steer left and right between trees, rocks and cabins while everything gets faster and the gaps get smaller. Your score is how far you get, with extra for presents, big jumps and close calls.",
+    "Look far down the hill. At full speed the tree in front of you is already decided, so aim for the open space two or three seconds ahead. Ramps are almost always a good idea: in the air nothing can hit you, and a long flight pays a big-air bonus.",
+    "What is a close call?", "Passing a tree or rock with very little room. You get fifteen points each time, which adds up if you have the nerve.",
+    "Should I go for every present?", "No. Many sit right beside a tree on purpose. Take the ones on your line and leave the rest.",
+  ],
+  "police-getaway": [
+    "The car never slows down and neither do they. You will not outrun patrol cars for long in a straight line, but they are much worse at corners, so the city blocks are your friends. Turn late around a building and the car behind you meets the wall, or a colleague.",
+    "You can take three hits. Each new wanted star brings more cars, and later heavy SWAT vans that are worth 150 points if you can get one wrecked. Cash on the road is your shopping money, and a repair kit now and then puts a dent right.",
+    "How do I lose a whole group?", "Drive in a tight circle around one block. They cut the corner, bunch up and start to hit each other. Then leave by the side street before new ones arrive.",
+    "Does the city end?", "No. It carries on in every direction and stays the same when you come back to a place, so you can learn a good corner and use it again.",
+  ],
+  "bow-duel": [
+    "You stand on one pillar, your rival on another, and you shoot in turn. Pull back further for more power and move your hand to change the angle. Distance and height are different each time, so the first arrow is often a test shot for the second.",
+    "Watch where your arrow lands and change one thing only: a little more power, or a little more height. A body shot hurts and a headshot nearly always settles it. Anyone who is hit moves to a new height, so you cannot simply repeat the same shot.",
+    "Who do I face?", "An endless line of archers who get steadier as you go. Every fifth is a boss with a crown, who takes more hits and misses less. Each knockout gives you back a little health.",
+    "How does two-player work?", "You take turns on one screen, first to three rounds. Wind blows across the canyon and changes, and both of you get the same wind for one shot each, so it stays fair.",
+  ],
+  "wave-dash": [
+    "Your arrow flies at a fixed speed and can only go up or down. Hold to climb, release to dive, and thread it through a corridor with sharp teeth on both sides. There are 24 levels, and each is a minute or less if you get it right.",
+    "Every corridor is built around a path that was flown first, so there is always a way through, even where it looks shut. The walls also follow the music, so tapping on the beat gets you through many parts that are hard to do by eye.",
+    "How do I fly straight?", "Tap quickly and evenly. Short taps give a small zigzag that is almost a line, which is what you need in the narrow parts.",
+    "What are the gems for?", "There are three in each level, a little off the easy line. Pick up all three and finish for three stars. One or two gems give you two.",
+  ],
+};
+
+/** Two paragraphs for each category page. */
+export const CATEGORY_TEXT: Record<CategoryId, [string, string]> = {
+  "3d": [
+    "All of these are real 3D games with proper light and shadow, and none of them needs an install. They open in the page, usually within a few seconds, and lower their own resolution if your phone or laptop is having a hard time.",
+    "For a calm start try Mini Putt or Sky Stack. Cube Isle is the one to get lost in, Kart Cup and Midnight Drift are for drivers, and Cricket Cup 3D has the most to learn. Most work with a mouse, a keyboard or a finger.",
+  ],
+  driving: [
+    "There is a driving game here for each mood. Midnight Drift is about style and holding a slide. Traffic Rush 3D is about nerve. Hill Truck and Moto Flip are about balance, and care more about how you land than how fast you go.",
+    "If you want other people in the way, Kart Cup has seven rivals with rockets and a split screen for a friend, and Bumper Bash is nothing but contact. Parking Jam is the odd one out: no speed at all, just a full car park and a puzzle to solve.",
+  ],
+  running: [
+    "These games have no finish line, or hardly one. You go until something stops you, and then you try to go a little further. That makes them perfect for a short break, since a run lasts from thirty seconds to a few minutes.",
+    "Metro Dash is the classic three-lane runner with trains and ramps. Slope Rush and Snow Sled 3D are faster and need a lighter touch. Road Hopper is slower and more about timing, and Crowd Rush swaps distance for quick sums and a fort to storm.",
+  ],
+  skill: [
+    "Skill games are easy to explain and hard to be good at. Most of them use one or two buttons, and you improve because your hands learn the timing, not because you unlocked something stronger.",
+    "Start with Helix Drop or Sky Stack if you like a steady rhythm. Go to Wave Dash or Stick Swing when you want to be tested. Oops Level is for people who can laugh at losing, and Sky Obby is the longest climb of them all.",
+  ],
+  puzzle: [
+    "No clock in most of these, and no luck needed in many. The sudoku, mole and mahjong puzzles are built so they can always be finished by thinking, the solitaire deals have all been played through once, and the potion shelves are checked by a solver.",
+    "For five minutes, try Word Five or Block Pop. For a longer sit, Sudoku Zen has sixty grids that get properly hard and Chess Royal has eight opponents. Sugar Swap and Fruit Drop Merge are lighter, with more going bang.",
+  ],
+  action: [
+    "Fast games where you have to move, aim or both. Some are over in a minute, such as a round of Bumper Bash or Hole City. Others build up slowly, like Zombie Swarm, where you go from one small gun to a storm of lightning and saw blades.",
+    "Bullet Pause is the thinking player's choice, since time stands still until you move. Tank Tangle and Kite Fight are best with a friend beside you. None of them is gory: enemies shatter, pop or fall off the edge.",
+  ],
+  sports: [
+    "Cricket gets special care here. Cricket Cup 3D has full matches with batting, bowling, running and reviews, and Gully Cricket is the street version with roofs and windows. Football comes as five-a-side, penalty kicks and a silly one-on-one with very large heads.",
+    "Indoors there is bowling, table tennis, air hockey, pool and carrom, and all of them can be played by two people on one screen. Each game has a ladder of opponents, so you can start gently and work up to somebody who hardly ever misses.",
+  ],
+  casual: [
+    "Games for the sofa, the bus or the last ten minutes of lunch. You can play them with one hand, put them down at any moment and pick them up again without having to remember much.",
+    "Happy Mart, Deep Hook and Donut Clicker save as you go and grow a little each visit. Sugar Swap and Bubble Pop have short levels with a clear goal. Solitaire and Mahjong Garden are the quiet corner, with no timer at all.",
+  ],
+  horror: [
+    "Three games that get under your skin with sound, darkness and waiting, not with blood. They are best with headphones and the lights down. Each has nine nights, and each night is a little less kind than the one before.",
+    "Odd Hours is for people who notice things: you watch cameras and report what has changed. Miss Hush is hide and seek in a house where every step can be heard. Last Ember sends you into the woods with a torch. We suggest them for older children and adults.",
+  ],
+  duo: [
+    "You need one device and somebody next to you. No account, no code to share and no second phone. Open a game, choose 2 players, and it shows you who uses which keys or which side of the screen.",
+    "In the fast games, such as Puck Rush, Big Heads and Tank Tangle, you both play at the same time. On a keyboard Player 1 has WASD and Player 2 has the arrow keys. In the slower ones, such as chess, carrom and pool, you take turns, and ludo and snakes and ladders have room for four.",
+  ],
+  board: [
+    "The games from the cupboard at home, without the missing pieces. The boards are in 3D where that helps, the rules are the ones you know, and the computer is happy to play at any hour and at any level.",
+    "Ludo and Snakes & Ladders take up to four people on one screen. Chess, checkers, carrom and Four Drop each have a line of opponents from forgetful to fierce. On your own, there is solitaire, mahjong, sudoku and a word game with no daily limit.",
+  ],
+  shooting: [
+    "Arcade shooting with no blood and no real weapons to speak of. Star Raid is a classic space shooter with waves and mother ships. Tank Tangle is about angles, since every shell bounces. Bow Duel gives you one arrow at a time and plenty to think about.",
+    "If you would rather not aim at all, Zombie Swarm fires for you while you dodge, and in Castle Guard you only choose where the towers go. Bubble Pop is the gentlest way to hit a target, and Bullet Pause lets you stop time to do it.",
+  ],
+};

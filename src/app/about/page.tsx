@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { GAMES, SITE_NAME } from "@/data/games";
 
-export const metadata: Metadata = { title: "About", description: `What ${SITE_NAME} is and how it works.`, alternates: { canonical: "/about/" } };
+export const metadata: Metadata = { title: "About", description: `${SITE_NAME} is a collection of ${GAMES.length} free browser games made for this site. How scores, coins and saves work, and what to do if a game runs slowly.`, alternates: { canonical: "/about/" } };
 export default function About() {
   return (
     <article className="prose">
