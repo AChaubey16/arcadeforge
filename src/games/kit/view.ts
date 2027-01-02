@@ -115,3 +115,39 @@ export class View {
     this.st.destroy();
   }
 }
+
+/** Many copies of one shape, refilled every frame: start(), put() each one, done(). */
+export class Many {
+  mesh: THREE.InstancedMesh;
+  n = 0;
+  private o = new THREE.Object3D();
+  private c = new THREE.Color();
+  constructor(parent: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, private max: number, cast = true, receive = false) {
+    this.mesh = new THREE.InstancedMesh(geo, m, max);
+    this.mesh.castShadow = cast;
+    this.mesh.receiveShadow = receive;
+    this.mesh.frustumCulled = false;
+    for (let i = 0; i < max; i++) this.mesh.setColorAt(i, this.c.set("#ffffff"));
+    this.mesh.count = 0;
+    parent.add(this.mesh);
+  }
+  start() {
+    this.n = 0;
+  }
+  put(x: number, y: number, z: number, ry = 0, sx = 1, sy = sx, sz = sx, color?: string, rx = 0, rz = 0) {
+    if (this.n >= this.max) return;
+    const o = this.o;
+    o.position.set(x, y, z);
+    o.rotation.set(rx, ry, rz, "YXZ");
+    o.scale.set(sx, sy, sz);
+    o.updateMatrix();
+    this.mesh.setMatrixAt(this.n, o.matrix);
+    if (color) this.mesh.setColorAt(this.n, this.c.set(color));
+    this.n++;
+  }
+  done() {
+    this.mesh.count = this.n;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.instanceColor!.needsUpdate = true;
+  }
+}

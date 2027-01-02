@@ -2,6 +2,19 @@ import type { GameModule } from "./kit/types";
 
 /** Each game is its own chunk, fetched only when its page opens. */
 export const LOADERS: Record<string, () => Promise<GameModule>> = {
+  "kite-fight": () => import("./play/kite-fight"),
+  "rickshaw-rush": () => import("./play/rickshaw-rush"),
+  "sky-pilot": () => import("./play/sky-pilot"),
+  "bumper-bash": () => import("./play/bumper-bash"),
+  "crowd-rush": () => import("./play/crowd-rush"),
+  "turf-grab": () => import("./play/turf-grab"),
+  "castle-guard": () => import("./play/castle-guard"),
+  "star-raid": () => import("./play/star-raid"),
+  "tank-tangle": () => import("./play/tank-tangle"),
+  "big-heads": () => import("./play/big-heads"),
+  "spin-table": () => import("./play/spin-table"),
+  "puck-rush": () => import("./play/puck-rush"),
+  "strike-alley": () => import("./play/strike-alley"),
   "deep-hook": () => import("./play/deep-hook"),
   "cloud-hop": () => import("./play/cloud-hop"),
   "brick-burst": () => import("./play/brick-burst"),
