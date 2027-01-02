@@ -4,7 +4,7 @@ import { gridBall, gridHelmet, pads } from "../kit/gear";
 import { Crowd, boards, crouch, floodlight, idle, outfit, party, stand, turnTo } from "../kit/stadium";
 import { disc, label, rr } from "../kit/two";
 import { INK } from "../kit/hud";
-import { TAU, clamp, ease, lerp, pick, rand, type Game, type Host } from "../kit/types";
+import { clamp, ease, lerp, pick, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 128, root: 36, mood: "minor", chords: [0, 5, 3, 4], lead: [0, 0, -1, 4, -1, 2, 0, -1, 5, -1, 4, 2, -1, 4, 0, -1] };
@@ -85,7 +85,8 @@ export function create(h: Host): Game {
   mark.position.y = 0.04;
   S.add(ballM, mark);
 
-  let men: Man[] = [], shown = "", carrier: Man | null = null, phase: "set" | "pass" | "fly" | "run" | "dead" | "between" = "set", los = 60, first = 50, down = 1, drive = 1, score = 0, t = 0, tp = 0, by = 1, bx = 0, bz = 60, aim: Man | null = null, fly = { x0: 0, z0: 0, x: 0, z: 0, T: 1, t: 0 }, names = ["", "", ""], msg = "", spin = 0, cool = 0, gone = 0, cam = { x: 0, y: 6, z: 70, lx: 0, lz: 40 }, press = 0, steer = 0, rush = 4, end = 0, hits = 0, trail: THREE.Vector3[] = [], botT = 0, won = false, after: (() => void) | null = null, fresh = true;
+  const names = ["", "", ""], cam = { x: 0, y: 6, z: 70, lx: 0, lz: 40 };
+  let men: Man[] = [], shown = "", carrier: Man | null = null, phase: "set" | "pass" | "fly" | "run" | "dead" | "between" = "set", los = 60, first = 50, down = 1, drive = 1, score = 0, t = 0, tp = 0, by = 1, bx = 0, bz = 60, aim: Man | null = null, fly = { x0: 0, z0: 0, x: 0, z: 0, T: 1, t: 0 }, msg = "", spin = 0, cool = 0, press = 0, steer = 0, rush = 4, end = 0, hits = 0, trail: THREE.Vector3[] = [], botT = 0, won = false, after: (() => void) | null = null, fresh = true;
   const lv = () => clamp(h.level || 1, 1, 10), drives = () => goal() / 7 + 2, goal = () => GOALS[lv() - 1];
   const tm = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 8, 6), light("#ffffff", { transparent: true, opacity: 0.4 }), 16);
   tm.frustumCulled = false;
@@ -115,7 +116,7 @@ export function create(h: Host): Game {
     tp = 0;
     carrier = qb();
     aim = null;
-    spin = cool = gone = press = steer = botT = 0;
+    spin = cool = press = steer = botT = 0;
     trail = [];
     const play = pick(PLAYS), xs = [-18, 9.5, 19];
     men.forEach((m) => {

@@ -141,7 +141,8 @@ export function create(h: Host): Game {
     gk = [keeper(...a, 2), keeper(...b, 1)];
   }
   /** who: the side that is shooting now. */
-  let who: Who = 0, phase: "ready" | "skate" | "shot" | "after" = "ready", goals: [boolean[], boolean[]] = [[], []], tp = 0, t = 0, x = 0, z = START, vx = 0, gx = 0, gvx = 0, tx = 0, ty = 0.5, T = 0.4, sx0 = 0, sz0 = 0, px = 0, py = 0.06, pz = START, res: "goal" | "save" | "post" | "wide" | "poke" = "goal", hx = 0, hy = 0.8, seats = [new Seat(0), new Seat(1)], trail: THREE.Vector3[] = [], ph = 0, plan = { z: 9, x: 0, y: 1, deke: 1, n: 0 }, red0 = 0, lean = 0, note = "", noteT = 0, drag = false, over = false, drop = 0, hold = 0, ox = 0, first: Who = 0, snow = 0;
+  const seats = [new Seat(0), new Seat(1)];
+  let who: Who = 0, phase: "ready" | "skate" | "shot" | "after" = "ready", goals: [boolean[], boolean[]] = [[], []], tp = 0, t = 0, x = 0, z = START, vx = 0, gx = 0, gvx = 0, tx = 0, ty = 0.5, T = 0.4, sx0 = 0, sz0 = 0, px = 0, py = 0.06, pz = START, res: "goal" | "save" | "post" | "wide" | "poke" = "goal", hx = 0, hy = 0.8, trail: THREE.Vector3[] = [], ph = 0, plan = { z: 9, x: 0, y: 1, deke: 1, n: 0 }, red0 = 0, lean = 0, note = "", noteT = 0, drag = false, over = false, drop = 0, hold = 0, ox = 0, first: Who = 0, snow = 0;
   const human = (w: Who) => !h.auto && (h.duo || w === 0), guard = () => !h.duo && who === 1 && !h.auto;
   function setup() {
     phase = "ready";

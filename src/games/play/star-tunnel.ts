@@ -1,4 +1,4 @@
-import { Kid, THREE, bake, ball, box, cyl, gemMat, light, mat, mesh, paint, soft } from "../kit/three";
+import { Kid, THREE, bake, ball, box, cyl, gemMat, light, mesh, paint, soft } from "../kit/three";
 import { Many, View } from "../kit/view";
 import { label, rr } from "../kit/two";
 import { INK } from "../kit/hud";

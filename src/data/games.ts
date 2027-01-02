@@ -971,6 +971,33 @@ export const GAMES: GameItem[] = [
     tips: ["No floor ahead? There is probably some on the wall next to you.", "The bright edge marks the last safe tile. Jump there.", "Hold the jump for a long hop, tap for a short one.", "You can steer while you are in the air."],
     search: "tunnel run game space runner run 3 style gravity walls online 3d jump", skins: [s("nova", "Nova", 0, "#ffffff", "#ff7a2f"), s("comet", "Comet", 150, "#3f8bff", "#ffe14a"), s("moss", "Moss", 400, "#3fcf8a", "#ffffff"), s("royal", "Royal", 900, "#8a4fff", "#ffc933")],
   },
+  {
+    slug: "snack-snake", title: "Snack Snake", cats: ["casual", "skill", "puzzle"], color: "#58c93a", unit: "run",
+    tagline: "The classic. Eat, grow, do not bite yourself.",
+    about: ["The game everybody had on their first phone, with a proper garden and a snake that looks pleased about lunch.", "Eat fruit to grow, go for the golden apple before it fades, and weave around the rocks as the gardens change."],
+    controls: [{ keys: "Arrow keys / WASD", does: "Turn" }],
+    touch: "Swipe in the direction you want to go.",
+    tips: ["Eat quickly. Snacks in a row are worth up to five points.", "Follow your own tail when it gets crowded.", "Use the edges and keep the middle free.", "You can plan two turns ahead. The snake remembers both."],
+    search: "snake game google style classic nokia snake online free apple", skins: [s("lime", "Lime", 0, "#58c93a", "#3ea52a"), s("coral", "Coral", 150, "#ff7a5c", "#ffd9a0"), s("ocean", "Ocean", 400, "#3f8bff", "#8fd6ff"), s("candy", "Candy", 900, "#ff6ab8", "#ffffff")],
+  },
+  {
+    slug: "pinball-nova", title: "Pinball Nova", cats: ["3d", "casual", "skill", "action"], color: "#5a2fd0", unit: "game",
+    tagline: "Two flippers, three balls and a very busy planet.",
+    about: ["A bright space table with bumpers, slingshots, six star targets and a hole in the middle that hands out surprises.", "Light all six targets, shoot the hole and three balls are on the table at once."],
+    controls: [{ keys: "← →", does: "Flippers" }, { keys: "Space", does: "Hold and let go to launch" }],
+    touch: "Tap the left or right half for the flippers. Hold and let go to launch.",
+    tips: ["Flip one side at a time. Both at once opens the middle.", "Let the ball roll down the flipper and hit it near the tip.", "Every flip moves the lit lanes at the top along by one.", "A lost ball comes back if it is gone within nine seconds of the launch."],
+    search: "pinball game online free 3d space cadet style classic arcade flipper", skins: [s("nova", "Nova", 0, "#ff3d6e", "#ffe14a"), s("aqua", "Aqua", 150, "#1fb8ff", "#8dffef"), s("lime", "Lime", 400, "#6ad83a", "#ffffff"), s("gold", "Gold", 900, "#ffb52e", "#8a4fff")],
+  },
+  {
+    slug: "cheese-chase", title: "Cheese Chase", cats: ["3d", "action", "casual", "skill"], color: "#ffb52e", unit: "maze", levels: 24,
+    tagline: "Small mouse, big maze, several cats.",
+    about: ["Eat every crumb in the hedge maze before the cats catch you. Ginger follows, Smoky cuts you off, Panther comes from the other side and Duchess changes her mind.", "Nibble a whole cheese and you are suddenly the big one. Then it is your turn to chase."],
+    controls: [{ keys: "Arrow keys / WASD", does: "Turn" }],
+    touch: "Swipe in the direction you want to go.",
+    tips: ["Swipe before the corner. The mouse turns as soon as it can.", "The mouse holes at the sides are joined. Cats use them too.", "Save a cheese for when two or more cats are close.", "Each cat you bump during one cheese is worth twice the last."],
+    search: "maze chase game eat dots cat and mouse arcade classic pac style online 3d", skins: [s("grey", "Grey", 0, "#a9b4cc", "#ffb3c4"), s("snow", "Snow", 150, "#ffffff", "#ffb3c4"), s("toffee", "Toffee", 400, "#c98a52", "#ffe0c0"), s("plum", "Plum", 900, "#8a6ae0", "#ffd0f0")],
+  },
 ];
 
 export const getGame = (slug: string) => GAMES.find((g) => g.slug === slug);

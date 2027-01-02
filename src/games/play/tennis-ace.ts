@@ -5,7 +5,7 @@ import { Crowd, boards, crouch, floodlight, idle, net, outfit, party, stand } fr
 import { disc, label, rr } from "../kit/two";
 import { INK } from "../kit/hud";
 import { COL, NAME, Seat, other, type Who } from "../kit/duo";
-import { TAU, clamp, ease, lerp, rand, type Game, type Host } from "../kit/types";
+import { TAU, clamp, lerp, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
 export const music: Track = { bpm: 116, root: 43, mood: "major", chords: [0, 4, 5, 3], lead: [0, -1, 4, 2, -1, 4, -1, 5, 4, -1, 2, -1, 0, 2, -1, -1] };
@@ -86,7 +86,8 @@ export function create(h: Host): Game {
   }
   /** One flight: from a racket, one bounce, and on past the other baseline. */
   interface Shot { x0: number; y0: number; z0: number; x: number; z: number; T: number; cx: number; cz: number; cy: number; Tc: number; by: Who; out: boolean; net: boolean; serve: boolean }
-  let shot: Shot | null = null, s = 0, phase: "serve" | "rally" | "point" | "over" = "serve", tp = 0, t = 0, server: Who = 0, points: [number, number] = [0, 0], games: [number, number] = [0, 0], lost = 0, bx = 0, by = 1, bz = REACH, aim: { x: number; z: number; q: number } | null = null, rally = 0, bounced = false, trail: THREE.Vector3[] = [], seats = [new Seat(0), new Seat(1)], botAim = 0, note = "", noteT = 0, flash = 0, fault = 0, decided = false, will = true;
+  const seats = [new Seat(0), new Seat(1)];
+  let shot: Shot | null = null, s = 0, phase: "serve" | "rally" | "point" | "over" = "serve", tp = 0, t = 0, server: Who = 0, points: [number, number] = [0, 0], games: [number, number] = [0, 0], lost = 0, bx = 0, by = 1, bz = REACH, aim: { x: number; z: number; q: number } | null = null, rally = 0, bounced = false, trail: THREE.Vector3[] = [], botAim = 0, note = "", noteT = 0, flash = 0, fault = 0, decided = false, will = true;
   const human = (w: Who) => !h.auto && (h.duo || w === 0), sgn = (w: Who) => (w ? -1 : 1);
   function hit(w: Who, x: number, z: number, pace: number, serve = false) {
     const me = sides![w], y0 = serve ? 2.5 : clamp(by, 0.6, 1.6), z0 = bz, x0 = bx;

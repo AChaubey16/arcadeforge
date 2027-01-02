@@ -1,4 +1,4 @@
-import { THREE, bake, ball, box, carGeo, coinGeo, cyl, gemMat, light, mat, mesh, soft, treeGeo, pineGeo, palmGeo, type CarKind } from "../kit/three";
+import { THREE, bake, ball, carGeo, coinGeo, cyl, gemMat, light, mat, mesh, soft, treeGeo, pineGeo, palmGeo, type CarKind } from "../kit/three";
 import { Many, View } from "../kit/view";
 import { label, rr } from "../kit/two";
 import { INK } from "../kit/hud";
@@ -26,7 +26,7 @@ export function create(h: Host): Game {
   S.add(car);
   car.add(glow);
   glow.position.y = 0.05;
-  let segs: Seg[] = [], count = 0, px = 0, pz = 0, py = 0, vy = 0, face = 0, going = 0, spin = 0, sp = 12, t = 0, passed = 0, score = 0, combo = 0, falling = false, twice = 0, mk = 0, land = 0, dirOf: 0 | 1 = 0, cx = 0, cz = 0, note = "", noteT = 0, safe = 0, started = false, screech = 0, tone = 0, roll = 0;
+  let segs: Seg[] = [], count = 0, px = 0, pz = 0, py = 0, vy = 0, face = 0, going = 0, spin = 0, sp = 12, t = 0, passed = 0, score = 0, combo = 0, falling = false, twice = 0, mk = 0, land = 0, dirOf: 0 | 1 = 0, cx = 0, cz = 0, note = "", noteT = 0, safe = 0, started = false, tone = 0, roll = 0;
   const skyA = new THREE.Color(), skyB = new THREE.Color();
   const wide = (i: number) => lerp(5.6, 3.7, clamp(i / 130, 0, 1));
   /** dir 0 runs north (-z), dir 1 runs east (+x). Each piece starts in the corner of the one before. */
@@ -83,7 +83,7 @@ export function create(h: Host): Game {
         car.add(body);
       }
       segs = [];
-      count = passed = score = combo = twice = vy = py = spin = noteT = mk = land = safe = screech = roll = 0;
+      count = passed = score = combo = twice = vy = py = spin = noteT = mk = land = safe = roll = 0;
       falling = started = false;
       px = 0;
       pz = -5;
@@ -135,7 +135,6 @@ export function create(h: Host): Game {
         pz -= Math.cos(going) * sp * dt;
         roll += (clamp(-slip * 0.35, -0.2, 0.2) - roll) * ease(10, dt);
         if (Math.abs(slip) > 0.16) {
-          screech += dt;
           for (const o of [-0.6, 0.6]) {
             const a = px + Math.cos(face) * o - Math.sin(face) * 1, b = pz + Math.sin(face) * o + Math.cos(face) * 1;
             mo.position.set(a, 0.03, b);
@@ -152,7 +151,7 @@ export function create(h: Host): Game {
             tone = 0.09;
             h.sound.noise(0.11, { f: 1900 + rand(-200, 200), type: "bandpass", q: 6, vol: 0.06 });
           }
-        } else screech = 0;
+        }
         const s = here(), at = segs.indexOf(s), nx = segs[at + 1];
         // Moving on to the next piece counts one.
         if (nx && inside(nx, px, pz, 0) && (nx.dir ? px > s.x + s.w / 2 : pz < s.z - s.w / 2)) {

@@ -643,6 +643,30 @@ export const GUIDES: Record<string, Guide> = {
     "What changes later on?",
     "The tunnel has four sides in the first eight levels, six up to level 24 and eight after that. You run a little faster each time and fewer tiles are left.",
   ],
+  "snack-snake": [
+    "Every fruit makes you two squares longer. Hit the hedge, a rock or your own body and the run is over. The snake gets faster with every fruit until it has eaten seventy.",
+    "A golden apple appears after every sixth fruit and stays for seven seconds. It is worth ten points and makes you only one square longer. After every fifteen fruits the garden changes and up to two new rocks appear.",
+    "How does the quick snack bonus work?",
+    "Eat the next fruit within about three seconds of the last one and it is worth one point more, up to five. Wait longer and it starts at one again.",
+    "How do I survive when the snake is very long?",
+    "Move in tidy rows from one side to the other and leave one free lane to get back. Do not chase every golden apple.",
+  ],
+  "pinball-nova": [
+    "Pull the plunger by holding, and let go to launch. Keep the ball up with the two flippers. Bumpers are worth 100 points a hit, slingshots 50, a target 500 the first time and a top lane 250. You have three balls.",
+    "The three lanes at the top light up as a ball rolls through. Light all three and the bonus goes up by one, to five times everything. Losing a ball takes one step of it away again.",
+    "How do I start multiball?",
+    "Hit all six yellow targets, three on the left wall and three on the right. Then shoot the glowing hole in the middle. Two more balls join in, and every shot into the hole is a jackpot until only one is left.",
+    "What does the hole do otherwise?",
+    "It holds the ball for a second and gives you between 500 and 2000 points, times your bonus.",
+  ],
+  "cheese-chase": [
+    "Eat every crumb and all four cheeses to finish a maze. You have three lives, and the lives you have left at the end are your stars. There are two cats in the first two mazes, three up to the sixth and four after that.",
+    "A cheese makes you big for a few seconds. The cats turn around and run, and if you bump one it goes back to its basket for a short nap. The bar at the top shows how long you have left. It gets shorter in later mazes.",
+    "How do the cats decide where to go?",
+    "Ginger heads straight for you. Smoky aims for a spot four steps ahead of you. Panther tries to come from the side opposite Ginger. Duchess chases from far away and wanders off when she gets close. In most mazes they all take a short break now and then.",
+    "What is the strawberry for?",
+    "It appears twice in every maze, at the place where you start, and stays for nine seconds. It is worth 300 points and some coins.",
+  ],
 };
 
 /** Two paragraphs for each category page. */

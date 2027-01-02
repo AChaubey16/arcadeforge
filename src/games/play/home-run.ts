@@ -123,7 +123,8 @@ export function create(h: Host): Game {
   shade.position.y = 0.05;
   S.add(ballM, shade, tm);
 
-  let n = 0, homers = 0, total = 0, longest = 0, phase: "wait" | "wind" | "pitch" | "hit" | "miss" | "end" = "wait", tp = 0, t = 0, T = 0.9, kind: Kind = "Fastball", tx = 0, ty = 1, brX = 0, brY = 0, wide = false, swing = -1, p = new THREE.Vector3(), vel = new THREE.Vector3(), dist = 0, landed = 0, gone = false, trail: THREE.Vector3[] = [], word = "", sub = "", wordT = 0, mx = 0, my = 1, botE = 0, cam = new THREE.Vector3(0.5, 2.1, 5.6), look = new THREE.Vector3(0, 1.3, -10), marks: number[] = [], foul = false, pop = 0;
+  const p = new THREE.Vector3(), vel = new THREE.Vector3(), cam = new THREE.Vector3(0.5, 2.1, 5.6), look = new THREE.Vector3(0, 1.3, -10);
+  let n = 0, homers = 0, total = 0, longest = 0, phase: "wait" | "wind" | "pitch" | "hit" | "miss" | "end" = "wait", tp = 0, t = 0, T = 0.9, kind: Kind = "Fastball", tx = 0, ty = 1, brX = 0, brY = 0, wide = false, swing = -1, dist = 0, landed = 0, gone = false, trail: THREE.Vector3[] = [], word = "", sub = "", wordT = 0, mx = 0, my = 1, botE = 0, marks: number[] = [], foul = false, pop = 0;
   const lv = () => clamp(h.level || 1, 1, 12), need = () => NEED[lv() - 1];
   function next() {
     if (n >= PITCHES || (homers + PITCHES - n < need())) {

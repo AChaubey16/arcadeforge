@@ -1,4 +1,4 @@
-import { Kid, THREE, bake, ball, box, cyl, mat, mesh, rod, soft, type V3 } from "./three";
+import { Kid, THREE, bake, ball, box, cyl, mesh, rod, soft, type V3 } from "./three";
 import { TAU } from "./types";
 
 /** Hard hat for contact sports: shell, stripe and face bars. Hides the cap underneath. */
