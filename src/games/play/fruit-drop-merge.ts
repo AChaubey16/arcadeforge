@@ -1,5 +1,6 @@
 import { Circle, Edge, Vec2, World, type Body } from "planck";
 import { Bits, Canvas2, disc, label, rr, shade, type Ctx } from "../kit/two";
+import { PLACES, Scenery, vignette, type Theme } from "../kit/scenery";
 import { TAU, clamp, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -20,6 +21,7 @@ const FR = [
 ];
 const W = 5.6, H = 6.9, LINE = 5.95;
 const BGS: Record<string, [string, string, string]> = { picnic: ["#9be0f7", "#d8f5e4", "#e9a45c"], sunset: ["#ff9f80", "#ffe0a8", "#a8583c"], night: ["#3b3f8f", "#8a7fd6", "#5b4a8a"], mint: ["#8fe3c5", "#eafbe4", "#d98f5a"] };
+const LANDS: Record<string, Theme> = { picnic: PLACES.meadow, sunset: PLACES.desert, night: PLACES.night, mint: PLACES.beach };
 interface F {
   b: Body;
   k: number;
@@ -223,6 +225,7 @@ function face(g: Ctx, r: number, mood: "ok" | "wow" | "blink" | "worry") {
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h);
+  const land = new Scenery(PLACES.meadow, 5);
   const bits = new Bits();
   let world = new World({ gravity: new Vec2(0, -17) });
   let fs: F[] = [], merges: [F, F][] = [], x = 0, cur = 0, next = 1, wait = 0, score = 0, t = 0, acc = 0, dead = false, deadT = 0, combo = 0, comboT = 0, biggest = 0, u = 60, ox = 0, oy = 0, botX = 0, botW = 0, sprites: HTMLCanvasElement[] = [], spr = 0;
@@ -396,14 +399,10 @@ export function create(h: Host): Game {
     },
     draw(dt) {
       const g = cv.g;
-      const [a, b, table] = BGS[h.skin] ?? BGS.picnic;
+      const table = (BGS[h.skin] ?? BGS.picnic)[2];
       cv.begin(dt);
-      cv.sky([[0, a], [0.8, b]]);
-      g.fillStyle = "rgba(255,255,255,.35)";
-      for (let i = 0; i < 6; i++) {
-        const cx = ((i * 260 + t * 8) % (cv.w + 260)) - 130, cy = 60 + ((i * 97) % (cv.h * 0.5));
-        for (const [q, w, r] of [[-34, 6, 22], [0, 0, 32], [36, 7, 24]]) disc(g, cx + q, cy + w, r, "rgba(255,255,255,.4)");
-      }
+      land.set(LANDS[h.skin] ?? PLACES.meadow, 5);
+      land.draw(cv, 0, t, -cv.h * 0.3);
       // Table with a gingham cloth.
       const ty = oy - u * 0.2;
       g.fillStyle = table;
@@ -412,6 +411,11 @@ export function create(h: Host): Game {
       g.fillRect(-20, ty, cv.w + 40, 8);
       g.fillStyle = shade(table, -0.12);
       for (let i = 0; i < 4; i++) g.fillRect(-20, ty + 24 + i * 26, cv.w + 40, 3);
+      const tg = g.createLinearGradient(0, ty, 0, cv.h);
+      tg.addColorStop(0, "rgba(255,255,255,.16)");
+      tg.addColorStop(1, "rgba(60,20,10,.3)");
+      g.fillStyle = tg;
+      g.fillRect(-20, ty, cv.w + 40, cv.h - ty + 20);
       const L = X(0), T = Y(H), Wd = W * u, Hd = H * u;
       g.fillStyle = "rgba(60,30,20,.2)";
       g.beginPath();

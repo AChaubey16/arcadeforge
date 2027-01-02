@@ -1,4 +1,5 @@
 import { Bits, Canvas2, disc, label, shade } from "../kit/two";
+import { PLACES, Scenery, hexA } from "../kit/scenery";
 import { TAU, clamp, ease, lerp, seeded, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -89,6 +90,7 @@ function make(n: number): Level {
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h);
+  const land = new Scenery(PLACES.space, 9);
   const bits = new Bits();
   let L = make(1), x = 0, y = 0, t = 0, dead = false, done = false, up = false, trail: { x: number; y: number }[] = [], pulse = 0, ang = 0, gems = 0, tries = 1, lastLevel = 0;
   const at = (a: number[], q: number) => {
@@ -182,7 +184,14 @@ export function create(h: Host): Game {
       const s = Math.min(cv.h / (H + 24), cv.w / 490);
       const edge = Math.max(H, cv.h / 2 / s + 40);
       const ox = cv.w * (cv.w < 600 ? 0.24 : 0.32);
-      cv.sky([[0, th.a], [0.5, shade(th.b, -0.12 + pulse * 0.1)], [1, th.a]]);
+      land.draw(cv, 0, t);
+      // The level's own colour washes over the stars, and breathes with the beat.
+      const wash = g.createRadialGradient(cv.w * 0.5, cv.h * 0.5, 0, cv.w * 0.5, cv.h * 0.5, cv.w * 0.75);
+      wash.addColorStop(0, hexA(th.b, 0.72 + pulse * 0.2));
+      wash.addColorStop(0.6, hexA(th.a, 0.66));
+      wash.addColorStop(1, hexA(th.a, 0.3));
+      g.fillStyle = wash;
+      g.fillRect(-20, -20, cv.w + 40, cv.h + 40);
       g.save();
       g.globalAlpha = 0.13 + pulse * 0.07;
       for (let k = 0; k < 12; k++) {
@@ -222,13 +231,18 @@ export function create(h: Host): Game {
         g.lineTo(vx1, arr[i1]);
         g.lineTo(vx1, e * edge);
         g.closePath();
-        g.fillStyle = th.wall;
+        const wg = g.createLinearGradient(0, e * 60, 0, e * edge);
+        wg.addColorStop(0, shade(th.wall, 0.22));
+        wg.addColorStop(1, th.wall);
+        g.fillStyle = wg;
         g.fill();
         g.lineJoin = "round";
         g.strokeStyle = th.edge;
-        g.globalAlpha = 0.25;
-        g.lineWidth = 12 + pulse * 5;
-        g.stroke();
+        for (const [lw, a] of [[26, 0.1], [14, 0.2], [8, 0.3]]) {
+          g.globalAlpha = a;
+          g.lineWidth = lw + pulse * 6;
+          g.stroke();
+        }
         g.globalAlpha = 1;
         g.lineWidth = 3.5;
         g.stroke();

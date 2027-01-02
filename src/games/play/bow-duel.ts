@@ -1,4 +1,5 @@
 import { Bits, Canvas2, disc, label, rr, shade, type Ctx } from "../kit/two";
+import { PLACES, Scenery, vignette } from "../kit/scenery";
 import { clamp, ease, rand, type Game, type Host } from "../kit/types";
 import { COL, NAME, other, plates, type Who } from "../kit/duo";
 import type { Track } from "../kit/sound";
@@ -52,6 +53,7 @@ interface Arrow {
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h);
+  const land = new Scenery(PLACES.desert, 3);
   const bits = new Bits();
   let me: Doll, foes: Doll[] = [], arrows: Arrow[] = [], wave = 0, kills = 0, t = 0, slow = 1, s = 1, cx = 0, cy = 0, aiming = false, ax = 0, ay = 0, next = 0, best = 0, botT = 0, botA = 0, over = false, reach = 700, streak = 0, posing = false;
   /** Two players: shots in turn, shifting wind, first to three rounds. */
@@ -450,6 +452,17 @@ export function create(h: Host): Game {
     rr(g, d.x - w - 10, d.y - 1, w * 2 + 20, 22, 9);
     g.fillStyle = "#ffcf7a";
     g.fill();
+    // Cracks and carved bands in the stone.
+    g.strokeStyle = "rgba(70,20,20,.28)";
+    g.lineWidth = 2.5;
+    for (let i = 0; i < 6; i++) {
+      const q = ((i * 47 + 13) % 83) / 83, y = d.y + 78 + i * 74;
+      g.beginPath();
+      g.moveTo(d.x - w + q * w * 1.5, y);
+      g.lineTo(d.x - w + q * w * 1.5 + 12, y + 16);
+      g.lineTo(d.x - w + q * w * 1.5 + 4, y + 32);
+      g.stroke();
+    }
     rr(g, d.x - w - 10, d.y + 13, w * 2 + 20, 9, 5);
     g.fillStyle = "#e59a4c";
     g.fill();
@@ -608,31 +621,11 @@ export function create(h: Host): Game {
     draw(dt) {
       const g = cv.g;
       cv.begin(dt);
-      cv.sky([[0, "#ff8a5c"], [0.45, "#ffc27a"], [0.8, "#ffe9b8"]]);
-      disc(g, cv.w * 0.6, cv.h * 0.5, cv.h * 0.25, "rgba(255,250,220,.28)");
-      disc(g, cv.w * 0.6, cv.h * 0.5, cv.h * 0.17, "#fff8dc");
       const live = foes.filter((d) => d.alive);
       const far = Math.max(reach * 0.86, ...live.map((d) => d.x));
       s += (Math.min(cv.w / (far + 270), cv.h / 620) - s) * ease(3, dt || 0.016);
       cx += (far / 2 + 6 - cx) * ease(3, dt || 0.016);
-      const mesa = (par: number, c: string, base: number, amp: number, w: number) => {
-        const off = cx * s * par + t * 2 * par;
-        g.fillStyle = c;
-        g.beginPath();
-        g.moveTo(-20, cv.h + 20);
-        for (let i = Math.floor(off / w) - 1; i < (off + cv.w) / w + 2; i++) {
-          const q = (((i * 61) % 53) + 53) % 53, y = cv.h * base - (q / 53) * amp * cv.h, x = i * w - off;
-          g.lineTo(x, y + 26);
-          g.lineTo(x + w * 0.12, y);
-          g.lineTo(x + w * 0.62, y);
-          g.lineTo(x + w * 0.76, y + 34);
-        }
-        g.lineTo(cv.w + 20, cv.h + 20);
-        g.fill();
-      };
-      mesa(0.12, "#f3a56c", 0.72, 0.2, 210);
-      mesa(0.25, "#e08255", 0.84, 0.18, 260);
-      mesa(0.42, "#c76246", 0.97, 0.14, 330);
+      land.draw(cv, cx * s, t);
       g.save();
       g.translate(cv.w / 2, cv.h * 0.56);
       g.scale(s, s);

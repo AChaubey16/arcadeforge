@@ -105,7 +105,7 @@ function advance(C: Coin[], dt: number, hit?: Hit) {
 const coin = (kind: number, x = 0, z = 0): Coin => ({ kind, x, z, vx: 0, vz: 0, on: true, r: kind === 3 ? RS : R, m: kind === 3 ? 2.6 : 1, fall: 0, px: 0, pz: 0 });
 
 export function create(h: Host): Game {
-  const st = new Stage(h, { sky: ["#2a1a22", "#1a1018"], fog: [200, 400], fov: 30, sun: { dir: [-11, 24, -9], area: 17, power: 2.5, color: "#ffe6c0" }, ambient: { sky: "#fff0dc", ground: "#6a4a4a", power: 0.85 } });
+  const st = new Stage(h, { raw: true, sky: ["#2a1a22", "#1a1018"], fog: [200, 400], fov: 30, sun: { dir: [-11, 24, -9], area: 17, power: 2.5, color: "#ffe6c0" }, ambient: { sky: "#fff0dc", ground: "#6a4a4a", power: 0.85 } });
   const glow = new Glow(st, 0.28, 0.6, 1, 1.05), ui = new Overlay(h), S = st.scene, dust = new Puffs(S, 90);
   const freeEnv = reflections(st, "#3a2a30", "#1c1216", [["#ffe2b0", 9], ["#ffffff", 5], ["#ffb066", 6], ["#a8c8ff", 3]], 0.55);
   const level = () => clamp(h.level, 1, FOES.length) - 1, foe = () => FOES[level()];

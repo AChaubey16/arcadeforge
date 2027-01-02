@@ -270,7 +270,7 @@ function block(w: number, h: number, d: number, x: number, z: number, ry: number
 }
 
 export function create(h: Host): Game {
-  const st = new Stage(h, { sky: ["#070a26", "#3a1a55"], fog: [60, 330], fov: 58, sun: { dir: [-18, 30, -14], area: 20, power: 0.9 }, ambient: { sky: "#8ea2ff", ground: "#2a1a3a", power: 0.55 } });
+  const st = new Stage(h, { raw: true, sky: ["#070a26", "#3a1a55"], fog: [60, 330], fov: 58, sun: { dir: [-18, 30, -14], area: 20, power: 0.9 }, ambient: { sky: "#8ea2ff", ground: "#2a1a3a", power: 0.55 } });
   const glow = new Glow(st, 0.5, 0.55, 1, 1.12), ui = new Overlay(h), S = st.scene;
   const freeEnv = reflections(st, "#10163a", "#05050c", [["#ff3f9a", 5], ["#dfe8ff", 9], ["#22d8ff", 6], ["#ffffff", 7], ["#ff8a1e", 5], ["#8a7bff", 6]], 0.75);
   const smoke = new Puffs(S, 320), spark = new Puffs(S, 160, true);

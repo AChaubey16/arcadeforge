@@ -1,4 +1,5 @@
 import { Kid, Pool, Stage, THREE, bake, ball, bendable, box, carGeo, coinGeo, cyl, gemMat, light, mat, mesh, paint, rock, soft, tex, type Outfit } from "../kit/three";
+import { Glow } from "../kit/look";
 import { Overlay, Pad, meter } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, pick, rand, seeded, type Game, type Host } from "../kit/types";
@@ -104,6 +105,7 @@ function zombieGeo(kind: number) {
 
 export function create(h: Host): Game {
   const st = new Stage(h, { sky: ["#1c1440", "#3a2a6b"], fog: [24, 46], fov: 40, sun: { dir: [-8, 17, 6], area: 19, power: 2.1, color: "#cfd8ff" }, ambient: { sky: "#b9b0ff", ground: "#4a3a6b", power: 1.9 } });
+  const glow = new Glow(st, 0.5, 0.5, 0.85);
   const lamp = new THREE.PointLight("#ffd9a0", 60, 13, 1.7);
   st.scene.add(lamp);
   const ui = new Overlay(h);
@@ -841,7 +843,7 @@ export function create(h: Host): Game {
       st.cam.position.set(px, 18.5 * f, pz + 12.4 * f);
       st.cam.lookAt(px, 0.6, pz - 0.4);
       st.follow(px, 0, pz - 2);
-      st.render(cards.length ? 0 : dt);
+      glow.render(cards.length ? 0 : dt);
 
       ui.clear(dt);
       const g = ui.g, W = ui.w, H = ui.h;
@@ -1048,9 +1050,11 @@ export function create(h: Host): Game {
     },
     resize(w, hh, d) {
       st.resize(w, hh, d);
+      glow.resize(w, hh, d);
       ui.resize(w, hh, d);
     },
     destroy() {
+      glow.destroy();
       st.destroy();
       ui.destroy();
     },

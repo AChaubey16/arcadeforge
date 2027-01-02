@@ -1,5 +1,6 @@
 import { Box, Chain, Circle, Polygon, RevoluteJoint, Vec2, WheelJoint, World, type Body } from "planck";
 import { Bits, Canvas2, disc, label, shade, type Ctx } from "../kit/two";
+import { PLACES, Scenery, vignette, type Theme } from "../kit/scenery";
 import { TAU, clamp, ease, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -13,6 +14,7 @@ const THEMES = [
   { sky: ["#7fb6f0", "#eef7ff"], far: "#c3d8f0", mid: "#9dbbe0", top: "#ffffff", lip: "#d3e4f7", dirt: "#7689ad", dark: "#5c6d90", sun: "#ffffff" },
   { sky: ["#20265c", "#7a5fb0"], far: "#4a4590", mid: "#37326f", top: "#4fc3a1", lip: "#2f9a7d", dirt: "#4b3a63", dark: "#382a4d", sun: "#fff3c2" },
 ];
+const LANDS: Theme[] = [PLACES.meadow, PLACES.desert, PLACES.snow, PLACES.night];
 /** f flat · h hill(width,height) · u/d slope(width,height) · g gap · b plank bridge · c crates · s seesaw · w bumps · r kicker ramp */
 const MAPS = [
   "f14 h14,1.6 f6 h12,2.2 f6 w3 f14",
@@ -42,6 +44,7 @@ interface Prop {
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h);
+  const land = new Scenery(PLACES.meadow, 2);
   const bits = new Bits();
   let world: World, pts: [number, number][][] = [], props: Prop[] = [], coins: { x: number; y: number; got: boolean }[] = [], pins: [number, number][] = [];
   let car: Body, wheels: Body[] = [], joints: WheelJoint[] = [], end = 0, t = 0, acc = 0, dead = false, done = false, got = 0, camX = 0, camY = 0, zoom = 1, ground = 0, airSpin = 0, lastA = 0, flips = 0, start = 0, headHit = false, idle = 0, cap = 9;
@@ -346,41 +349,8 @@ export function create(h: Host): Game {
       camY += (p.y + 0.6 - camY) * ease(4, k);
       zoom += (clamp(1.06 - Math.abs(v.x) * 0.018, 0.74, 1.06) - zoom) * ease(1.5, k);
       const s = Math.min(cv.h / 9.6, cv.w / 8.4) * zoom;
-      cv.sky([[0, th.sky[0]], [0.85, th.sky[1]]]);
-      const sunX = cv.w * 0.78, sunY = cv.h * 0.24;
-      g.globalAlpha = 0.3;
-      disc(g, sunX, sunY, 74, th.sun);
-      g.globalAlpha = 1;
-      disc(g, sunX, sunY, 48, th.sun);
-      for (let i = 0; i < 7; i++) {
-        const cx = (((i * 330 - camX * s * 0.09 + t * 5) % 2310) + 2310) % 2310 - 160, cy = 46 + ((i * 71) % 150), z = 0.7 + (i % 3) * 0.3;
-        g.globalAlpha = 0.85;
-        for (const [a, b, r] of [[-34, 6, 20], [-8, -8, 28], [24, -2, 24], [46, 8, 15]]) disc(g, cx + a * z, cy + b * z, r * z, "#ffffff");
-        g.globalAlpha = 1;
-      }
-      const ridge = (par: number, base: number, amp: number, col: string, seed: number, trees: boolean) => {
-        const off = camX * s * par;
-        const f = (q: number) => cv.h * base + camY * s * par * 0.5 - Math.sin(q * 0.0046 + seed) * amp - Math.sin(q * 0.011 + seed * 3) * amp * 0.45;
-        if (trees) {
-          g.fillStyle = shade(col, -0.13);
-          for (let i = Math.floor(off / 74) - 1; i < (off + cv.w) / 74 + 1; i++) {
-            const q = i * 74 + ((i * 37) % 31), z = 26 + (((i * 53) % 23) + 23) % 23, yy = f(q);
-            g.beginPath();
-            g.moveTo(q - off - z * 0.5, yy + 6);
-            g.lineTo(q - off, yy - z * 1.7);
-            g.lineTo(q - off + z * 0.5, yy + 6);
-            g.fill();
-          }
-        }
-        g.fillStyle = col;
-        g.beginPath();
-        g.moveTo(-20, cv.h + 20);
-        for (let q = -20; q <= cv.w + 20; q += 14) g.lineTo(q, f(q + off));
-        g.lineTo(cv.w + 20, cv.h + 20);
-        g.fill();
-      };
-      ridge(0.12, 0.6, 58, th.far, 1, false);
-      ridge(0.28, 0.76, 42, th.mid, 4, true);
+      land.set(LANDS[Math.floor((h.level - 1) / 4) % 4]);
+      land.draw(cv, camX * s, t, camY * s * 0.5);
       g.save();
       g.translate(cv.w * (cv.w < 600 ? 0.42 : 0.4), cv.h * 0.6);
       g.scale(s, -s);

@@ -124,7 +124,7 @@ interface Guest { c: Critter; x: number; z: number; yaw: number; v: number; want
 interface Fly { p: number; a: THREE.Vector3; b: () => THREE.Vector3; t: number; done: () => void }
 
 export function create(h: Host): Game {
-  const st = new Stage(h, { sky: ["#5cc4ff", "#c9f0ff"], fog: [60, 120], fov: 30, sun: { dir: [-12, 24, 13], area: 24, power: 2.6, color: "#fff0d0" }, ambient: { sky: "#e4f4ff", ground: "#c9b394", power: 1.25 } });
+  const st = new Stage(h, { raw: true, sky: ["#5cc4ff", "#c9f0ff"], fog: [60, 120], fov: 30, sun: { dir: [-12, 24, 13], area: 24, power: 2.6, color: "#fff0d0" }, ambient: { sky: "#e4f4ff", ground: "#c9b394", power: 1.25 } });
   const glow = new Glow(st, 0.14, 0.5, 1.15, 0.98), ui = new Overlay(h), S = st.scene, pad = new Pad(true);
   st.r.toneMapping = THREE.NeutralToneMapping;
   const puffs = new Puffs(S, 120), world = new THREE.Group(), props = new THREE.Group();

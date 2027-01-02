@@ -1,4 +1,5 @@
 import { Kid, Stage, THREE, bake, ball, box, cyl, lite, mat, mesh, rod, soft, tex, type V3 } from "../kit/three";
+import { Glow } from "../kit/look";
 import { Overlay, meter } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { idle, outfit, party, reach, turnTo } from "../kit/stadium";
@@ -38,6 +39,7 @@ function ballTex(a: string, l: string) {
 
 export function create(h: Host): Game {
   const st = new Stage(h, { sky: ["#3a2a78", "#ff9a6b"], fog: [40, 130], fov: 46, sun: { dir: [-8, 15, 9], area: 13, power: 2.5, color: "#ffd9ac" }, ambient: { sky: "#cdb9ff", ground: "#a0606e", power: 1.9 } });
+  const bloom = new Glow(st, 0.35, 0.5, 0.92);
   const ui = new Overlay(h), S = st.scene, r = seeded(21);
 
   /* a court on a rooftop, with the city going orange behind it */
@@ -485,7 +487,7 @@ export function create(h: Host): Game {
       if (fire.instanceColor) fire.instanceColor.needsUpdate = true;
       if (hot() && ph !== "move" && Math.random() < 0.7) st.bits.one(b.x + rand(-0.15, 0.15), b.y + 0.1, b.z + rand(-0.15, 0.15), 0, rand(1, 2), 0, pick(["#ff5a1f", "#ffb02e"]), 0.09, 0.35);
       st.follow(sx * 0.5, 0, sz * 0.5);
-      st.render(dt);
+      bloom.render(dt);
 
       ui.clear(dt);
       if (h.phase === "ready" || h.clean) return;
@@ -558,11 +560,13 @@ export function create(h: Host): Game {
     },
     resize(w, hh, dp) {
       st.resize(w, hh, dp);
+      bloom.resize(w, hh, dp);
       ui.resize(w, hh, dp);
       camera(1);
     },
     destroy() {
       ballMat.map?.dispose();
+      bloom.destroy();
       st.destroy();
       ui.destroy();
     },

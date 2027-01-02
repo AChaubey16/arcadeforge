@@ -41,7 +41,7 @@ interface Mob extends Body { kind: "slime" | "sheep"; g: THREE.Group; skin: THRE
 const SLEEVE: Record<string, [string, string]> = { maker: ["#2f9be0", "#f0b088"], ember: ["#e8503a", "#8a5638"], moss: ["#4fae4a", "#f6cfae"], star: ["#8a4fe0", "#5a3a28"] };
 
 export function create(h: Host): Game {
-  const st = new Stage(h, { sky: ["#3f9bff", "#cdeeff"], fog: [34, 92], fov: 68, sun: { dir: [-14, 26, 12], area: 34, power: 3, color: "#fff0cf" }, ambient: { sky: "#d8ecff", ground: "#a39a8a", power: 1.5 } });
+  const st = new Stage(h, { raw: true, sky: ["#3f9bff", "#cdeeff"], fog: [34, 92], fov: 68, sun: { dir: [-14, 26, 12], area: 34, power: 3, color: "#fff0cf" }, ambient: { sky: "#d8ecff", ground: "#a39a8a", power: 1.5 } });
   const glow = new Glow(st, 0.34, 0.65, 1.05, 1.02), ui = new Overlay(h), S = st.scene, walk = new Walker(h, ui), keys = new Buttons();
   walk.span = [-1.5, 1.5];
   st.r.toneMapping = THREE.NeutralToneMapping;

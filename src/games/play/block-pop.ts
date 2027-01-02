@@ -1,4 +1,5 @@
 import { Bits, Canvas2, label, rr, shade, type Ctx } from "../kit/two";
+import { PLACES, Scenery, vignette } from "../kit/scenery";
 import { clamp, ease, pick, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -30,8 +31,10 @@ interface Pop {
   t: number;
 }
 
+const DREAM = { ...PLACES.night, sky: [[0, "#2436a8"], [0.55, "#6a5be8"], [1, "#ff9ad0"]] as [number, string][], clouds: "#8f8bff", ridges: [{ par: 0.08, base: 0.7, amp: 0.05, color: "#7f74ee", deco: "domes" as const }, { par: 0.2, base: 0.86, amp: 0.04, color: "#5546c4", deco: "domes" as const }] };
 export function create(h: Host): Game {
   const cv = new Canvas2(h);
+  const land = new Scenery(DREAM, 8);
   const bits = new Bits();
   let grid: number[][] = [], tray: (Piece | null)[] = [], drag = -1, pops: Pop[] = [], score = 0, shown = 0, streak = 0, dead = false, t = 0, cell = 40, bx = 0, by = 0, tx: [number, number][] = [], tk = 0.5, botT = 0, botTo: { i: number; x: number; y: number } | null = null, fillT = 0, best = 0, squash: number[][] = [];
   let gx = -1, gy = -1;
@@ -162,10 +165,14 @@ export function create(h: Host): Game {
     g.fillStyle = shade(c, -0.32);
     g.fill();
     rr(g, x + p, y + p, w, w - s * 0.1, r);
-    g.fillStyle = c;
+    const q = g.createLinearGradient(0, y, 0, y + s);
+    q.addColorStop(0, shade(c, 0.3));
+    q.addColorStop(0.5, c);
+    q.addColorStop(1, shade(c, -0.14));
+    g.fillStyle = q;
     g.fill();
-    rr(g, x + p + s * 0.13, y + p + s * 0.11, w - s * 0.26, w - s * 0.36, r * 0.7);
-    g.fillStyle = shade(c, 0.17);
+    rr(g, x + p + s * 0.14, y + p + s * 0.12, w - s * 0.28, w - s * 0.38, r * 0.7);
+    g.fillStyle = "rgba(255,255,255,.14)";
     g.fill();
     rr(g, x + p + s * 0.13, y + p + s * 0.08, w - s * 0.42, s * 0.1, s * 0.05);
     g.fillStyle = "rgba(255,255,255,.55)";
@@ -283,17 +290,8 @@ export function create(h: Host): Game {
     draw(dt) {
       const g = cv.g;
       cv.begin(dt);
-      cv.sky([[0, "#3d57c9"], [1, "#2a3a94"]]);
-      g.fillStyle = "rgba(255,255,255,.045)";
-      for (let i = 0; i < 16; i++) {
-        const s = 46 + (i % 4) * 22;
-        g.save();
-        g.translate((i * 197 + t * 9) % (cv.w + 200) - 100, (i * 131 + Math.sin(t * 0.4 + i) * 20) % (cv.h + 60));
-        g.rotate(t * 0.1 + i);
-        rr(g, -s / 2, -s / 2, s, s, 12);
-        g.fill();
-        g.restore();
-      }
+      land.draw(cv, t * 10, t);
+      vignette(cv, 0.42, "20,12,70");
       const W = cell * N;
       rr(g, bx - 11, by - 7, W + 22, W + 22, 20);
       g.fillStyle = "#1a2563";
@@ -303,8 +301,10 @@ export function create(h: Host): Game {
       g.fill();
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
         rr(g, bx + x * cell + cell * 0.04, by + y * cell + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.18);
-        g.fillStyle = "#1b2766";
+        g.fillStyle = "#17215a";
         g.fill();
+        g.fillStyle = "rgba(255,255,255,.07)";
+        g.fillRect(bx + x * cell + cell * 0.16, by + y * cell + cell * 0.93, cell * 0.68, 1.5);
       }
       const p = drag >= 0 ? tray[drag] : null;
       let hot: ReturnType<typeof lines> | null = null;

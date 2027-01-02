@@ -1,4 +1,4 @@
-import { Bits, Canvas2, disc, label, rr } from "../kit/two";
+import { Bits, Canvas2, disc, label, rr, shade } from "../kit/two";
 import { TAU, clamp, ease, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 import { GH, GW, LEVELS as MAPS, PH, PW, clone, init, step, where, type State } from "./oops-sim";
@@ -134,16 +134,40 @@ export function create(h: Host): Game {
       g.clip();
       g.fillStyle = k.bg;
       g.fillRect(-1, -oy / u - 1, GW + 2, GH + (oy * 2) / u + 2);
-      g.globalAlpha = 0.1;
-      g.fillStyle = "#fff";
-      for (let i = 0; i < 9; i++) {
+      const top = -oy / u - 1, air = g.createRadialGradient(GW * 0.5, 4, 1, GW * 0.5, 6, GW * 0.7);
+      air.addColorStop(0, shade(k.bg, 0.42));
+      air.addColorStop(0.55, k.bg);
+      air.addColorStop(1, shade(k.bg, -0.2));
+      g.fillStyle = air;
+      g.fillRect(-1, top, GW + 2, GH + (oy * 2) / u + 2);
+      // Far-off caves: two rows of hanging and standing rock, with light shafts between them.
+      g.fillStyle = "rgba(255,255,255,.1)";
+      for (let i = 0; i < 5; i++) {
+        const q = i * 6.1 + 1 + Math.sin(t * 0.2 + i) * 0.4;
         g.beginPath();
-        g.moveTo(i * 4 - 3, 11);
-        g.lineTo(i * 4 + 0.4, 5.4 + ((i * 7) % 4));
-        g.lineTo(i * 4 + 3.8, 11);
+        g.moveTo(q + 2, top);
+        g.lineTo(q + 3.4, top);
+        g.lineTo(q + 0.8, GH);
+        g.lineTo(q - 2.2, GH);
+        g.fill();
+      }
+      for (const [al, st, hh, o] of [[0.14, 3.1, 4.6, 0], [0.22, 2.3, 2.8, 5]]) {
+        g.globalAlpha = al;
+        g.fillStyle = k.wall;
+        g.beginPath();
+        for (let i = -1; i < GW / st + 1; i++) {
+          const z = hh * (0.55 + (((i * 7 + o) % 5) + 5) % 5 / 9), q = i * st;
+          g.moveTo(q - st * 0.7, 11.6);
+          g.quadraticCurveTo(q - 0.2, 11.4, q + st * 0.3, 11.4 - z);
+          g.quadraticCurveTo(q + st * 0.7, 11.4, q + st * 1.3, 11.6);
+          g.moveTo(q, top);
+          g.quadraticCurveTo(q + st * 0.4, top + z * 0.3, q + st * 0.5, top + z * 0.9);
+          g.quadraticCurveTo(q + st * 0.6, top + z * 0.3, q + st, top);
+        }
         g.fill();
       }
       g.globalAlpha = 1;
+      for (let i = 0; i < 14; i++) disc(g, (i * 2.13 + t * 0.12 * (1 + (i % 3))) % GW, 2 + ((i * 37) % 80) / 10 + Math.sin(t * 0.7 + i) * 0.3, 0.05 + (i % 3) * 0.02, "rgba(255,255,255,.5)");
       const f = acc * 60;
       const at = L.ents.map((_, n) => {
         const a = where(L, prev, n), b = where(L, s, n);
@@ -218,10 +242,22 @@ export function create(h: Host): Game {
           g.restore();
         }
         if (e.k !== "solid") return;
-        g.fillStyle = k.wall;
-        g.fillRect(x - 0.01, y, w + 0.02, hh + (y + hh >= GH - 0.01 ? 4 : 0));
+        const deep = hh + (y + hh >= GH - 0.01 ? 4 : 0), rock = g.createLinearGradient(0, y, 0, y + Math.max(2, Math.min(deep, 5)));
+        rock.addColorStop(0, k.lip);
+        rock.addColorStop(0.3, k.wall);
+        rock.addColorStop(1, shade(k.wall, -0.25));
+        g.fillStyle = rock;
+        g.fillRect(x - 0.01, y, w + 0.02, deep);
+        // Same brick pattern on every block, real or not, so it never gives a trap away.
+        g.fillStyle = "rgba(255,255,255,.05)";
+        for (let b = 0; b * 0.7 < deep - 0.7; b++) for (let a = b % 2 ? -0.7 : 0; a < w; a += 1.4) {
+          const l = Math.max(a + 0.06, 0), r = Math.min(a + 1.34, w);
+          if (r > l) g.fillRect(x + l, y + 0.42 + b * 0.7, r - l, 0.58);
+        }
         g.fillStyle = k.lip;
         g.fillRect(x - 0.01, y, w + 0.02, Math.min(0.24, hh * 0.4));
+        g.fillStyle = "rgba(255,255,255,.28)";
+        g.fillRect(x - 0.01, y, w + 0.02, Math.min(0.07, hh * 0.15));
         if (e.r[1] < 0) {
           g.fillStyle = k.lip;
           for (let i = 0; i < 5; i++) g.fillRect(x + 0.3, y + 1 + i * 1.5, w - 0.6, 0.35);

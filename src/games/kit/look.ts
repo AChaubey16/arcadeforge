@@ -12,8 +12,11 @@ export class Glow {
   /** Turned off by itself on devices that had to drop resolution. */
   on = true;
   constructor(private st: Stage, strength = 0.55, radius = 0.5, threshold = 0.95, exposure = 1) {
-    st.r.toneMapping = THREE.ACESFilmicToneMapping;
-    st.r.toneMappingExposure = exposure;
+    // Games with the house look keep its softer curve.
+    if (st.raw) {
+      st.r.toneMapping = THREE.ACESFilmicToneMapping;
+      st.r.toneMappingExposure = exposure;
+    }
     this.comp = new EffectComposer(st.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), strength, radius, threshold);
     this.comp.addPass(new RenderPass(st.scene, st.cam));

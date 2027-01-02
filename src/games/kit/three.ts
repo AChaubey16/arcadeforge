@@ -8,6 +8,8 @@ export type V3 = [number, number, number];
 
 /** Shared world-bend amount; gives the curved-horizon look. */
 const bend = { value: new THREE.Vector2(0, 0) };
+/** Light catching the edges of things, tinted by the horizon. */
+const rim = { value: new THREE.Color(0, 0, 0) };
 
 function bendable<T extends THREE.Material>(m: T, patch?: (s: { vertexShader: string; fragmentShader: string; uniforms: Record<string, THREE.IUniform> }) => void): T {
   m.onBeforeCompile = (s) => {
@@ -19,6 +21,16 @@ function bendable<T extends THREE.Material>(m: T, patch?: (s: { vertexShader: st
       mvPosition.xy -= uBend * bz;
       gl_Position = projectionMatrix * mvPosition;`
     );
+    if ((m as unknown as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+      s.uniforms.uRim = rim;
+      s.fragmentShader = "uniform vec3 uRim;\n" + s.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `float rf = 1. - saturate(dot(normal, normalize(vViewPosition)));
+        float ru = dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+        outgoingLight += uRim * (rf * rf * rf) * (1. - ru * ru) * (.55 + .45 * ru);
+        #include <opaque_fragment>`
+      );
+    }
     patch?.(s);
   };
   return m;
@@ -31,6 +43,10 @@ export interface StageOpts {
   bend?: [number, number];
   sun?: { color?: string; power?: number; dir?: V3; area?: number };
   ambient?: { sky?: string; ground?: string; power?: number };
+  /** The game does its own colour grading and reflections. */
+  raw?: boolean;
+  /** 0 to 1. Left out, bright skies get some and dark ones none. */
+  clouds?: number;
 }
 
 export class Stage {
@@ -44,7 +60,8 @@ export class Stage {
   baseFov: number;
   private dome: THREE.Mesh;
   private dir: THREE.Vector3;
-  private skyU = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } };
+  private skyU = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sc: { value: new THREE.Color() }, cl: { value: 0 }, t: { value: 0 } };
+  private env: THREE.WebGLRenderTarget | null = null;
 
   constructor(h: Host, private o: StageOpts) {
     this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: window.location.hash === "#capture" });
@@ -73,19 +90,72 @@ export class Stage {
         side: THREE.BackSide,
         depthWrite: false,
         uniforms: this.skyU,
-        vertexShader: "varying float vh; void main(){ vh = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-        fragmentShader: "uniform vec3 a; uniform vec3 b; varying float vh; void main(){ gl_FragColor = vec4(mix(b,a,smoothstep(0.,.5,vh)),1.); \n#include <colorspace_fragment>\n }",
+        vertexShader: "varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
+        fragmentShader: `uniform vec3 a; uniform vec3 b; uniform vec3 sun; uniform vec3 sc; uniform float cl; uniform float t; varying vec3 d;
+          float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+          float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y); }
+          void main(){
+            vec3 v=normalize(d); vec3 c=mix(b,a,smoothstep(0.,.5,v.y));
+            float s=max(0.,dot(v,sun));
+            c+=sc*(pow(s,14.)*.22+pow(s,420.)*.9);
+            if(cl>0.&&v.y>.015){
+              vec2 p=v.xz/(v.y+.22)*1.7+t*.006;
+              float n=n2(p)*.55+n2(p*2.3+7.)*.28+n2(p*5.1+3.)*.17;
+              float k=smoothstep(.5,.74,n)*smoothstep(.015,.16,v.y)*cl;
+              c=mix(c,mix(mix(b,a,.25)*.96,vec3(1.)*max(.35,b.g),smoothstep(.5,.8,n)),k*.85);
+            }
+            gl_FragColor=vec4(c,1.);
+            #include <colorspace_fragment>
+          }`,
       })
     );
     this.dome.renderOrder = -10;
     this.setSky(...o.sky);
     this.bits = new Bits3();
     this.scene.add(this.hemi, this.sun, this.sun.target, this.dome, this.bits.mesh);
+    if (!o.raw) this.finish();
+    else rim.value.setRGB(0, 0, 0);
     bend.value.set(...(o.bend ?? [0, 0]));
+  }
+  /** The house look: highlights that roll off instead of burning out, sky-coloured reflections and deeper shade. */
+  private finish() {
+    this.r.toneMapping = THREE.NeutralToneMapping;
+    this.r.toneMappingExposure = 1.04;
+    const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(this.r), ground = new THREE.Color(this.o.ambient?.ground ?? "#8a7f92");
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: { a: this.skyU.a, b: this.skyU.b, g: { value: ground } },
+      vertexShader: "varying float y; void main(){ y=normalize(position).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "uniform vec3 a,b,g; varying float y; void main(){ gl_FragColor=vec4(y>0.?mix(b,a,smoothstep(0.,.6,y)):mix(b*.8,g*.5,smoothstep(0.,.25,-y)),1.); }",
+    }));
+    // A bright window where the sun is, so glossy things get a real highlight.
+    const d = this.dir.clone().normalize().multiplyScalar(30);
+    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshBasicMaterial({ color: new THREE.Color(this.o.sun?.color ?? "#fff3d6").multiplyScalar((this.o.sun?.power ?? 2.6) * 2.2), side: THREE.DoubleSide }));
+    lamp.position.copy(d);
+    lamp.lookAt(0, 0, 0);
+    s.add(sky, lamp);
+    this.env = pm.fromScene(s, 0.03);
+    this.scene.environment = this.env.texture;
+    this.scene.environmentIntensity = 0.5;
+    this.hemi.intensity *= 0.72;
+    this.sun.intensity *= 1.1;
+    pm.dispose();
+    for (const m of [sky, lamp]) {
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+  }
+  get raw() {
+    return !!this.o.raw;
   }
   setSky(top: string, horizon: string) {
     this.skyU.a.value.set(top);
     this.skyU.b.value.set(horizon);
+    const u = this.skyU, c = u.b.value, lum = c.r * 0.3 + c.g * 0.6 + c.b * 0.1;
+    u.cl.value = this.o.raw ? 0 : this.o.clouds ?? (lum > 0.35 ? 0.8 : 0);
+    u.sun.value.copy(this.dir).normalize();
+    u.sc.value.set(this.o.sun?.color ?? "#fff3d6").multiplyScalar(this.o.raw ? 0 : Math.min(1, lum * 1.6));
+    if (!this.o.raw) rim.value.copy(c).multiplyScalar(0.42);
     (this.scene.fog as THREE.Fog).color.set(horizon);
   }
   /** Swap the sky for a painted screen-filling picture, for cameras that look down. */
@@ -113,6 +183,7 @@ export class Stage {
   }
   render(dt: number, how: () => void = () => this.r.render(this.scene, this.cam)) {
     this.bits.update(dt);
+    this.skyU.t.value += dt;
     this.dome.position.copy(this.cam.position);
     const { x, y } = this.cam.position;
     if (this.shake > 0.01) {
@@ -151,6 +222,7 @@ export class Stage {
       if (m.geometry) m.geometry.dispose();
     });
     (this.scene.background as THREE.Texture | null)?.dispose?.();
+    this.env?.dispose();
     this.r.dispose();
     this.r.forceContextLoss();
     this.r.domElement.remove();
