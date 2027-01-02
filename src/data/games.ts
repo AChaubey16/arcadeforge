@@ -943,6 +943,34 @@ export const GAMES: GameItem[] = [
     duo: { how: "One shoots, the other tends goal, and you swap after every shot. The goalie moves sideways and can drop down." },
     search: "ice hockey game online 3d shootout penalty shot goalie nhl style 2 player", skins: [s("maple", "Maple", 0, "#e0323c", "#ffffff"), s("ice", "Ice", 150, "#2f7be0", "#ffffff"), s("pine", "Pine", 400, "#12804a", "#ffd23f"), s("night", "Night", 900, "#1b1a2a", "#ffc933")],
   },
+  {
+    slug: "darts-night", title: "Darts Night", cats: ["3d", "sports", "duo", "skill"], color: "#1c9a55", unit: "opponent", levels: 10,
+    tagline: "Steady hand, treble twenty, game shot.",
+    about: ["Proper pub darts. Hold to steady your hand, let go at the right moment and work your way down to zero.", "Beat Barry, Sheila, Big Ken and the rest of the league in 301 and 501, or play a friend on the same screen."],
+    controls: [{ keys: "Mouse", does: "Aim" }, { keys: "Hold, then let go", does: "Throw" }, { keys: "Arrows + Space", does: "Aim and throw" }],
+    touch: "Press and drag to aim. The ring sits just above your finger. Let go to throw.",
+    tips: ["The ring breathes. Let go when it is smallest and turns green.", "Treble 20 is the thin ring at the top, and worth 60.", "Do not hold for ever. After a few seconds your arm gets tired.", "Leave 32 or 40. Both are an easy double to finish on."],
+    duo: { how: "Take turns with three darts each. First from 301 to exactly zero wins, and the last dart must be a double." },
+    search: "darts game online 501 301 free 2 player 3d pub double out", skins: [s("union", "Union", 0, "#2f6bff", "#ff4d5e"), s("lime", "Lime", 150, "#b8f02a", "#14202a"), s("rose", "Rose", 400, "#ff6ab0", "#ffe14a"), s("gold", "Gold", 900, "#ffc933", "#8a2fd0")],
+  },
+  {
+    slug: "corner-drift", title: "Corner Drift", cats: ["3d", "driving", "skill", "casual"], color: "#ff6a3c", unit: "run",
+    tagline: "One button, a hundred corners, no barriers.",
+    about: ["A road in the sky, a car that loves to slide, and only one thing to do: hold to swing right, let go to swing left.", "The road gets narrower and the car gets faster. Hug the inside of each corner for a growing bonus."],
+    controls: [{ keys: "Hold mouse", does: "Turn right" }, { keys: "Let go", does: "Turn left" }, { keys: "Hold Space", does: "Turn right" }],
+    touch: "Hold anywhere to turn right. Let go to turn left.",
+    tips: ["Turn early. The car keeps sliding for a moment after you steer.", "Short taps keep you straight on a long piece of road.", "Tight corners in a row are worth up to five points each.", "The pink box doubles everything for nine seconds."],
+    search: "drift boss style car drifting game one button drift corner online 3d", skins: [s("ruby", "Ruby", 0, "#ff3b4e", "#ffffff"), s("mint", "Mint", 150, "#2fd6a4", "#ffffff"), s("sunny", "Sunny", 400, "#ffc42e", "#23212e"), s("night", "Night", 900, "#3a2f6a", "#7affd4")],
+  },
+  {
+    slug: "star-tunnel", title: "Star Tunnel", cats: ["3d", "running", "skill"], color: "#4a6bff", unit: "level", levels: 40,
+    tagline: "Run on the floor, the walls and the ceiling. Mind the holes.",
+    about: ["A tunnel drifts through space and half of its tiles are missing. Run along the walls and the whole place turns with you, until the ceiling is your floor.", "Forty levels in square, six-sided and eight-sided tunnels, each with three crystals to pick up on the way."],
+    controls: [{ keys: "← →", does: "Run sideways, up the walls" }, { keys: "Space", does: "Jump, hold for longer" }],
+    touch: "Drag sideways to run along the walls. Tap to jump.",
+    tips: ["No floor ahead? There is probably some on the wall next to you.", "The bright edge marks the last safe tile. Jump there.", "Hold the jump for a long hop, tap for a short one.", "You can steer while you are in the air."],
+    search: "tunnel run game space runner run 3 style gravity walls online 3d jump", skins: [s("nova", "Nova", 0, "#ffffff", "#ff7a2f"), s("comet", "Comet", 150, "#3f8bff", "#ffe14a"), s("moss", "Moss", 400, "#3fcf8a", "#ffffff"), s("royal", "Royal", 900, "#8a4fff", "#ffc933")],
+  },
 ];
 
 export const getGame = (slug: string) => GAMES.find((g) => g.slug === slug);

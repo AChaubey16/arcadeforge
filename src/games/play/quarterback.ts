@@ -318,7 +318,7 @@ export function create(h: Host): Game {
           if (through) go(m, q.x, q.z, 6.6, dt, 6);
           else go(m, m.x0 + Math.sin(t * 3 + m.i * 2) * 0.5, los + 0.3 + Math.min(2.4, tp * 0.8) + Math.sin(t * 5 + m.i) * 0.2, 2.4, dt);
         }
-      } else if (phase === "run") chase(m, dt, 7.05 + lv() * 0.13);
+      } else if (phase === "run") chase(m, dt, 7.05 + lv() * 0.1);
       else if (m.role === "corner") {
         // Follows the man with a delay that shrinks as the league gets tougher.
         const w = of("wr")[m.i], lag = Math.max(0.1, 0.46 - lv() * 0.037), x = w.x - w.vx * lag, z = w.z - w.vz * lag - 0.7;

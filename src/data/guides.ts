@@ -619,6 +619,30 @@ export const GUIDES: Record<string, Guide> = {
     "How do I get three stars?",
     "Win by three goals or more. Two goals ahead gives two stars, and a narrow win still gives one.",
   ],
+  "darts-night": [
+    "Both players start on the same number and count down. Each turn is three darts. The thick parts of the board score their number, the thin middle ring scores three times as much, and the thin outer ring twice as much. The red centre is 50, the green ring around it 25.",
+    "You must land on exactly zero. Score too much and your turn is bust, which puts you back to where the turn began. Against the first three opponents any dart may finish. From the fourth on, the last dart has to be a double or the red bull. When a finish is possible the game shows you one way to do it.",
+    "How do I get three stars?",
+    "Win while your opponent still has 100 or more left. With 40 or more you get two stars. The first five matches are 301, the last five are 501.",
+    "Why did my dart land beside my aim?",
+    "It lands at random somewhere inside the ring. A wide ring means a wild throw, so wait for the ring to shrink.",
+  ],
+  "corner-drift": [
+    "The road only ever goes two ways, and every piece ends in a corner. Your car turns right for as long as you hold and turns left when you let go. Because it drifts, it follows its nose a moment late, so you begin each corner before you reach it.",
+    "Each corner is worth a point. Pass close to the inside edge and it counts as a tight corner. A chain of them raises the value of every corner up to five. One wide corner and the chain is over.",
+    "Does the road ever end?",
+    "No. It is made as you drive. New scenery comes every 24 corners, the road keeps getting narrower until about corner 130, and the speed rises with it.",
+    "How do I drive straight?",
+    "Tap in a quick rhythm. Each tap nudges the nose right, each gap nudges it left, and together they make a straight line.",
+  ],
+  "star-tunnel": [
+    "You always run forward. Move sideways until you reach the next wall and the tunnel turns, so that wall becomes the floor. That gives you a way around any hole: over it, or past it along another side.",
+    "There are three crystals in every level, shown as small diamonds on the bar at the top. Reaching the portal is worth one star, and two or three crystals make it two or three stars. From level six on, the crystals lie a step beside the easiest line.",
+    "Can every level be finished?",
+    "Yes. Each level is built around one path that is always open, and no gap on it is longer than a full jump.",
+    "What changes later on?",
+    "The tunnel has four sides in the first eight levels, six up to level 24 and eight after that. You run a little faster each time and fewer tiles are left.",
+  ],
 };
 
 /** Two paragraphs for each category page. */

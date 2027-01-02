@@ -2,6 +2,9 @@ import type { GameModule } from "./kit/types";
 
 /** Each game is its own chunk, fetched only when its page opens. */
 export const LOADERS: Record<string, () => Promise<GameModule>> = {
+  "star-tunnel": () => import("./play/star-tunnel"),
+  "corner-drift": () => import("./play/corner-drift"),
+  "darts-night": () => import("./play/darts-night"),
   "hockey-breakaway": () => import("./play/hockey-breakaway"),
   "tennis-ace": () => import("./play/tennis-ace"),
   "home-run": () => import("./play/home-run"),
