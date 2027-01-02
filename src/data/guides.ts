@@ -587,6 +587,38 @@ export const GUIDES: Record<string, Guide> = {
     "Is it the same cut every time?",
     "No. The tabs are cut anew and the pieces are shuffled whenever you start, so you can do a picture again.",
   ],
+  "quarterback": [
+    "Each drive starts 55 yards from the end zone. You have four tries to gain ten yards. Get past the yellow line and you have four more. The numbers over your receivers change colour as defenders come and go, and a throw is aimed at where the receiver is heading, not where they are.",
+    "After a catch you run. You always move forward, so steer around defenders, and spin when one is about to grab you. The spin needs a few seconds before it is ready again. Every touchdown is worth seven points.",
+    "How do I win a game?",
+    "Reach the points shown beside your score. That is two touchdowns at first and four in the last three games. You get two drives more than you need, or just one more from the eighth game on. The fewer you waste, the more stars.",
+    "Why was my pass intercepted?",
+    "There was a defender right next to your receiver when the ball came down. A red number is a warning. If nobody is open, a short throw that falls incomplete is better than a long one into a crowd.",
+  ],
+  "home-run": [
+    "A ring closes on the place where the ball will cross the plate. Tap or click that place when the ring is small. Two things count: how close you were to the right moment and how close to the middle of the ball. Get both right and it flies well over 400 feet.",
+    "You get ten pitches against each pitcher. The first two ask for two home runs, the last two ask for seven. One more than you need gives two stars, three more gives all three. From the eighth pitcher on, the ring appears later and you have to read the pitch yourself.",
+    "Why does my hit always go foul?",
+    "Your timing is off. Swing too early and the ball is pulled to the left, too late and it goes to the right. It has to stay between the two white lines to count.",
+    "What do the pitches do?",
+    "A fastball is straight and quick. A changeup is the same but slower. A curveball drops late, a sinker drops a bit less, and a slider moves sideways.",
+  ],
+  "tennis-ace": [
+    "Running is automatic. A ring shrinks around the point where you will meet the ball, and a tap while it is small is a clean hit. You can tap early to be safe, but the shot will be softer and less exact. If you do not tap at all, your player does not swing.",
+    "Scoring is real tennis in a short form: 15, 30, 40, game, with advantage at deuce. The first to win two games takes the match. Win without losing a game for two stars, and lose no more than four points on the way for three.",
+    "How does serving work?",
+    "The ball goes up and you hit it at the top. A good moment gives a fast serve, a bad one may land out. Like in the real game you have a second try after a fault.",
+    "What changes with each opponent?",
+    "They run faster, find the open side more often and make fewer mistakes. Long rallies still tire all of them out.",
+  ],
+  "hockey-breakaway": [
+    "On your turn you skate towards the goal by yourself and only steer. The goalie slides along with you, always a little late. Shoot while they are still moving the wrong way. If you get within a few steps without shooting, the goalie pokes the puck away.",
+    "When the other team shoots you are behind your own goalie. Put the green ring in the way of the puck. Each side has five shots. If it is level after that, it goes on in pairs until one scores and the other does not.",
+    "What makes a shot go in?",
+    "The distance between the puck and the goalie. Low shots are covered by the leg pads, so the gaps are beside the posts, above the shoulders and sometimes right between the legs.",
+    "How do I get three stars?",
+    "Win by three goals or more. Two goals ahead gives two stars, and a narrow win still gives one.",
+  ],
 };
 
 /** Two paragraphs for each category page. */

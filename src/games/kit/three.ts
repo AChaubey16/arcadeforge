@@ -479,6 +479,8 @@ export function carGeo(kind: CarKind, color: string, accent = "#ffffff"): THREE.
 }
 
 export interface Outfit {
+  /** No cap: for people who wear a helmet. */
+  bare?: boolean;
   skin: string;
   hair: string;
   top: string;
@@ -504,8 +506,7 @@ export class Kid {
       bake([
         ball(0.33, o.skin, [0, 0.3, 0], [1, 1.02, 0.96], 18),
         ball(0.36, o.hair, [0, 0.37, 0.05], [1, 0.92, 1], 18),
-        soft(0.56, 0.07, 0.36, 0.03, o.trim, [0, 0.42, -0.32]),
-        cyl(0.35, 0.36, 0.1, 18, o.trim, [0, 0.42, 0.01]),
+        ...(o.bare ? [] : [soft(0.56, 0.07, 0.36, 0.03, o.trim, [0, 0.42, -0.32]), cyl(0.35, 0.36, 0.1, 18, o.trim, [0, 0.42, 0.01])]),
         ball(0.05, "#1a1626", [-0.12, 0.27, -0.3]),
         ball(0.05, "#1a1626", [0.12, 0.27, -0.3]),
         ball(0.045, o.skin, [0, 0.19, -0.33]),
