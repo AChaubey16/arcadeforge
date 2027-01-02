@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE_NAME } from "@/data/games";
 
-export const metadata: Metadata = { title: "Terms", description: `The rules for using ${SITE_NAME}.`, alternates: { canonical: "/terms/" } };
+export const metadata: Metadata = { title: "Terms", description: `The terms for playing on ${SITE_NAME}: what you may do with the games, how coins and looks work, and what we cannot promise.`, alternates: { canonical: "/terms/" } };
 export default function Terms() {
   return (
     <article className="prose">

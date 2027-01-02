@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CatIcon } from "@/components/CatIcon";
 import { Tile } from "@/components/Tile";
 import { CATEGORIES, GAMES, inCategory, wide } from "@/data/games";
+import { CATEGORY_TEXT } from "@/data/guides";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => CATEGORIES.map((c) => ({ cat: c.id }));
@@ -39,6 +40,12 @@ export default async function CategoryPage({ params }: Props) {
           <Tile key={g.slug} game={g} eager />
         ))}
       </div>
+      <section className="prose mt-10">
+        <h2>Which one should you play?</h2>
+        {CATEGORY_TEXT[c.id].map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+      </section>
       <h2 className="mb-4 mt-12 text-3xl">Something else</h2>
       <div className="shelf">
         {GAMES.filter((g) => !list.includes(g)).map((g) => (

@@ -1,4 +1,5 @@
 import { Bits, Canvas2, disc, label, rr, shade, type Ctx } from "../kit/two";
+import { PLACES, Scenery, vignette, type Theme } from "../kit/scenery";
 import { TAU, clamp, ease, pick, rand, seeded, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -115,8 +116,10 @@ interface Fall {
   spin: number;
 }
 
+const LANDS: Theme[] = [PLACES.candy, PLACES.deep, PLACES.beach, PLACES.meadow, PLACES.night];
 export function create(h: Host): Game {
   const cv = new Canvas2(h), bits = new Bits();
+  const place = new Scenery(PLACES.candy, 6);
   let grid: Cell[][] = [], colours = 3, bag = 0, start = 1, total = 1;
   let R = 20, X0 = 0, Y0 = 70, SX = 0, SY = 0, W = 1, H = 1, RH = 34, scroll = 0, scrollTo = 0;
   let cur = 0, nxt = 1, ang = 0, recoil = 0, swapT = 0, t = 0, fly: { x: number; y: number; vx: number; vy: number; v: number } | null = null;
@@ -615,13 +618,14 @@ export function create(h: Host): Game {
     draw(dt) {
       cv.begin(dt);
       const g = cv.g;
-      const hue = [["#5b3df5", "#c04bff", "#ff8fc7"], ["#0f7fd6", "#39c4e8", "#b8f5d8"], ["#e0407e", "#ff8a5c", "#ffd98a"], ["#1b7f7a", "#3fc48a", "#d9f59a"], ["#2b2a7a", "#6a4bd8", "#ff9fb8"]][Math.floor((h.level - 1) / 6) % 5];
-      cv.sky([[0, hue[0]], [0.6, hue[1]], [1, hue[2]]]);
-      // Slow drifting bokeh.
-      for (let i = 0; i < 16; i++) {
-        const s = 26 + ((i * 53) % 70), y = (((i * 197 - t * (9 + (i % 5) * 4)) % (H + 200)) + H + 200) % (H + 200) - 100;
-        disc(g, ((i * 311) % (W + 100)) - 50 + Math.sin(t * 0.4 + i) * 18, y, s, "rgba(255,255,255,.07)");
+      place.set(LANDS[Math.floor((h.level - 1) / 6) % 5]);
+      place.draw(cv, t * 12, t);
+      for (let i = 0; i < 12; i++) {
+        const s = 8 + ((i * 53) % 22), y = (((i * 197 - t * (16 + (i % 5) * 7)) % (H + 200)) + H + 200) % (H + 200) - 100, x = ((i * 311) % (W + 100)) - 50 + Math.sin(t * 0.7 + i) * 16;
+        disc(g, x, y, s, "rgba(255,255,255,.13)");
+        disc(g, x - s * 0.34, y - s * 0.36, s * 0.24, "rgba(255,255,255,.5)");
       }
+      vignette(cv, 0.3);
       const bw = COLS * R * 2, bx = X0;
       rr(g, bx - 9, Y0 - 12, bw + 18, H - Y0 + 60, 22);
       g.fillStyle = "rgba(16,10,50,.34)";

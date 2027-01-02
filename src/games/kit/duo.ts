@@ -90,6 +90,7 @@ export class Seat {
     disc(g, bx + this.x * 30, by + this.y * 30, 21, "#ffffff");
     g.globalAlpha = 0.94;
     for (const [[px, py, r], t, col, on] of [[s.a, la, c, this.a], [s.b, lb, "#ffffff", this.b]] as [number[], string, string, boolean][]) {
+      if (!t) continue;
       disc(g, px, py + 4, r, "rgba(20,16,40,.5)");
       disc(g, px, py + (on ? 3 : 0), r, col);
       label(g, t, px, py + (on ? 3 : 0), r * 0.44, col === "#ffffff" ? "#1a1626" : "#ffffff", "");

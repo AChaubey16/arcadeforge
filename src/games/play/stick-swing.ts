@@ -1,4 +1,5 @@
 import { Bits, Canvas2, disc, label, rr } from "../kit/two";
+import { PLACES, Scenery, type Theme } from "../kit/scenery";
 import { TAU, clamp, ease, lerp, seeded, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -6,12 +7,11 @@ export const music: Track = { bpm: 126, root: 35, mood: "major", chords: [0, 5, 
 export const LEVELS = 20;
 
 const BODY: Record<string, [string, string]> = { inky: ["#1d1a2b", "#ff3b5c"], mint: ["#0e7f6b", "#ffd23f"], sunny: ["#ff7a1a", "#ffffff"], royal: ["#5a2fd0", "#ffc21a"] };
-const SKIES = [
-  ["#ffcf6b", "#ff8f6b", "#e8644f", "#c94a4a"],
-  ["#8fe0ff", "#d5f6ec", "#7cc9c0", "#4fa3a5"],
-  ["#c3b2ff", "#ffd1dc", "#a487e0", "#7a5fc4"],
-  ["#b7ec9a", "#f7ffd6", "#7fc56c", "#4c9c56"],
-];
+const town = (sky: string[], sun: string, far: string, near: string, haze: string, stars = 0): Theme => ({
+  sky: [[0, sky[0]], [0.55, sky[1]], [1, sky[2]]], sun: { x: 0.72, y: 0.34, r: 0.11, c: sun, moon: stars > 0 }, stars, clouds: sky[1],
+  ridges: [{ par: 0.1, base: 0.6, amp: 0.22, color: far, deco: "city", haze }, { par: 0.22, base: 0.76, amp: 0.24, color: near, deco: "city", haze: far }],
+});
+const SKYLINES: Theme[] = [town(["#f2694f", "#ffb36b", "#ffe2a0"], "#fff2c0", "#e88a63", "#b04a52", "#ffc98a"), town(["#1f8fd6", "#8fdcf2", "#e9fbe8"], "#fff7c4", "#7cc0d8", "#3a82a8", "#c9f0f2"), PLACES.dusk, town(["#0b0d30", "#2c3478", "#6a58a8"], "#eef0ff", "#3f478c", "#22285c", "#6a5fae", 130)];
 interface Hook {
   x: number;
   y: number;
@@ -76,6 +76,7 @@ const G = 1500;
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h);
+  const land = new Scenery(SKYLINES[0], 4);
   const bits = new Bits();
   let M = make(1), x = 0, y = 0, vx = 0, vy = 0, on = -1, t = 0, dead = false, done = false, stand = true, camX = 0, camY = 0, zoom = 1, got = 0, spin = 0, spinV = 0, near = -1, start = 0, posing = false;
   let B: Body = { x: 0, y: 300, vx: 0, vy: 0, on: -1, len: 0, t: 0, stand: true, was: false, dead: false, bounced: -1 };
@@ -271,7 +272,6 @@ export function create(h: Host): Game {
     },
     draw(dt) {
       const g = cv.g;
-      const sky = SKIES[Math.floor((h.level - 1) / 5) % 4];
       cv.begin(dt);
       const k = dt || 0.016;
       const far = clamp(Math.hypot(vx, vy) / 1500, 0, 0.16);
@@ -279,22 +279,8 @@ export function create(h: Host): Game {
       camX += (x + clamp(vx * 0.24, -40, 230) + 60 - camX) * ease(6, k);
       camY += (clamp(y, 160, 520) * 0.45 + 200 - camY) * ease(4, k);
       const s = Math.min(cv.h / 760, cv.w / 620) * zoom;
-      cv.sky([[0, sky[0]], [1, sky[1]]]);
-      disc(g, cv.w * 0.74, cv.h * 0.3, cv.h * 0.13, "rgba(255,255,255,.55)");
-      for (const [par, c, hh, w] of [[0.16, sky[2], 0.42, 150], [0.34, sky[3], 0.27, 190]] as [number, string, number, number][]) {
-        g.globalAlpha = par < 0.2 ? 0.5 : 0.72;
-        const off = camX * s * par;
-        for (let i = Math.floor(off / w) - 1; i < (off + cv.w) / w + 1; i++) {
-          const q = ((i * 83) % 97 + 97) % 97;
-          const H = cv.h * hh * (0.6 + q / 120), bx = i * w - off;
-          g.fillStyle = c;
-          rr(g, bx, cv.h - H, w * 0.76, H + 30, 12);
-          g.fill();
-          g.fillStyle = "rgba(255,255,255,.2)";
-          for (let a = 0; a < 3; a++) for (let b = 0; b < H / 40 - 1; b++) if ((a * 7 + b * 5 + q) % 3) g.fillRect(bx + 18 + a * w * 0.22, cv.h - H + 22 + b * 38, w * 0.1, 17);
-        }
-      }
-      g.globalAlpha = 1;
+      land.set(SKYLINES[Math.floor((h.level - 1) / 5) % 4]);
+      land.draw(cv, camX * s, t);
       g.save();
       g.translate(cv.w * 0.4, cv.h / 2);
       g.scale(s, s);

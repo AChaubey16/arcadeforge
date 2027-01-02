@@ -1,4 +1,5 @@
 import { Kid, Stage, THREE, bake, ball, bendable, box, cyl, lite, mat, mesh, pineGeo, rock, rod, soft, tex } from "../kit/three";
+import { Glow } from "../kit/look";
 import { Overlay } from "../kit/hud";
 import { disc, label, rr } from "../kit/two";
 import { TAU, clamp, ease, lerp, rand, seeded, type Game, type Host } from "../kit/types";
@@ -94,6 +95,7 @@ class Long {
 
 export function create(h: Host): Game {
   const st = new Stage(h, { sky: ["#060a18", "#0b1226"], fog: [13, 36], fov: 48, sun: { dir: [-7, 15, -6], area: 17, power: 1.15, color: "#8fb0ff" }, ambient: { sky: "#6f8be0", ground: "#1d2438", power: 1.05 } });
+  const bloom = new Glow(st, 0.55, 0.6, 0.8);
   const ui = new Overlay(h), S = st.scene, cam = st.cam, live = () => h.phase === "play";
   /* trees between you and the camera thin out around you */
   const hole = { value: new THREE.Vector4(0, 0, 1, 0) };
@@ -864,7 +866,7 @@ export function create(h: Host): Game {
       const pr = st.r.getPixelRatio();
       v3.set(x, 0.9, z).project(cam);
       hole.value.set(((v3.x + 1) / 2) * h.w * pr, ((v3.y + 1) / 2) * h.h * pr, Math.min(h.w, h.h) * 0.19 * pr, grab ? 0 : cam.position.distanceTo(me.root.position) - 1.1);
-      st.render(dt);
+      bloom.render(dt);
 
       ui.clear(dt);
       const g = ui.g, W = ui.w, H = ui.h;
@@ -1028,10 +1030,12 @@ export function create(h: Host): Game {
     },
     resize(w, hh, d) {
       st.resize(w, hh, d);
+      bloom.resize(w, hh, d);
       ui.resize(w, hh, d);
     },
     destroy() {
       clear();
+      bloom.destroy();
       st.destroy();
       ui.destroy();
     },

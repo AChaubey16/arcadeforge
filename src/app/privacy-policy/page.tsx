@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { ADS_BUILT, SITE_NAME } from "@/data/games";
 
-export const metadata: Metadata = { title: "Privacy", description: `What ${SITE_NAME} stores and what it does not.`, alternates: { canonical: "/privacy-policy/" } };
+export const metadata: Metadata = { title: "Privacy", description: `What ${SITE_NAME} saves in your browser, what our host processes, how ads and cookies are handled, and the rights you have.`, alternates: { canonical: "/privacy-policy/" } };
 export default function Privacy() {
   return (
     <article className="prose">

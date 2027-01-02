@@ -224,26 +224,19 @@ h2,
   border-radius: 11px;
 }
 .cats-row {
-  display: none;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  padding-bottom: 10px;
 }
-@media (max-width: 1240px) {
-  .top .nav.main {
-    display: none;
-  }
-  .cats-row {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 6px;
-    padding-bottom: 10px;
-  }
-  .cats-row .chip {
-    background: var(--card);
-    height: 36px;
-  }
-  .cats-row .chip[aria-current="page"] {
-    background: var(--ink);
-  }
+.cats-row .chip {
+  background: var(--card);
+  height: 36px;
+  flex: none;
+}
+.cats-row .chip[aria-current="page"] {
+  background: var(--ink);
 }
 @media (max-width: 620px) {
   .top-in {
@@ -321,12 +314,28 @@ h2,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.mosaic .all-cats {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap);
+}
+@media (max-width: 1100px) {
+  .mosaic .all-cats {
+    display: none;
+  }
+}
+@media (min-width: 1101px) {
+  .few-cats {
+    display: none;
+  }
+}
 /* Two columns leave the last group alone, so it becomes a row of three. */
 @media (min-width: 721px) and (max-width: 1100px) {
-  .mosaic > div:last-child {
+  .mosaic > div.last {
     grid-column: span 2;
   }
-  .mosaic > div:last-child > * {
+  .mosaic > div.last > * {
     grid-column: span 1;
     grid-row: auto;
     aspect-ratio: 1;
@@ -405,7 +414,7 @@ h2,
   background: var(--c);
   color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(17px, 1.9vw, 30px);
+  font-size: clamp(16px, 1.75vw, 27px);
   line-height: 1;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 62%, #000);
   transition: transform 0.22s cubic-bezier(0.3, 1.7, 0.5, 1);
@@ -862,5 +871,26 @@ kbd {
   }
   .seats-touch {
     display: block;
+  }
+}
+
+/* Longer guide under a game: two columns when there is room. */
+.guide {
+  max-width: none;
+  display: grid;
+  gap: 8px 56px;
+}
+.guide h2 {
+  margin-top: 0;
+}
+.guide h3 {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 18px 0 4px;
+}
+@media (min-width: 1024px) {
+  .guide {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
 }

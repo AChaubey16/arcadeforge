@@ -1,4 +1,5 @@
 import { Pool, Stage, THREE, bake, bendable, box, light, mat, mesh, paint, tex, gemMat } from "../kit/three";
+import { Glow } from "../kit/look";
 import { clamp, ease, pick, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -35,6 +36,7 @@ interface Gem {
 
 export function create(h: Host): Game {
   const st = new Stage(h, { sky: ["#03141d", "#0f5b57"], fog: [60, 190], fov: 68, sun: { color: "#eafff2", power: 2.2, dir: [8, 26, 4], area: 30 }, ambient: { sky: "#aef5dc", ground: "#0c3b3a", power: 1.5 } });
+  const glow = new Glow(st, 0.6, 0.55, 0.8);
   const grid = tex(256, 256, (g) => {
     g.fillStyle = "#07322f";
     g.fillRect(0, 0, 256, 256);
@@ -315,7 +317,7 @@ export function create(h: Host): Game {
       st.cam.updateProjectionMatrix();
       far.position.copy(st.cam.position);
       st.follow(x, y - 4, -s - 10);
-      st.render(dt);
+      glow.render(dt);
     },
     revive() {
       dead = false;
@@ -336,7 +338,13 @@ export function create(h: Host): Game {
       st.cam.lookAt(x + 0.8, y - 1.6, -s - 9);
       st.r.render(st.scene, st.cam);
     },
-    resize: (w, hh, d) => st.resize(w, hh, d),
-    destroy: () => st.destroy(),
+    resize(w, hh, d) {
+      st.resize(w, hh, d);
+      glow.resize(w, hh, d);
+    },
+    destroy() {
+      glow.destroy();
+      st.destroy();
+    },
   };
 }

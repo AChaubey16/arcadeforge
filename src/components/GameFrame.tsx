@@ -6,7 +6,7 @@ import type { Result, Runner } from "@/games/kit/runner";
 import { COL, NAME } from "@/games/kit/duo";
 import { sound } from "@/games/kit/sound";
 import { LOADERS } from "@/games/registry";
-import { betweenRuns, rewarded } from "@/lib/ads";
+import { adsReady, betweenRuns, rewarded, whenLate } from "@/lib/ads";
 import { K, NONE, NO_STARS, addRecent, read, toggleFav, useStored, write } from "@/lib/store";
 
 type Screen = "loading" | "menu" | "play" | "paused" | "end" | "levels" | "duo" | "broken";
@@ -173,6 +173,7 @@ export function GameFrame({ game }: { game: GameItem }) {
     run.current.pause(on);
     setScreen(on ? "paused" : "play");
   }, []);
+  useEffect(() => whenLate(() => pause(true)), [pause]);
   const menu = useCallback(() => {
     bank();
     if (run.current) {
@@ -370,9 +371,11 @@ export function GameFrame({ game }: { game: GameItem }) {
                         <p>
                           <kbd>{move}</kbd> {game.duo!.keys!.move}
                         </p>
-                        <p>
-                          <kbd>{i ? "L" : "F"}</kbd> {game.duo!.keys!.a}
-                        </p>
+                        {game.duo!.keys!.a && (
+                          <p>
+                            <kbd>{i ? "L" : "F"}</kbd> {game.duo!.keys!.a}
+                          </p>
+                        )}
                         {game.duo!.keys!.b && (
                           <p>
                             <kbd>{i ? "K" : "G"}</kbd> {game.duo!.keys!.b}
@@ -493,7 +496,7 @@ export function GameFrame({ game }: { game: GameItem }) {
                 )}
                 {canRevive && (
                   <button className="btn lime" onClick={revive}>
-                    <Heart size={19} fill="currentColor" /> Keep this run going
+                    <Heart size={19} fill="currentColor" /> {adsReady() ? "Watch an ad to keep going" : "Keep this run going"}
                   </button>
                 )}
                 {end.won && game.levels ? (

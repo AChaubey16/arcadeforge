@@ -1,6 +1,6 @@
 import { THREE, bake, ball, box, lite, mat, mesh, rod, soft, type V3 } from "../kit/three";
 import { clamp, rand, pick, type Game, type Host } from "../kit/types";
-import { Flow, Pawn, SEAT, Table, V, rim, shadeHex, type Beat, type Look, type Script } from "../kit/board";
+import { Flow, Pawn, Table, V, rim, shadeHex, type Beat, type Look, type Script } from "../kit/board";
 import { label, rr } from "../kit/two";
 import { INK } from "../kit/hud";
 import type { Who } from "../kit/duo";

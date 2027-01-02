@@ -43,7 +43,7 @@ export class Canvas2 {
 
 export function rr(g: Ctx, x: number, y: number, w: number, h: number, r: number) {
   g.beginPath();
-  g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+  g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
 }
 export function disc(g: Ctx, x: number, y: number, r: number, fill: string) {
   g.fillStyle = fill;
