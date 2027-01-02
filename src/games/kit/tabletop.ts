@@ -134,6 +134,15 @@ export class Tabletop {
     this.st.cam.setViewOffset(W, H, 0, (y0 + y1) / 2 - (top + H - bottom) / 2, W, H);
     this.place(hi);
   }
+  /** A closer, lower look at one part of the board, for the cover. */
+  close(zoom: number, tilt: number, yaw = 0, x = 0, z = 0, y = 0) {
+    this.o.tilt = tilt;
+    this.st.cam.clearViewOffset();
+    this.look.set(x, y, z);
+    this.dist *= zoom;
+    this.yaw = this.spin * Math.PI + yaw;
+    this.spin += yaw / Math.PI;
+  }
   resize(w: number, h: number, dpr: number) {
     this.st.resize(w, h, dpr);
     // The fit already handles tall screens.

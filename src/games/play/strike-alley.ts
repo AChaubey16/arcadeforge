@@ -516,7 +516,7 @@ export function create(h: Host): Game {
       bx = 0.15;
       by = BR;
       bz = HEAD + 1.5;
-      st.bits.burst(0.3, 0.6, HEAD + 0.4, ["#ffd23f", "#ffffff", "#ff3fa8"], 22, 6, 0.24, 2);
+      st.bits.burst(0.3, 0.6, HEAD + 0.4, ["#ffd23f", "#ffffff", "#ff3fa8"], 30, 6, 0.1, 2);
       st.bits.update(0.12);
       ball.scale.setScalar(1.15);
       camZ = HEAD + 8.5;

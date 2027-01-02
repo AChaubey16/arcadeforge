@@ -608,7 +608,7 @@ export function create(h: Host): Game {
         const x = (i * cv.w) / 5;
         g.fillStyle = ["#ff5a36", "#1f2a6a", "#ffc42e", "#22a36a", "#8a5bff"][i];
         g.fillRect(x, gy - 78 * u, cv.w / 5 + 1, 48 * u);
-        label(g, names[i % 4], x + cv.w / 10, gy - 53 * u, 24 * u, i === 2 ? "#3a2410" : "#ffffff", "");
+        label(g, names[i % 4], x + cv.w / 10, gy - 53 * u, Math.min(24 * u, cv.w * 0.031), i === 2 ? "#3a2410" : "#ffffff", "");
       }
       // Pitch
       const p = g.createLinearGradient(0, gy - 30 * u, 0, cv.h);

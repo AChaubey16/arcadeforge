@@ -99,10 +99,10 @@ export function create(h: Host): Game {
     for (const s of [-1, 1]) parts.push(cyl(0.4, 0.55, last.y + 7, 10, "#ffffff", [last.x + Math.cos(last.yaw) * s * 6, (last.y + 7) / 2, last.z - Math.sin(last.yaw) * s * 6]));
     for (let i = 0; i < 16; i++) for (let k = 0; k < 2; k++) parts.push(box(0.78, 0.78, 0.2, (i + k) % 2 ? "#1f1a2c" : "#ffffff", [0, 0, 0]).rotateY(last.yaw).translate(last.x + Math.cos(last.yaw) * (i - 7.5) * 0.78, last.y + 6 + k * 0.78, last.z - Math.sin(last.yaw) * (i - 7.5) * 0.78));
     world.add(mesh(bake(parts.map(flat)), mat.solid, true, true));
-    puffs = Array.from({ length: 56 }, () => {
+    puffs = Array.from({ length: 90 }, () => {
       const q = rings[Math.floor(r() * n)], a2 = r() * TAU, d = 16 + r() * 60;
-      return [q.x + Math.cos(a2) * d, 10 + r() * 26, q.z + Math.sin(a2) * d, 1 + r() * 2.2];
-    });
+      return [q.x + Math.cos(a2) * d, 10 + r() * 26, q.z + Math.sin(a2) * d, 1 + r() * 2.2] as [number, number, number, number];
+    }).filter(([x, , z, s]) => far(x, z) > 9 + s * 4);
   }
   return {
     reset() {
@@ -330,6 +330,8 @@ export function create(h: Host): Game {
       h.level = 2;
       build();
       const q = rings[1], a = q.yaw;
+      pops.list = [];
+      puffs = puffs.filter(([x, , z]) => Math.hypot(x - q.x, z - q.z) > 34);
       at = 1;
       p = { x: q.x + Math.sin(a) * 9, y: q.y - 0.3, z: q.z + Math.cos(a) * 9 };
       yaw = a + 0.35;

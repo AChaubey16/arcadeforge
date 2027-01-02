@@ -241,8 +241,8 @@ export function create(h: Host): Game {
       turn = 1;
       hover = 5;
       ghost.position.x = px(5);
-      T.st.cam.fov = 25;
-      T.st.cam.updateProjectionMatrix();
+      T.spin = 0;
+      T.close(0.68, 10, 0.42, 0, 0, 3.3);
       this.draw(0);
     },
     resize: (w, hh, d) => T.resize(w, hh, d),

@@ -354,7 +354,8 @@ export function create(h: Host): Game {
       });
       const q = men.find((m) => m.w > 0 && m.i === 28);
       if (q) q.m.position.set(q.p[0] - 0.9, 1.15, q.p[2] - 0.9);
-      T.st.cam.fov = 23;
+      T.spin = 0;
+      T.close(0.56, 42, 0.45, -0.2, 0.2, 0.2);
       last = [];
       this.draw(0);
     },

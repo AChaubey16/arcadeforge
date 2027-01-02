@@ -322,14 +322,16 @@ export function create(h: Host): Game {
     },
     poster() {
       Object.assign(hands[0], { x: 0.5, z: 1.5 });
-      Object.assign(hands[1], { x: -0.9, z: -3.3 });
+      Object.assign(hands[1], { x: -0.9, z: -2.5 });
       px = -0.2;
       pz = -0.2;
       vx = -6;
       vz = -9;
       hop = wordT = 0;
       tail = Array.from({ length: 28 }, (_, i) => [-0.2 + i * 0.035, -0.2 + i * 0.055]);
-      v.fit([[-2.2, 0, 2.3], [2.2, 0, 2.3], [-2.2, 0, -3.8], [2.2, 0, -3.8]], [0.5, 0.95, 1], { top: 0, bottom: 0, side: 0 });
+      v.st.bits.burst(0.15, 0.3, 0.45, ["#ffe27a", "#ffffff", "#ff7a4e"], 26, 4, 0.16, 2);
+      v.st.bits.update(0.1);
+      v.fit([[-1.7, 0, 2], [1.7, 0, 2], [-1.7, 0, -2.9], [1.7, 0, -2.9]], [0.5, 0.95, 1], { top: 0, bottom: 0, side: 0 });
       this.draw(0);
     },
     resize(w, hh, d) {

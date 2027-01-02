@@ -355,7 +355,9 @@ export function create(h: Host): Game {
       c = new Chess("r2q1rk1/ppp2ppp/2npbn2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - -");
       place();
       last = null;
-      T.st.cam.fov = 24;
+      T.spin = 0;
+      men.forEach((m) => m.m.position.set(m.x, m.y, m.z));
+      T.close(0.52, 34, 0.5, 0.3, 0.7, 0.3);
       const q = men.find((m) => m.s === sq("d1"))!;
       q.x = X(sq("g5"));
       q.z = Z(sq("g5"));

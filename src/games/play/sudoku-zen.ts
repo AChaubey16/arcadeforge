@@ -78,7 +78,7 @@ export function create(h: Host): Game {
   let P = puzzle(1), g9: number[] = [], notes: number[] = [], sel = 40, pen = false, hearts = 3, hints = 3, past: { i: number; v: number; n: number }[] = [], t = 0, secs = 0, over = 0, endT = 0, wave: { k: number; t: number }[] = [], flash = 0, u = 40, bx = 0, by = 0, pad: { id: string; x: number; y: number; w: number; h: number }[] = [], pop: number[] = [], pace = 0, wide = true;
   const layout = () => {
     wide = cv.w > cv.h * 1.05;
-    u = Math.floor(wide ? Math.min((cv.h - 72) / 9, (cv.w - 250) / 9) : Math.min((cv.w - 20) / 9, (cv.h - 72 - 186) / 9));
+    u = Math.max(14, Math.floor(wide ? Math.min((cv.h - 72) / 9, (cv.w - 250) / 9) : Math.min((cv.w - 20) / 9, (cv.h - 72 - 186) / 9)));
     bx = Math.round(wide ? (cv.w - u * 9 - Math.min(240, cv.w - u * 9 - 30)) / 2 : (cv.w - u * 9) / 2);
     by = 60 + (wide ? (cv.h - 64 - u * 9) / 2 : 0);
   };
