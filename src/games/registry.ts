@@ -2,6 +2,15 @@ import type { GameModule } from "./kit/types";
 
 /** Each game is its own chunk, fetched only when its page opens. */
 export const LOADERS: Record<string, () => Promise<GameModule>> = {
+  "word-five": () => import("./play/word-five"),
+  "mole-garden": () => import("./play/mole-garden"),
+  "sudoku-zen": () => import("./play/sudoku-zen"),
+  "mahjong-garden": () => import("./play/mahjong-garden"),
+  "last-card": () => import("./play/last-card"),
+  "solitaire": () => import("./play/solitaire"),
+  "four-drop": () => import("./play/four-drop"),
+  "checkers-club": () => import("./play/checkers-club"),
+  "chess-royal": () => import("./play/chess-royal"),
   "midnight-drift": () => import("./play/midnight-drift"),
   "happy-mart": () => import("./play/happy-mart"),
   "carrom-king": () => import("./play/carrom-king"),
