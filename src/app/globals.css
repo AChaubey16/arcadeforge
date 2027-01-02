@@ -224,26 +224,19 @@ h2,
   border-radius: 11px;
 }
 .cats-row {
-  display: none;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  padding-bottom: 10px;
 }
-@media (max-width: 1240px) {
-  .top .nav.main {
-    display: none;
-  }
-  .cats-row {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 6px;
-    padding-bottom: 10px;
-  }
-  .cats-row .chip {
-    background: var(--card);
-    height: 36px;
-  }
-  .cats-row .chip[aria-current="page"] {
-    background: var(--ink);
-  }
+.cats-row .chip {
+  background: var(--card);
+  height: 36px;
+  flex: none;
+}
+.cats-row .chip[aria-current="page"] {
+  background: var(--ink);
 }
 @media (max-width: 620px) {
   .top-in {

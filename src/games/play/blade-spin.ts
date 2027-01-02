@@ -12,7 +12,7 @@ interface Loose { x: number; y: number; vx: number; vy: number; r: number; vr: n
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h), bits = new Bits(), land = new Scenery(PLACES.dusk, 61);
-  let t = 0, stage = 1, left = 7, total = 7, ang = 0, sp = 0, plan: { v: number; d: number }[] = [], pi = 0, pt = 0, stuck: Stuck[] = [], apples: { a: number; on: boolean }[] = [], fly = -1, score = 0, loose: Loose[] = [], R = 90, cx = 0, cy = 0, kL = 90, kick = 0, dead = false, next = 0, combo = 0, flash = 0, intro = 0, auto = 0;
+  let t = 0, stage = 1, left = 7, total = 7, ang = 0, sp = 0, plan: { v: number; d: number }[] = [], pi = 0, pt = 0, stuck: Stuck[] = [], apples: { a: number; on: boolean }[] = [], fly = -1, score = 0, loose: Loose[] = [], R = 90, cx = 0, cy = 0, kL = 90, kick = 0, dead = false, next = 0, flash = 0, intro = 0, auto = 0;
   const boss = () => stage % 5 === 0;
   const layout = () => {
     R = Math.min(cv.w * 0.25, cv.h * 0.19, 135);
@@ -167,7 +167,7 @@ export function create(h: Host): Game {
   return {
     reset() {
       stage = 1;
-      score = t = combo = flash = kick = auto = 0;
+      score = t = flash = kick = auto = 0;
       dead = false;
       loose = [];
       bits.list = [];
@@ -239,7 +239,6 @@ export function create(h: Host): Game {
           stuck.push({ a, kind: 0 });
           kick = 1;
           score++;
-          combo++;
           h.score(score);
           h.stat(`Stage ${stage}`);
           h.sound.thud(0.9);

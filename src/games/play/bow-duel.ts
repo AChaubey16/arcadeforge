@@ -1,5 +1,5 @@
 import { Bits, Canvas2, disc, label, rr, shade, type Ctx } from "../kit/two";
-import { PLACES, Scenery, vignette } from "../kit/scenery";
+import { PLACES, Scenery } from "../kit/scenery";
 import { clamp, ease, rand, type Game, type Host } from "../kit/types";
 import { COL, NAME, other, plates, type Who } from "../kit/duo";
 import type { Track } from "../kit/sound";

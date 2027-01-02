@@ -70,7 +70,8 @@ export function create(h: Host): Game {
     return m;
   });
   st.scene.add(ball, shade, mark);
-  let bx = 0, by = 1, bz = 0, vx = 0, vy = 0, vz = 0, curve = 0, t = 0, pts: [number, number] = [0, 0], server: 0 | 1 = 0, to: 0 | 1 = 1, live = false, wait = 1, bounced = false, rally = 0, heat = 0, land = [0, 0], trail: [number, number, number][] = [], words = "", wordT = 0, done = false, botX = 0, err = 0, foeC = "", toss = 0, smash = 0, combo = 0, prev = [0, 0];
+  let bx = 0, by = 1, bz = 0, vx = 0, vy = 0, vz = 0, curve = 0, t = 0, pts: [number, number] = [0, 0], server: 0 | 1 = 0, to: 0 | 1 = 1, live = false, wait = 1, bounced = false, rally = 0, heat = 0, land = [0, 0], trail: [number, number, number][] = [], words = "", wordT = 0, done = false, botX = 0, err = 0, foeC = "", toss = 0, smash = 0, combo = 0;
+  const prev = [0, 0];
   const turned = () => h.duo && h.w >= h.h, side = (k: 0 | 1) => (k ? -1 : 1);
   function table() {
     drop.forEach((d) => d.dispose());

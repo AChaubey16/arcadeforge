@@ -36,7 +36,7 @@ export function create(h: Host): Game {
   });
   const hands: [Hand, Hand] = [{ x: 0, z: 3.6, vx: 0, vz: 0, m: mallet(COL[0]) }, { x: 0, z: -3.6, vx: 0, vz: 0, m: mallet(COL[1]) }];
   hands.forEach((q) => st.scene.add(q.m));
-  let px = 0, pz = 0, vx = 0, vz = 0, t = 0, wait = 1, goals: [number, number] = [0, 0], tail: [number, number][] = [], spin = 0, last = 0, slow = 0, stuckT = 0, done = false, words = "", wordT = 0, mood = 0, hop = 0;
+  let px = 0, pz = 0, vx = 0, vz = 0, t = 0, wait = 1, goals: [number, number] = [0, 0], tail: [number, number][] = [], spin = 0, last = 0, stuckT = 0, done = false, words = "", wordT = 0, hop = 0;
   const turned = () => h.duo && h.w >= h.h;
   function build() {
     drop.forEach((d) => d.dispose());
@@ -125,7 +125,6 @@ export function create(h: Host): Game {
   }
   function robot(k: 0 | 1, dt: number, lv: number) {
     const s = k ? -1 : 1, q = hands[k], sp = 5 + lv * 0.95, near = pz * s > -0.3, err = Math.sin(t * 1.9 + k * 2) * (1.05 - lv * 0.1);
-    mood -= dt;
     const corner = Math.abs(px) > W - 1 && pz * s > L - 1.5;
     if (near && vz * s < 2.5 && pz * s > 0.1 && !(corner && Math.sin(t * 5) > -0.2)) {
       // Get behind the puck, then hit through it towards the far goal.
@@ -165,7 +164,7 @@ export function create(h: Host): Game {
       skin = h.skin;
       goals = [0, 0];
       done = false;
-      t = wordT = slow = spin = 0;
+      t = wordT = spin = 0;
       hands[0].x = hands[1].x = 0;
       hands[0].z = 3.6;
       hands[1].z = -3.6;

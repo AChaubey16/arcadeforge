@@ -1,6 +1,6 @@
 import { Box, Chain, Circle, Polygon, RevoluteJoint, Vec2, WheelJoint, World, type Body } from "planck";
 import { Bits, Canvas2, disc, label, shade, type Ctx } from "../kit/two";
-import { PLACES, Scenery, vignette, type Theme } from "../kit/scenery";
+import { PLACES, Scenery, type Theme } from "../kit/scenery";
 import { TAU, clamp, ease, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 

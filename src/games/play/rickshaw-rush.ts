@@ -1,7 +1,7 @@
 import { THREE, bake, ball, box, carGeo, cyl, light, mat, mesh, paint, plain, rock, soft, tex, treeGeo, type CarKind } from "../kit/three";
 import { Many, View } from "../kit/view";
 import { Bits, disc, label, rr } from "../kit/two";
-import { INK, Pad, meter } from "../kit/hud";
+import { Pad, meter } from "../kit/hud";
 import { TAU, clamp, ease, pick, rand, seeded, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";
 
@@ -176,7 +176,7 @@ export function create(h: Host): Game {
   }
   const KINDS: [CarKind, string][] = [["sedan", "#f5f5f7"], ["taxi", "#ffc42e"], ["van", "#4fa0e8"], ["suv", "#d8483e"], ["truck", "#ff8a3a"]], packs = KINDS.map(([k, c]) => new Many(st.scene, carGeo(k, c, "#ffffff"), mat.gloss, 14)), cowM = new Many(st.scene, bake([soft(0.8, 0.75, 1.6, 0.28, "#fff8ec", [0, 1, 0]), ball(0.32, "#c98a5a", [0.28, 1.1, 0.2], [0.5, 0.8, 1]), ball(0.28, "#c98a5a", [-0.3, 1.15, -0.3], [0.5, 0.8, 1]), soft(0.42, 0.44, 0.6, 0.16, "#fff8ec", [0, 1.45, -1.02]), soft(0.34, 0.24, 0.2, 0.08, "#ffb8b0", [0, 1.34, -1.34]), ...[-1, 1].flatMap((s) => [box(0.18, 0.72, 0.2, "#f0e4d0", [s * 0.26, 0.36, 0.55]), box(0.18, 0.72, 0.2, "#f0e4d0", [s * 0.26, 0.36, -0.5]), paint(new THREE.ConeGeometry(0.06, 0.34, 6), "#8a6a4a", [s * 0.18, 1.78, -0.96], [0, 0, -s * 0.4]), ball(0.05, "#1a1420", [s * 0.18, 1.52, -1.3])]), paint(new THREE.TorusGeometry(0.3, 0.07, 7, 16), "#ff8a2e", [0, 1.28, -0.74], [0.5, 0, 0])]), mat.solid, 12), person = new Many(st.scene, bake([soft(0.56, 0.9, 0.38, 0.18, "#ffffff", [0, 0.86, 0]), soft(0.6, 0.5, 0.42, 0.14, "#f0e8f5", [0, 0.3, 0]), ball(0.26, "#c98a5a", [0, 1.56, 0], [1, 1, 1], 14), paint(new THREE.SphereGeometry(0.29, 14, 9, 0, TAU, 0, 1.55), "#241820", [0, 1.59, 0.03]), cyl(0.07, 0.07, 0.6, 7, "#c98a5a", [0.36, 1.4, 0], [0, 0, -0.5])]), mat.solid, 8), beam = new Many(st.scene, new THREE.CylinderGeometry(1, 1, 1, 30, 1, true), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }), 8, false), ringM = new Many(st.scene, new THREE.RingGeometry(0.84, 1, 44).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, depthWrite: false }), 8, false), skid = new Many(st.scene, new THREE.PlaneGeometry(0.16, 0.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#2b2b36", transparent: true, opacity: 0.35, depthWrite: false }), 160, false), arrow = mesh(bake([paint(new THREE.ConeGeometry(0.42, 0.9, 4), "#fff", [0, 0, -0.7], [-Math.PI / 2, 0, 0], [1, 1, 0.5]), box(0.28, 0.2, 0.9, "#fff")]), light("#ffe27a"), false);
   st.scene.add(arrow);
-  let x = 0, z = 0, a = 0, vx = 0, vz = 0, t = 0, clock = 60, cars: Auto[] = [], cows: Cow[] = [], riders: Rider[] = [], on: Rider | null = null, fare = 0, trips = 0, streak = 0, marks: { x: number; z: number; a: number }[] = [], markT = 0, bump = 0, near = 0, camX = 0, camZ = 0, smile = 1, off = { x: 0, y: 0, z: 0 }, tilt = 0, msgT = 0, path: [number, number][] = [], pathT = 0, stuck = 0, nearT = 0;
+  let x = 0, z = 0, a = 0, vx = 0, vz = 0, t = 0, clock = 60, cars: Auto[] = [], cows: Cow[] = [], riders: Rider[] = [], on: Rider | null = null, fare = 0, trips = 0, streak = 0, marks: { x: number; z: number; a: number }[] = [], markT = 0, bump = 0, near = 0, camX = 0, camZ = 0, smile = 1, off = { x: 0, y: 0, z: 0 }, tilt = 0, path: [number, number][] = [], pathT = 0, stuck = 0, nearT = 0;
   const wrap = (q: number) => ((((q + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
   function kerb(farFrom?: [number, number], min = 30, max = 999): [number, number, number] {
     for (let n = 0; n < 200; n++) {
@@ -274,7 +274,7 @@ export function create(h: Host): Game {
       x = road(3) - RW * 0.48;
       z = 4;
       a = 0;
-      vx = vz = t = fare = trips = streak = bump = near = tilt = msgT = pathT = stuck = nearT = 0;
+      vx = vz = t = fare = trips = streak = bump = near = tilt = pathT = stuck = nearT = 0;
       clock = 45;
       smile = 1;
       on = null;
@@ -304,7 +304,6 @@ export function create(h: Host): Game {
       bump = Math.max(0, bump - dt);
       near = Math.max(0, near - dt);
       nearT -= dt;
-      msgT -= dt;
       const i = h.input, sp = Math.hypot(vx, vz);
       let mx = 0, mz = 0;
       if (h.auto || h.phase === "ready") {

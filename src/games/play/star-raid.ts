@@ -85,7 +85,7 @@ export function create(h: Host): Game {
   boss.add(bossM);
   st.scene.add(boss);
   const mine = new Many(st.scene, new THREE.CapsuleGeometry(0.1, 0.7, 4, 8).rotateX(Math.PI / 2), bright(2.4), 160, false), theirs = new Many(st.scene, new THREE.SphereGeometry(0.24, 12, 9), bright(2.2), 260, false), gifts = new Many(st.scene, bake([soft(0.75, 0.75, 0.75, 0.2, "#ffffff"), box(0.79, 0.2, 0.79, "#e8ecff")]), mat.gloss, 12), rings = new Many(st.scene, new THREE.RingGeometry(0.86, 1, 46).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }), 24, false);
-  let W = 9, x = 0, z = -3, vx = 0, hp = 4, power = 1, powerT = 0, shield = 0, safe = 0, foes: Foe[] = [], shots: Shot[] = [], bad: Shot[] = [], drops: { k: Gift; x: number; z: number; t: number }[] = [], pulse: { x: number; z: number; r: number; max: number; c: string }[] = [], t = 0, cool = 0, wave = 0, waveT = 0, queue: { at: number; f: () => void }[] = [], score = 0, mult = 1, chain = 0, chainT = 0, dead = 0, grab: { px: number; pz: number; x: number; z: number } | null = null, pitch = 0, big: Foe | null = null, warn = 0, title = "", titleT = 0, aim = 0, aimT = 0;
+  let W = 9, x = 0, z = -3, vx = 0, hp = 4, power = 1, shield = 0, safe = 0, foes: Foe[] = [], shots: Shot[] = [], bad: Shot[] = [], drops: { k: Gift; x: number; z: number; t: number }[] = [], pulse: { x: number; z: number; r: number; max: number; c: string }[] = [], t = 0, cool = 0, wave = 0, waveT = 0, queue: { at: number; f: () => void }[] = [], score = 0, mult = 1, chain = 0, chainT = 0, dead = 0, grab: { px: number; pz: number; x: number; z: number } | null = null, pitch = 0, big: Foe | null = null, warn = 0, title = "", titleT = 0, aim = 0, aimT = 0;
   const foe = (k: Kind | "boss", fx: number, fz: number, o: Partial<Foe> = {}): Foe => {
     const d = k === "boss" ? [110 + wave * 16, 3.1] : KINDS[k], f: Foe = { k, x: fx, z: fz, hp: Math.ceil(d[0] * (1 + Math.max(0, wave - 4) * 0.08)), max: 1, r: d[1], t: 0, seed: rand(0, 9), cool: rand(0.8, 2.4), flash: 0, row: 0, tx: fx, tz: fz, spin: rand(-2, 2), drop: false, ...o };
     f.max = f.hp;
@@ -180,7 +180,7 @@ export function create(h: Host): Game {
       z = -3;
       hp = 4;
       power = h.auto ? 3 : 1;
-      shield = safe = score = chain = chainT = dead = t = cool = wave = powerT = warn = titleT = 0;
+      shield = safe = score = chain = chainT = dead = t = cool = wave = warn = titleT = 0;
       mult = 1;
       foes = [];
       shots = [];
@@ -377,7 +377,6 @@ export function create(h: Host): Game {
       }
       drops = drops.filter((d) => d.z < 6);
       pitch += (clamp(-vx * 0.045, -0.75, 0.75) - pitch) * ease(12, dt);
-      powerT += dt;
     },
     draw(dt) {
       star.start();

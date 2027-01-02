@@ -68,7 +68,7 @@ export function create(h: Host): Game {
     return m;
   });
   st.scene.add(giftG);
-  let cells: number[] = [], tanks: Tank[] = [], shells: Shell[] = [], tracks: { x: number; z: number; a: number }[] = [], gift: { k: Gift; x: number; z: number } | null = null, giftT = 5, t = 0, score = 0, pts: [number, number] = [0, 0], rest = 0, dist: number[] = [], distT = 0, aimStick: { id: number; x: number; y: number; dx: number; dy: number } | null = null, started = 0, fired = 0, slide = false, base = 0, panX = NaN;
+  let cells: number[] = [], tanks: Tank[] = [], shells: Shell[] = [], tracks: { x: number; z: number; a: number }[] = [], gift: { k: Gift; x: number; z: number } | null = null, giftT = 5, t = 0, score = 0, pts: [number, number] = [0, 0], rest = 0, dist: number[] = [], distT = 0, aimStick: { id: number; x: number; y: number; dx: number; dy: number } | null = null, started = 0, slide = false, base = 0, panX = NaN;
   const cell = (x: number, z: number) => (x < 0 || z < 0 || x >= GX || z >= GZ ? 1 : cells[z * GX + x]), at = (x: number, z: number) => cell(Math.floor(x + HX), Math.floor(z + HZ));
   const cx = (i: number) => (i % GX) - HX + 0.5, cz = (i: number) => Math.floor(i / GX) - HZ + 0.5;
   function build(seed: number) {
@@ -201,7 +201,6 @@ export function create(h: Host): Game {
     st.bits.burst(q.x - Math.sin(q.gun) * 0.8, 0.55, q.z - Math.cos(q.gun) * 0.8, ["#ffffff", "#ffd23f", "#c9c2b0"], 6, 2, 0.16, 0.35, 0);
     h.sound.thud(0.7);
     h.sound.noise(0.09, { f: 900, vol: 0.18 });
-    if (q.side === 0) fired++;
   }
   const boom = (x: number, z: number, n: number, c: string) => {
     st.bits.burst(x, 0.5, z, ["#ffffff", "#ffd23f", "#ff6a2e", c, "#4a4038"], n, 5.5, 0.36, 0.9);
@@ -257,7 +256,8 @@ export function create(h: Host): Game {
   }
   function robot(q: Tank, foe: Tank, dt: number, smart = false) {
     const k = KINDS[q.kind] ?? ["", 3, 3.1, 7, 0.4, 8.6, 2], clear = see(q, foe), dx = foe.x - q.x, dz = foe.z - q.z, d = Math.hypot(dx, dz), lead = smart || q.kind >= 2 ? (d / k[5]) * 0.6 : 0;
-    let want = Math.atan2(-dx, -dz), turn = k[3];
+    const turn = k[3];
+    let want = Math.atan2(-dx, -dz);
     if (clear) want = Math.atan2(-(dx - Math.sin(foe.a) * foe.sp * lead), -(dz - Math.cos(foe.a) * foe.sp * lead));
     else if (k[2]) want = q.a;
     let e = want - q.gun;
@@ -290,7 +290,7 @@ export function create(h: Host): Game {
   return {
     reset() {
       pts = [0, 0];
-      score = t = fired = 0;
+      score = t = 0;
       pad.reset();
       aimStick = null;
       seats.forEach((s) => s.reset());

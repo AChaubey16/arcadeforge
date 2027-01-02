@@ -1,7 +1,7 @@
 import { Stage, THREE, mat, mesh, soft, bake, box, ball } from "../kit/three";
 import { Glow } from "../kit/look";
 import { Buttons, INK, Overlay } from "../kit/hud";
-import { disc, label, rr } from "../kit/two";
+import { label, rr } from "../kit/two";
 import { Walker } from "../kit/walker";
 import { TAU, clamp, ease, lerp, pick, rand, type Game, type Host } from "../kit/types";
 import type { Track } from "../kit/sound";

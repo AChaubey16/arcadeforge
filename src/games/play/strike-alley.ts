@@ -195,7 +195,7 @@ export function create(h: Host): Game {
     st.scene.add(m);
     return { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, tilt: 0, dir: 0, w: 0, down: false, gone: false, m, i };
   });
-  let phase: "aim" | "roll" | "count" | "sweep" | "done" = "aim", who: 0 | 1 = 0, rolls: [number[], number[]] = [[], []], bx = 0, bz = 1.6, by = 0, vx = 0, vz = 0, spin = 0, gut = false, t = 0, timer = 0, up = 10, aim = 0, power = 0.8, drag = false, hook = 0, path: [number, number][] = [], skin = "", camZ = 8, words = "", wordT = 0, think = 0, plan = { x: 0, a: 0, s: 0 }, fresh = true, endT = 0, hitN = 0;
+  let phase: "aim" | "roll" | "count" | "sweep" | "done" = "aim", who: 0 | 1 = 0, rolls: [number[], number[]] = [[], []], bx = 0, bz = 1.6, by = 0, vx = 0, vz = 0, spin = 0, gut = false, t = 0, timer = 0, aim = 0, power = 0.8, drag = false, hook = 0, path: [number, number][] = [], skin = "", camZ = 8, words = "", wordT = 0, think = 0, plan = { x: 0, a: 0, s: 0 }, fresh = true, endT = 0;
   const vs = () => (h.duo ? NAME : ["You", FOES[Math.min(FOES.length, h.level) - 1][0]]) as [string, string];
   const human = () => !h.auto && (h.duo || who === 0);
   function rack(all: boolean) {
@@ -206,7 +206,6 @@ export function create(h: Host): Game {
         Object.assign(p, { x, z, y: all ? 2.6 : 0, vx: 0, vz: 0, vy: 0, tilt: 0, w: 0, down: false, gone: false });
       } else p.gone = true;
     });
-    up = pins.filter((p) => !p.down).length;
   }
   function ready() {
     phase = "aim";
@@ -217,7 +216,6 @@ export function create(h: Host): Game {
     gut = false;
     drag = false;
     path = [];
-    hitN = 0;
     think = 0.9;
     const stand = pins.filter((p) => !p.down), sk = h.auto ? 0.9 : h.duo ? 0.5 : FOES[Math.min(FOES.length, h.level) - 1][1], e = (1 - sk) * 0.06 + 0.006;
     if (stand.length) {
@@ -242,7 +240,6 @@ export function create(h: Host): Game {
     if (s < 0.5) return;
     if (!p.down) {
       p.down = true;
-      hitN++;
       p.dir = Math.atan2(ix, iz);
       h.sound.tone(700 + Math.random() * 500, 0.05, { type: "triangle", vol: 0.2, to: 300 });
       h.sound.noise(0.05, { f: 1700 + Math.random() * 900, vol: 0.25 });

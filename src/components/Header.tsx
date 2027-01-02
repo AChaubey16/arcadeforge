@@ -101,9 +101,6 @@ export function Header() {
             <Blob />
             {SITE_NAME}
           </Link>
-          <nav className="nav main" aria-label="Categories">
-            {cats}
-          </nav>
           <SearchBox />
           <span className="wallet" title="Coins you have collected. Spend them on looks inside each game.">
             <i className="coin" />

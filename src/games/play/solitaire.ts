@@ -93,7 +93,7 @@ export function winnable(n: number): { seed: number; log: Step[] } {
 interface Look { x: number; y: number; tx: number; ty: number; flip: number; up: boolean; z: number; wait: number; vx: number; vy: number; rot: number }
 export function create(h: Host): Game {
   const cv = new Canvas2(h), bits = new Bits(), deck = new Deck();
-  let d = deal(1), look: Look[] = [], cw = 60, x0 = 0, gap = 8, top = 64, t = 0, moves = 0, secs = 0, past: Deal[] = [], drag: { m: Step; cs: number[]; dx: number; dy: number; moved: boolean } | null = null, hint: Step | null = null, hintT = 0, script: Step[] = [], si = 0, pace = 0, done = false, party = 0, fly: number[] = [], finishing = false, hit: { id: string; x: number; y: number; w: number; h: number }[] = [], order = 0, used = 0;
+  let d = deal(1), look: Look[] = [], cw = 60, x0 = 0, gap = 8, top = 64, t = 0, moves = 0, past: Deal[] = [], drag: { m: Step; cs: number[]; dx: number; dy: number; moved: boolean } | null = null, hint: Step | null = null, hintT = 0, script: Step[] = [], si = 0, pace = 0, done = false, party = 0, fly: number[] = [], finishing = false, hit: { id: string; x: number; y: number; w: number; h: number }[] = [], order = 0, used = 0;
   const colX = (i: number) => x0 + i * (cw + gap) + cw / 2, ch = () => cw * 1.42, topY = () => top + ch() / 2, colY = () => top + ch() + Math.max(12, cw * 0.2);
   function layout() {
     gap = clamp(cv.w * 0.012, 4, 16);
@@ -197,7 +197,7 @@ export function create(h: Host): Game {
       look = Array.from({ length: 52 }, () => ({ x: cv.w / 2, y: cv.h + 200, tx: 0, ty: 0, flip: 0, up: false, z: 0, wait: 0, vx: 0, vy: 0, rot: 0 }));
       deck.back = h.skin;
       past = [];
-      moves = secs = party = t = order = used = 0;
+      moves = party = t = order = used = 0;
       done = finishing = false;
       drag = hint = null;
       bits.list = [];
@@ -258,7 +258,6 @@ export function create(h: Host): Game {
         } else if (si < script.length) doStep(script[si++]);
         return;
       }
-      secs += dt;
       if (hintT > 0 && (hintT -= dt) <= 0) hint = null;
       const i = h.input;
       if (i.pressed) {

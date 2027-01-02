@@ -370,9 +370,11 @@ export function GameFrame({ game }: { game: GameItem }) {
                         <p>
                           <kbd>{move}</kbd> {game.duo!.keys!.move}
                         </p>
-                        <p>
-                          <kbd>{i ? "L" : "F"}</kbd> {game.duo!.keys!.a}
-                        </p>
+                        {game.duo!.keys!.a && (
+                          <p>
+                            <kbd>{i ? "L" : "F"}</kbd> {game.duo!.keys!.a}
+                          </p>
+                        )}
                         {game.duo!.keys!.b && (
                           <p>
                             <kbd>{i ? "K" : "G"}</kbd> {game.duo!.keys!.b}

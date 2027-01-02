@@ -31,7 +31,7 @@ export function create(h: Host): Game {
   st.scene.add(plane);
   const arrow = mesh(bake([paint(new THREE.ConeGeometry(0.28, 0.6, 4), "#ffffff", [0, 0, -0.5], [-Math.PI / 2, 0, 0]), box(0.16, 0.16, 0.6, "#ffffff")]), light("#ffe27a"), false);
   st.scene.add(arrow);
-  let body: THREE.Mesh | null = null, skin = "", rings: Ring[] = [], isles: Isle[] = [], bals: Bal[] = [], puffs: [number, number, number, number][] = [], p = { x: 0, y: 9, z: 0 }, yaw = 0, pitch = 0, roll = 0, sp = 17, boost = 0, t = 0, clock = 30, at = 0, tail: [number, number, number][] = [], tailT = 0, ended = 0, won = false, combo = 0, bump = 0, score = 0, cx = 0, cy = 11, cz = 9, pace = 0, missed = 0, spare = 0;
+  let body: THREE.Mesh | null = null, skin = "", rings: Ring[] = [], isles: Isle[] = [], bals: Bal[] = [], puffs: [number, number, number, number][] = [], p = { x: 0, y: 9, z: 0 }, yaw = 0, pitch = 0, roll = 0, sp = 17, boost = 0, t = 0, clock = 30, at = 0, tail: [number, number, number][] = [], tailT = 0, ended = 0, won = false, combo = 0, bump = 0, score = 0, cx = 0, cy = 11, cz = 9, missed = 0, spare = 0;
   function dress() {
     if (body) {
       plane.remove(body);
@@ -110,7 +110,7 @@ export function create(h: Host): Game {
       skin = h.skin;
       build();
       p = { x: 0, y: 9, z: 0 };
-      yaw = pitch = roll = boost = t = at = tailT = ended = combo = bump = score = pace = missed = spare = 0;
+      yaw = pitch = roll = boost = t = at = tailT = ended = combo = bump = score = missed = spare = 0;
       won = false;
       sp = 17;
       clock = 14;
@@ -211,7 +211,6 @@ export function create(h: Host): Game {
         if (a <= 0 && b > 0) {
           const k = -a / (b - a || 1), hx = lerp(ox, p.x, k) - next.x, hy = lerp(oy, p.y, k) - next.y, hz = lerp(oz, p.z, k) - next.z, d = Math.hypot(hx, hy, hz);
           at++;
-          pace = 0;
           if (d < next.r + 0.5) {
             next.pop = 1;
             combo++;

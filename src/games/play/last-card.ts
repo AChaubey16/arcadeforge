@@ -16,7 +16,7 @@ const points = (v: number) => (v < 10 ? v : v < 13 ? 20 : 50);
 
 export function create(h: Host): Game {
   const cv = new Canvas2(h), bits = new Bits();
-  let deck: Card[] = [], pile: Card[] = [], hands: Card[][] = [], n = 4, turn = 0, dir = 1, color = 0, t = 0, wait = 0, choose: Card | null = null, over = -1, called: boolean[] = [], clock = 0, names: string[][] = [], drew: Card | null = null, W = 80, spinner = 0, cover = false, say: { who: number; s: string; t: number }[] = [], ended = false, slow = 0, hit: { id: string; x: number; y: number; w: number; h: number }[] = [], plays = 0, swirl = 0, hoverI = -1, fan = 0, risk = -1, shuffled = false;
+  let deck: Card[] = [], pile: Card[] = [], hands: Card[][] = [], n = 4, turn = 0, dir = 1, color = 0, t = 0, wait = 0, choose: Card | null = null, over = -1, called: boolean[] = [], clock = 0, names: string[][] = [], drew: Card | null = null, W = 80, spinner = 0, cover = false, say: { who: number; s: string; t: number }[] = [], ended = false, slow = 0, hit: { id: string; x: number; y: number; w: number; h: number }[] = [], swirl = 0, hoverI = -1, fan = 0, risk = -1, shuffled = false;
   const sprites = new Map<string, HTMLCanvasElement>();
   const midY = () => Math.max(cv.h * 0.44, 62 + W * 1.62);
   const me = () => (h.duo ? turn : 0);
@@ -220,7 +220,6 @@ export function create(h: Host): Game {
     pile.push(c);
     c.paint = paint;
     color = c.c === WILD ? paint : c.c;
-    plays++;
     swirl = 1;
     h.sound.tone(300 + Math.min(c.v, 9) * 30, 0.09, { type: "triangle", vol: 0.25, to: 180 });
     h.sound.noise(0.05, { f: 2600, vol: 0.2 });
@@ -318,7 +317,7 @@ export function create(h: Host): Game {
       choose = drew = null;
       cover = h.duo;
       ended = false;
-      plays = t = clock = 0;
+      t = clock = 0;
       wait = 1;
       say = [];
       bits.list = [];

@@ -15,7 +15,7 @@ interface Gang { z: number; n: number; x: number; fight: boolean; start: number 
 interface Trap { k: "saw" | "spikes" | "mill" | "hole"; x: number; z: number; w: number; sp: number; p: number }
 interface Man { x: number; z: number; y: number; vy: number; p: number; out: boolean }
 const TEAM: Record<string, [string, string]> = { blue: ["#2f8bff", "#1c5fc4"], lime: ["#5fc83a", "#3a9a22"], pink: ["#ff5fa8", "#d03a84"], gold: ["#ffb81c", "#d8901a"] }, RED = "#ff4a4e";
-const use = (n: number, [o, k]: Op) => Math.max(0, o === "+" ? n + k : o === "-" ? n - k : o === "x" ? n * k : Math.ceil(n / k));
+const apply = (n: number, [o, k]: Op) => Math.max(0, o === "+" ? n + k : o === "-" ? n - k : o === "x" ? n * k : Math.ceil(n / k));
 const say = ([o, k]: Op) => `${o === "/" ? "÷" : o === "x" ? "x" : o === "-" ? "−" : "+"}${k}`;
 const good = ([o]: Op) => o === "+" || o === "x";
 
@@ -38,7 +38,7 @@ export function create(h: Host): Game {
   });
   roadT.wrapS = roadT.wrapT = THREE.RepeatWrapping;
   drop.push(roadT);
-  let gates: Gate[] = [], gangs: Gang[] = [], traps: Trap[] = [], coins: { x: number; z: number; got: boolean }[] = [], men: Man[] = [], n = 1, x = 0, z = 0, t = 0, end = -100, mode: "run" | "fight" | "siege" | "done" = "run", gateM: { m: THREE.Group; g: Gate; tex: THREE.CanvasTexture[] }[] = [], trapM: { m: THREE.Object3D; q: Trap }[] = [], shown = 1, foe: Gang | null = null, tick = 0, boss = 0, bossMax = 0, tower = 0, got = 0, grab = { x: 0, at: 0 }, done = 0, bump = 0, best = 0, dist = 0, camK = 0, pinch = 1, wallM: THREE.Group | null = null;
+  let gates: Gate[] = [], gangs: Gang[] = [], traps: Trap[] = [], coins: { x: number; z: number; got: boolean }[] = [], men: Man[] = [], n = 1, x = 0, z = 0, t = 0, end = -100, mode: "run" | "fight" | "siege" | "done" = "run", gateM: { m: THREE.Group; g: Gate; tex: THREE.CanvasTexture[] }[] = [], trapM: { m: THREE.Object3D; q: Trap }[] = [], shown = 1, foe: Gang | null = null, tick = 0, boss = 0, bossMax = 0, got = 0, grab = { x: 0, at: 0 }, done = 0, bump = 0, best = 0, camK = 0, pinch = 1, wallM: THREE.Group | null = null;
   const sign = (o: Op) => {
     const c = tex(256, 192, (g) => {
       const ok = good(o), b = g.createLinearGradient(0, 0, 0, 192);
@@ -73,10 +73,10 @@ export function create(h: Host): Game {
       if (kind === 0 || i < 2) {
         const plus = (): Op => ["+", 5 + Math.floor(r() * 5 + most * (0.35 + r() * 0.5))], times = (): Op => ["x", most > 90 ? 2 : r() < 0.3 ? 3 : 2], minus = (): Op => (r() < 0.5 ? ["-", 4 + Math.floor(r() * most * 0.4)] : ["/", 2]);
         let a = r() < 0.5 ? plus() : times(), b = hard && r() < 0.5 ? minus() : r() < 0.5 ? plus() : times();
-        if (use(most, a) === use(most, b)) b = ["+", 3];
+        if (apply(most, a) === apply(most, b)) b = ["+", 3];
         if (r() < 0.5) [a, b] = [b, a];
         gates.push({ z: d, a, b, done: 0, pick: -1, grow: false });
-        most = Math.min(420, Math.max(use(most, a), use(most, b)));
+        most = Math.min(420, Math.max(apply(most, a), apply(most, b)));
         d -= 13;
       } else {
         // Something to dodge, then sometimes a red crowd that a good run can beat.
@@ -190,19 +190,18 @@ export function create(h: Host): Game {
   function steerBot() {
     const g = gates.find((q) => !q.done && q.z < z + 0.5), tr = traps.filter((q) => q.z < z + 1 && q.z > z - 9)[0];
     if (tr && (!g || tr.z > g.z)) return tr.k === "saw" ? (Math.sin((t + (z - tr.z) / SP) * tr.sp + tr.p) > 0 ? -1 : 1) * HW * 0.7 : -Math.sign(tr.x) * HW * 0.56;
-    return g ? (use(n, g.a) >= use(n, g.b) ? -1 : 1) * HW * 0.5 : 0;
+    return g ? (apply(n, g.a) >= apply(n, g.b) ? -1 : 1) * HW * 0.5 : 0;
   }
   return {
     reset() {
       build();
       n = 1;
-      x = z = t = tick = got = done = bump = dist = camK = 0;
+      x = z = t = tick = got = done = bump = camK = 0;
       shown = best = 1;
       men = [];
       size(1);
       mode = "run";
       foe = null;
-      tower = bossMax;
       pops.list = [];
       grab = { x: 0, at: 0 };
       h.score(0);
@@ -230,7 +229,7 @@ export function create(h: Host): Game {
         for (const g of gates) if (!g.done && z < g.z) {
           g.done = 1;
           g.pick = x < 0 ? 0 : 1;
-          const o = g.pick ? g.b : g.a, k = Math.min(999, use(n, o));
+          const o = g.pick ? g.b : g.a, k = Math.min(999, apply(n, o));
           if (good(o)) {
             h.sound.coin(Math.min(12, 3 + gates.indexOf(g)));
             st.bits.burst(x, 1, z, ["#7fd0ff", "#ffffff", TEAM[h.skin]?.[0] ?? "#2f8bff"], 24, 5, 0.22, 0.7);
