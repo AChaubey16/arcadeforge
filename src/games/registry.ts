@@ -2,6 +2,14 @@ import type { GameModule } from "./kit/types";
 
 /** Each game is its own chunk, fetched only when its page opens. */
 export const LOADERS: Record<string, () => Promise<GameModule>> = {
+  "deep-hook": () => import("./play/deep-hook"),
+  "cloud-hop": () => import("./play/cloud-hop"),
+  "brick-burst": () => import("./play/brick-burst"),
+  "blade-spin": () => import("./play/blade-spin"),
+  "parking-jam": () => import("./play/parking-jam"),
+  "sky-stack": () => import("./play/sky-stack"),
+  "cube-merge": () => import("./play/cube-merge"),
+  "sugar-swap": () => import("./play/sugar-swap"),
   "word-five": () => import("./play/word-five"),
   "mole-garden": () => import("./play/mole-garden"),
   "sudoku-zen": () => import("./play/sudoku-zen"),
