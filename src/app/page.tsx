@@ -15,9 +15,9 @@ function CatTile({ id }: { id: CategoryId }) {
 }
 
 /** One big tile and two small ones. Stacks of these always fill the grid exactly. */
-function Trio({ games: [big, a, b], flip, eager }: { games: GameItem[]; flip?: boolean; eager?: boolean }) {
+function Trio({ games: [big, a, b], flip, eager, last }: { games: GameItem[]; flip?: boolean; eager?: boolean; last?: boolean }) {
   return (
-    <div className={flip ? "flip" : ""}>
+    <div className={`${flip ? "flip" : ""} ${last ? "last" : ""}`}>
       <Tile game={big} className="s2" eager={eager} />
       {/* When the games run out, a category fills the gap. */}
       {a ? <Tile game={a} className="s1" eager={eager} /> : <CatTile id="sports" />}
@@ -41,11 +41,17 @@ export default function HomePage() {
           ))}
         </div>
         {Array.from({ length: Math.ceil(rest.length / 3) }, (_, i) => (
-          <Trio key={i} games={rest.slice(i * 3, i * 3 + 3)} flip={i % 3 === 1 || i === 2} eager={i < 7} />
+          <Trio key={i} games={rest.slice(i * 3, i * 3 + 3)} flip={i % 3 === 1 || i === 2} eager={i < 7} last={i * 3 + 3 >= rest.length} />
         ))}
+        {/* On a wide screen the last row has room for every category. */}
+        <nav className="all-cats" aria-label="Browse by type">
+          {CATEGORIES.map((c) => (
+            <CatTile key={c.id} id={c.id} />
+          ))}
+        </nav>
       </div>
       <Mine />
-      <nav className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4" aria-label="Browse by type">
+      <nav className="few-cats mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4" aria-label="Browse by type">
         {CATEGORIES.map((c) => (
           <Link key={c.id} href={`/c/${c.id}/`} className="cat-row" style={{ "--c": c.color } as React.CSSProperties}>
             <CatIcon id={c.id} size={26} />

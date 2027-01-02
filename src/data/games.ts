@@ -327,7 +327,7 @@ export const GAMES: GameItem[] = [
     controls: [{ keys: "Mouse / WASD", does: "Steer" }],
     touch: "Slide your thumb anywhere to steer.",
     tips: ["Small loops are safe. Big loops win.", "See a long line? Cut it.", "At home nothing can hurt you."],
-    duo: { how: "Two minutes. Most land wins, or cut the other one off.", keys: { move: "Steer" }, touch: "On a phone, each of you steers on your own half of the screen." },
+    duo: { how: "Two minutes, most land wins. Get cut off and you lose yours and start again.", keys: { move: "Steer" }, touch: "On a phone, each of you steers on your own half of the screen." },
     search: "paper io territory land io capture splix area", skins: [s("coral", "Coral", 0, "#ff5a4e", "#ffd23f"), s("mint", "Mint", 100, "#1fc89a", "#ffd9e8"), s("grape", "Grape", 250, "#9a5bff", "#2b2440"), s("sun", "Sun", 600, "#ffb81c", "#ff4a6e")],
   },
   {

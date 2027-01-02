@@ -374,6 +374,8 @@ export function create(h: Host): Game {
     resize(w, hh, d) {
       v.resize(w, hh, d);
       const X = W + 0.3, tall = hh > w;
+      // From the side, the light comes over the players' shoulder so the table does not glare.
+      v.st.sun.position.set(turned() ? 9 : -10, 28, turned() ? 5 : 12);
       if (h.duo) v.fit([[-X, 0, -5.7], [X, 0, -5.7], [-X, 0, 5.7], [X, 0, 5.7]], turned() ? [1, 1.9, 0] : [0, 4, 1], { top: 100, bottom: 12, side: 8 });
       else v.fit([[-X, 0, -L], [X, 0, -L], [-X, 0, 5.3], [X, 0, 5.3], [0, 1.9, -6]], tall ? [0, 0.95, 1] : [0, 0.62, 1], { top: 100, bottom: 30, side: 10 });
     },

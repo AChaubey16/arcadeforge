@@ -337,6 +337,8 @@ export function create(h: Host): Game {
     resize(w, hh, d) {
       v.resize(w, hh, d);
       const X = W + 0.5, Z = L + 0.5, tall = hh > w;
+      // From the side, the light comes over the players' shoulder so the ice does not glare.
+      v.st.sun.position.set(turned() ? 10 : -10, 32, turned() ? 4 : 10);
       v.fit([[-X, 0, -Z], [X, 0, -Z], [-X, 0, Z], [X, 0, Z]], turned() ? [1, 2.6, 0] : h.duo ? [0, 6, 1] : tall ? [0, 1.9, 1] : [0, 1.15, 1], { top: 100, bottom: 12, side: 8 });
     },
     destroy() {

@@ -24,7 +24,8 @@ export function create(h: Host): Game {
   foam.position.y = -1.56;
   st.scene.add(sea, isle, foam);
   const grid = new Many(st.scene, box(0.94, 0.04, 0.94, "#ffffff", [0, -0.05, 0]), mat.solid, N * N, false, true), turf = new Many(st.scene, bake([box(1, 0.42, 1, "#ffffff", [0, 0.16, 0])]), mat.solid, 3200, true, true), line = new Many(st.scene, soft(1, 0.16, 1, 0.05, "#ffffff", [0, 0.05, 0]), light("#ffffff"), 900, false);
-  let own = new Int8Array(N * N), lay = new Int8Array(N * N), men: Man[] = [], t = 0, clock = 0, flash = new Map<number, number>(), seen: [number, number] = [0, 0], camX = 0, camZ = 0, top: Man[] = [], topT = 0, ended = 0, last = 0, far = 1, off = { x: 0, y: 0, z: 0 }, land = 0;
+  let room: [number, number] = [17, 9.5];
+  let own = new Int8Array(N * N), lay = new Int8Array(N * N), men: Man[] = [], t = 0, clock = 0, flash = new Map<number, number>(), seen: [number, number] = [0, 0], camX = 0, camZ = 0, top: Man[] = [], topT = 0, ended = 0, far = 1, off = { x: 0, y: 0, z: 0 }, land = 0;
   const at = (x: number, z: number) => (x < 0 || z < 0 || x >= N || z >= N ? -1 : own[z * N + x]), cell = (q: number) => Math.floor(q + C);
   for (let i = 0; i < N * N; i++) if (Math.hypot((i % N) - C + 0.5, Math.floor(i / N) - C + 0.5) <= R) land++;
   /** A round little driver with a scarf; the hat tells people apart. */
@@ -130,8 +131,8 @@ export function create(h: Host): Game {
     if (!m.bot) {
       st.shake = 0.5;
       h.sound.boom();
-      ended = 1.2;
-      last = m.id;
+      // With two players the clock decides: you lose your land, then start again.
+      if (!h.duo) ended = 1.2;
     } else if (Math.hypot(m.x - camX, m.z - camZ) < 16) h.sound.pop(1);
   }
   function steer(m: Man, dt: number) {
@@ -232,7 +233,7 @@ export function create(h: Host): Game {
       HUES.filter((c) => !h.duo || c !== "#2f8bff").slice(0, n).forEach((c, i) => men.push(make(men.length + 1, names[i], c, (i + 1) % 4, true)));
       men.forEach((m) => (m.dead = true));
       men.forEach(spawn);
-      t = topT = ended = last = 0;
+      t = topT = ended = 0;
       seen = [0, 0];
       clock = h.duo ? 120 : 0;
       pad.reset();
@@ -254,14 +255,14 @@ export function create(h: Host): Game {
         if ((ended -= dt) <= 0) {
           ended = -1;
           if (h.duo) {
-            const [a, b] = men, w = last ? 2 - last : a.cells > b.cells ? 0 : a.cells < b.cells ? 1 : -1;
-            return h.duel(w as 0 | 1 | -1, last ? `${NAME[last - 1]} was cut off` : `${pc(a).toFixed(1)}% to ${pc(b).toFixed(1)}%`);
+            const [a, b] = men, w = a.cells > b.cells ? 0 : a.cells < b.cells ? 1 : -1;
+            return h.duel(w as 0 | 1 | -1, `${pc(a).toFixed(1)}% to ${pc(b).toFixed(1)}%`);
           }
           return h.over(`You held ${(seen[0] / 100).toFixed(1)}% of the island`);
         }
       }
       if (ended < 0) return;
-      if (h.duo && !last && (clock -= dt) <= 0) {
+      if (h.duo && !ended && (clock -= dt) <= 0) {
         count();
         clock = 0;
         ended = 0.6;
@@ -269,7 +270,7 @@ export function create(h: Host): Game {
       for (const m of men) {
         m.hop = Math.max(0, m.hop - dt * 2.5);
         if (m.dead) {
-          if (m.bot && (m.back -= dt) <= 0) spawn(m);
+          if ((m.bot || h.duo) && (m.back -= dt) <= 0) spawn(m);
           continue;
         }
         if (m.bot || h.auto) steer(m, dt);
@@ -320,6 +321,14 @@ export function create(h: Host): Game {
         st.sun.position.set(camX - 9, 26, camZ + 11);
         st.sun.target.position.set(camX, 0, camZ);
         st.sun.target.updateMatrixWorld();
+        v.cam.updateMatrixWorld();
+      } else {
+        // Keep both players in the picture, as close as they allow.
+        const o = men[1], [bx, bz] = room, e = (k: number) => (dt ? ease(k, dt) : 1), want = clamp(Math.max((Math.abs(me.x - o.x) / 2 + 5) / bx, (Math.abs(me.z - o.z) / 2 + 5) / bz), 1, (R + 2) / Math.min(bx, bz));
+        camX += ((me.x + o.x) / 2 - camX) * e(4);
+        camZ += ((me.z + o.z) / 2 - camZ) * e(4);
+        far += (want - far) * e(want > far ? 5 : 1.5);
+        v.cam.position.set(camX + off.x * far, off.y * far, camZ + off.z * far);
         v.cam.updateMatrixWorld();
       }
       const lim = duo ? 99 : 25 * far;
@@ -437,7 +446,9 @@ export function create(h: Host): Game {
     resize(w, hh, d) {
       v.resize(w, hh, d);
       if (h.duo) {
-        v.fit([[-R, 0, -R], [R, 0, -R], [-R, 0, R], [R, 0, R]], [0, 2.4, 1], { top: 60, bottom: 4, side: 2 });
+        room = hh > w ? [10, 14] : [17, 9.5];
+        v.fit([[-room[0], 0, -room[1]], [room[0], 0, -room[1]], [-room[0], 0, room[1]], [room[0], 0, room[1]]], [0, 2.2, 1], { top: 60, bottom: 4, side: 2 });
+        off = { x: v.cam.position.x, y: v.cam.position.y, z: v.cam.position.z };
         st.sun.position.set(-20, 50, 24);
         const s = st.sun.shadow.camera;
         s.left = s.bottom = -40;
