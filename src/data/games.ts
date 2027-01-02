@@ -48,16 +48,16 @@ export interface GameItem {
 
 export type CategoryId = "3d" | "driving" | "running" | "skill" | "puzzle" | "action" | "sports" | "casual" | "horror" | "duo";
 export const CATEGORIES: { id: CategoryId; name: string; blurb: string; color: string }[] = [
-  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: cricket, football, karts, zombies, slow-motion shootouts and a very hungry hole.", color: "#2fa8ff" },
-  { id: "driving", name: "Driving", blurb: "Free driving games: race karts, loop a dirt bike, weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
+  { id: "3d", name: "3D", blurb: "Free 3D games that run right in the browser: night drifting, a block world to build in, cricket, carrom, karts, zombies and a very hungry hole.", color: "#2fa8ff" },
+  { id: "driving", name: "Driving", blurb: "Free driving games: drift through a neon city, race karts, loop a dirt bike, weave through traffic, shake off the police and get a truck over hills it has no business climbing.", color: "#ff5b2e" },
   { id: "running", name: "Endless", blurb: "Free endless runners. The speed goes up, the mistakes add up, and one more go is always one tap away.", color: "#ffb31a" },
   { id: "skill", name: "Skill", blurb: "Free skill games about timing, nerve and learning from a silly number of failures.", color: "#8a5bff" },
   { id: "puzzle", name: "Puzzle", blurb: "Free puzzle games with no timers: sort the potions, fit the blocks, pop the bubbles, merge the fruit.", color: "#23b26d" },
   { id: "action", name: "Action", blurb: "Free action games: slow-motion shootouts, zombie swarms, worm arenas, bike stunts and car chases.", color: "#ff3d6e" },
-  { id: "sports", name: "Sports", blurb: "Free sports games: 3D cricket, gully cricket, five-a-side football, basketball, pool, mini golf and penalty shootouts.", color: "#12a5a0" },
-  { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: ludo, snakes and ladders, potions, pool, donuts, bubbles, fruit and blocks.", color: "#e868b0" },
+  { id: "sports", name: "Sports", blurb: "Free sports games: 3D cricket, gully cricket, five-a-side football, basketball, carrom, pool, mini golf and penalty shootouts.", color: "#12a5a0" },
+  { id: "casual", name: "Casual", blurb: "Free easy-going games to play while doing something else: run a shop, build an island, play ludo, snakes and ladders, potions, pool, donuts, bubbles, fruit and blocks.", color: "#e868b0" },
   { id: "horror", name: "Horror", blurb: "Free horror games that are spooky, not gory: a night watch where things move, a house with someone in it, and a forest that hates the light.", color: "#7a3ff2" },
-  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: ludo, snakes and ladders, karts, football and more. Share the keyboard, split the screen or pass it back and forth.", color: "#e0453f" },
+  { id: "duo", name: "2 Player", blurb: "Free games for two people on one phone, tablet or computer: carrom, ludo, snakes and ladders, karts, football and more. Share the keyboard, split the screen or pass it back and forth.", color: "#e0453f" },
 ];
 
 const s = (id: string, name: string, cost: number, a: string, b: string): Skin => ({ id, name, cost, colors: [a, b] });
@@ -74,6 +74,15 @@ export const GAMES: GameItem[] = [
     search: "subway surfers runner train surf endless run temple", skins: [s("ziggy", "Ziggy", 0, "#ff5a36", "#2f55c8"), s("nova", "Nova", 150, "#12b886", "#ff4f9a"), s("frost", "Frost", 400, "#2f8bff", "#7ce7ff"), s("gold", "Goldie", 1000, "#ffc21a", "#171320")],
   },
   {
+    slug: "midnight-drift", title: "Midnight Drift", cats: ["3d", "driving", "skill"], color: "#8a3ffc", unit: "event", levels: 9,
+    tagline: "Wet streets, neon lights, sideways all the way.",
+    about: ["Throw a street racer sideways through a rain-soaked city, a container port and a mountain pass lit by lanterns. The longer you slide, the bigger your multiplier, and it all goes if you meet the wall.", "Two laps, one score. Beat the first target to open the next event, and the last one for all three stars."],
+    controls: [{ keys: "← →", does: "Steer" }, { keys: "Space", does: "Handbrake: start and hold a drift" }, { keys: "↓", does: "Brake" }],
+    touch: "Steer with the two arrows on the left. Hold Drift on the right in the corners. The gas is always on.",
+    tips: ["Tap Space as you turn in, then steer to hold the angle.", "Join corners together. You have a second and a half before the combo is banked.", "The glowing arrows on the outside of a corner are worth more than double.", "Steer out of the slide to straighten up before the wall does it for you."],
+    search: "drift hunters drift boss car racing night city tokyo touge simulator", skins: [s("ember", "Ember", 0, "#ff3a24", "#ff7a2a"), s("frost", "Frost", 200, "#e9f2ff", "#35d0ff"), s("grape", "Grape", 500, "#6a22e8", "#ff3fd0"), s("gold", "Gold", 1200, "#ffb400", "#17130c")],
+  },
+  {
     slug: "cricket-cup", title: "Cricket Cup 3D", cats: ["3d", "sports"], color: "#1f7bff", unit: "runs", levels: 8,
     tagline: "Bat, bowl, run and review your way to the cup.",
     about: ["Eight matches stand between you and the cup, by day, at dusk and under the lights. Choose 2, 5 or 10 overs, win the toss, then play every ball: more than twenty shots, from the late cut to the helicopter.", "Call your own runs, and risk the run-out. When you bowl, pick from six deliveries, set the field and take the catches yourself. Think the umpire got it wrong? Send it upstairs."],
@@ -81,6 +90,15 @@ export const GAMES: GameItem[] = [
     touch: "Batting: swipe the way you want to hit as the ball arrives, and tap Run for more. Bowling: choose a delivery, drag to pick a spot, let go, then tap at the line.",
     tips: ["Hit with the line: leg-side balls to the left, off-side balls to the right.", "Watch the red ring. A full ball wants to go straight.", "The Run button turns green when a run is safe and red when it is not.", "Mix up your bowling. A slower ball only works if they were expecting a fast one."],
     search: "cricket world cup t20 odi batting bowling six over stick cricket lbw drs review", skins: [s("sky", "Sky", 0, "#1f7bff", "#ffd23f"), s("coral", "Coral", 120, "#ff5a36", "#ffffff"), s("mint", "Mint", 300, "#0fae86", "#ffffff"), s("gold", "Gold", 800, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "cube-isle", title: "Cube Isle", cats: ["3d", "casual", "skill"], color: "#4fb34a", unit: "goals",
+    tagline: "One island, all blocks. Dig it, build it, last the night.",
+    about: ["An island made of blocks, and every one of them is yours to move. Chop trees, dig for gold and gems, make tools and build a home before the slimes come out at night.", "Not in the mood for slimes? Pick Build, take every block for free and make whatever you like. Both islands are saved on this device."],
+    controls: [{ keys: "WASD + mouse", does: "Walk and look" }, { keys: "Left / right click", does: "Dig / place" }, { keys: "Space", does: "Jump and swim up" }, { keys: "1-9, wheel", does: "Choose a block" }, { keys: "E", does: "Bag and crafting" }],
+    touch: "Left thumb walks, right thumb looks. Hold Dig or Place, tap a pocket to choose a block, and tap Bag to make things.",
+    tips: ["Slimes never appear near lamplight. Light up your doorstep.", "Coal is in the rock just under the grass. Look for black specks.", "Gold hides deep and gems hide deeper.", "Climb to the highest point of the island. Somebody left something there.", "Fell in a hole? Look down, jump, and place a block under your feet."],
+    search: "minecraft minefun block craft voxel sandbox building survival crafting mining world creative", skins: [s("maker", "Maker", 0, "#2f9be0", "#f0b088"), s("ember", "Ember", 150, "#e8503a", "#8a5638"), s("moss", "Moss", 400, "#4fae4a", "#f6cfae"), s("star", "Star", 800, "#8a4fe0", "#5a3a28")],
   },
   {
     slug: "ludo", title: "Ludo 3D", cats: ["3d", "duo", "casual"], color: "#ff5a36", unit: "points",
@@ -91,6 +109,15 @@ export const GAMES: GameItem[] = [
     tips: ["A six brings a token out and gives you another roll. Three in a row ends your turn.", "Tokens on a star or a start square cannot be caught.", "Catching someone, or getting a token home, earns another roll.", "With nothing on the board you get three tries for a six.", "A red ring means that move catches someone."],
     duo: { how: "Player 1 has red, Player 2 has blue. Pass the phone or share the mouse. For three or four people, press Play and tap the seats." },
     search: "ludo king ludo club parchisi parcheesi pachisi board game dice 4 player family multiplayer offline", skins: [s("oak", "Oak", 0, "#a8683a", "#fff8ea"), s("night", "Night", 120, "#2c3358", "#e9ecff"), s("mint", "Mint", 300, "#7cc9a8", "#ffffff"), s("royal", "Royal", 700, "#7d2340", "#d9a22f")],
+  },
+  {
+    slug: "happy-mart", title: "Happy Mart", cats: ["3d", "casual"], color: "#ff8a3c", unit: "earned",
+    tagline: "Pick it, stack it, sell it, build a bigger shop.",
+    about: ["Run a little shop with a farm out the back. Carry tomatoes to the shelf, serve the queue, pick up the cash and spend it on hens, cows, a kitchen and helpers who do the running for you.", "Finish one shop and the next one opens: a farm, a beach and a snowy mountain. Your shop is saved on this device, so come back any time."],
+    controls: [{ keys: "WASD / arrows", does: "Walk" }, { keys: "Hold and drag", does: "Walk with the mouse" }, { keys: "Stand still", does: "Pick up, stack, serve and buy" }],
+    touch: "Put a thumb anywhere and drag to walk. Everything else happens by standing in the right place.",
+    tips: ["Hire the cashier early. Then you are free to carry.", "Stand on a dashed square to pay for it. You can pay a bit at a time.", "Carrying more beats walking faster.", "Hands full of the wrong thing? The green bin by the door takes anything."],
+    search: "monkey mart supermarket store shop simulator idle tycoon farm market manager", skins: [s("biscuit", "Biscuit", 0, "#ffa94a", "#fff1dd"), s("rusty", "Rusty", 150, "#ff7a35", "#ffffff"), s("bao", "Bao", 400, "#ffffff", "#2a2733"), s("lily", "Lily", 800, "#63c94a", "#d8f5b0")],
   },
   {
     slug: "kart-cup", title: "Kart Cup", cats: ["3d", "driving", "sports", "duo"], color: "#ff4f5e", unit: "cup", levels: 6,
@@ -119,6 +146,16 @@ export const GAMES: GameItem[] = [
     touch: "Left thumb walks, right thumb looks. Tap or press Fire to shoot.",
     tips: ["Stop and look before every step.", "Coloured arcs around the crosshair show where bullets are coming from.", "You can shoot a bullet out of the air."],
     search: "superhot time shooter fps slow motion gun matrix", skins: [s("steel", "Steel", 0, "#3a4256", "#4ef0ff"), s("coral", "Coral", 150, "#ff6b5a", "#ffffff"), s("mint", "Mint", 350, "#2fd3a0", "#1c2a3a"), s("gold", "Gold", 900, "#ffc21a", "#23212e")],
+  },
+  {
+    slug: "carrom-king", title: "Carrom King", cats: ["3d", "sports", "casual", "duo"], color: "#c8402e", unit: "opponent", levels: 10,
+    tagline: "Flick, click, pocket. Mind the queen.",
+    about: ["The board from every living room, polished until it shines. Flick the striker, pocket your nine coins before the other side, and do not forget to cover the queen.", "Work your way past ten opponents, from Chotu, who mostly misses, to the Maharani, who mostly does not. Or pass the board to a friend."],
+    controls: [{ keys: "Slider or ← →", does: "Place the striker" }, { keys: "Drag back, let go", does: "Aim and flick" }],
+    touch: "Slide the handle to place the striker. Then pull back anywhere on the board and let go.",
+    tips: ["You are white. Pocket one and you go again.", "The queen counts only if you pocket one of yours on the next flick.", "Pocketing the striker costs you a coin.", "Soft flicks drop coins that are already near a pocket. Save full power for the break."],
+    duo: { how: "Player 1 has the white coins, Player 2 the black. The board turns round after each turn, so pass the phone or swap seats." },
+    search: "carom carrom board carrom pool disc pool karrom karambol billiards 2 player india striker queen", skins: [s("pearl", "Pearl", 0, "#f7efe0", "#d23b3b"), s("tide", "Tide", 150, "#dff4ff", "#1f7ae0"), s("jade", "Jade", 400, "#e2f7e6", "#16a05a"), s("royal", "Royal", 900, "#ffe9a8", "#8a2be2")],
   },
   {
     slug: "snakes-and-ladders", title: "Snakes & Ladders 3D", cats: ["3d", "duo", "casual"], color: "#2fb457", unit: "points",

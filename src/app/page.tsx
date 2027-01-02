@@ -4,10 +4,10 @@ import { Mine } from "@/components/Mine";
 import { Tile } from "@/components/Tile";
 import { CATEGORIES, GAMES, SITE_NAME, SITE_URL, inCategory, type CategoryId, type GameItem } from "@/data/games";
 
-function CatTile({ id, big }: { id: CategoryId; big?: boolean }) {
+function CatTile({ id }: { id: CategoryId }) {
   const c = CATEGORIES.find((q) => q.id === id)!;
   return (
-    <Link href={`/c/${id}/`} className={`cat-tile ${big ? "s2" : "s1"}`} style={{ "--c": c.color } as React.CSSProperties}>
+    <Link href={`/c/${id}/`} className="cat-tile s1" style={{ "--c": c.color } as React.CSSProperties}>
       <CatIcon id={id} />
       {c.name}
     </Link>
@@ -43,12 +43,6 @@ export default function HomePage() {
         {Array.from({ length: Math.ceil(rest.length / 3) }, (_, i) => (
           <Trio key={i} games={rest.slice(i * 3, i * 3 + 3)} flip={i % 3 === 1 || i === 2} />
         ))}
-        {/* 36 games make twelve groups. A thirteenth leaves no hole on any screen width. */}
-        <div>
-          <CatTile id="3d" big />
-          <CatTile id="sports" />
-          <CatTile id="action" />
-        </div>
       </div>
       <Mine />
       <nav className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Browse by type">
