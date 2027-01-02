@@ -63,6 +63,10 @@ export function create(h: Host): Game {
   const words = () => THEMES[((h.level || 1) - 1) % THEMES.length][1].split(" "), par = () => words().length * (h.level < 9 ? 7 : h.level < 21 ? 9 : 11);
   function area() {
     const wide = cv.w > cv.h * 1.15, n = G.n;
+    if (h.clean) {
+      const s = (Math.min(cv.w, cv.h) - 30) / n;
+      return { s, x: (cv.w - s * n) / 2, y: (cv.h - s * n) / 2, lx: 0, ly: 0, lw: 0, lh: 0, wide };
+    }
     if (wide) {
       const s = Math.min((cv.h - 76) / n, (cv.w * 0.66 - 30) / n);
       return { s, x: 22, y: 60 + (cv.h - 70 - s * n) / 2, lx: 22 + s * n + 24, ly: 66, lw: cv.w - s * n - 60, lh: cv.h - 80, wide };

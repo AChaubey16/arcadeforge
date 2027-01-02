@@ -53,6 +53,10 @@ export function create(h: Host): Game {
   const beside = (a: number, b: number) => (Math.abs(a - b) === B.n ? true : Math.abs(a - b) === 1 && Math.floor(a / B.n) === Math.floor(b / B.n));
   function area() {
     const wide = cv.w > cv.h * 1.1, W = Math.min(cv.w - (wide ? 210 : 20), cv.h - (wide ? 74 : 200), 640);
+    if (h.clean) {
+      const q = Math.min(cv.w, cv.h) - 24;
+      return { s: q / B.n, W: q, x: (cv.w - q) / 2, y: (cv.h - q) / 2, wide };
+    }
     return { s: W / B.n, W, x: wide ? (cv.w - W - 150) / 2 : (cv.w - W) / 2, y: wide ? 62 + (cv.h - 70 - W) / 2 : 116 + Math.max(0, (cv.h - 196 - W) / 2), wide };
   }
   const tell = (k: number) => h.sound.tone(300 + (k % 14) * 32, 0.05, { type: "sine", vol: 0.16 });
@@ -120,7 +124,7 @@ export function create(h: Host): Game {
       }
       h.stat(`${line.filter((_, c) => linked(c)).length} of ${B.paths.length} pairs`);
       if (h.auto) {
-        if ((pace += dt) < 0.07) return;
+        if ((pace += dt) < 0.12) return;
         pace = 0;
         const c = line.findIndex((_, i) => !linked(i));
         if (c < 0) return check();

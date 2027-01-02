@@ -72,7 +72,7 @@ export function create(h: Host): Game {
   const blocked = (x: number, y: number, skip = 0) => !inb(x, y) || rocks.some((r) => r[0] === x && r[1] === y) || body.some((b, i) => i < body.length - skip && b[0] === x && b[1] === y);
   const step = () => lerp(0.155, 0.083, clamp(eaten / 70, 0, 1));
   function size() {
-    const tall = c.h > c.w, top = 60, side = 14, bottom = 18;
+    const tall = c.h > c.w, top = h.clean ? 18 : 60, side = 14, bottom = 18;
     cell = Math.floor(Math.min((c.w - side * 2) / W, (c.h - top - bottom) / H) * 2) / 2;
     ox = (c.w - cell * W) / 2;
     oy = top + (c.h - top - bottom - cell * H) / 2;

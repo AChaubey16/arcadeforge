@@ -270,6 +270,8 @@ export function create(h: Host): Game {
   }
   function frame() {
     const tall = h.h > h.w;
+    // Without the score panels the board gets the whole picture.
+    if (h.clean) return v.fit([[-2.9, BY + 2.5, WALL], [2.9, BY - 2.5, WALL]], [0, 0.04, 1], { top: 4, bottom: 4, side: 4 });
     v.fit(tall ? [[-2.9, BY + 2.9, WALL], [2.9, BY - 2.9, WALL]] : [[-2.9, BY + 2.42, WALL], [2.9, BY - 2.42, WALL]], [0, 0.04, 1], { top: tall ? 150 : 46, bottom: tall ? 150 : 4, side: tall ? 6 : 176 });
   }
   const camHome = new THREE.Vector3();

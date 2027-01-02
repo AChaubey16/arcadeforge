@@ -240,7 +240,7 @@ export function create(h: Host): Game {
       l = [hx * 0.1, 0.9, 9];
       f = tall ? 62 : 44;
     } else {
-      const d = phase === "shot" || phase === "after" ? NEAR + 2.5 : Math.max(5, z);
+      const d = phase === "shot" || phase === "after" ? Math.max(NEAR + 2.5, z) : Math.max(5, z);
       p = [x * 0.5, tall ? 3.3 : 2.75, Math.min(z, d) + (tall ? 7.4 : 5.6)];
       l = [x * 0.28, 0.75, 0];
       f = tall ? 52 : 40;
@@ -424,6 +424,8 @@ export function create(h: Host): Game {
         }
         if (k >= 1) resolve();
       } else {
+        // After a long shot the skater follows it in.
+        if (z > 4.5) z -= 15 * dt;
         if (res === "goal") {
           pz = Math.max(-0.75, pz - dt * 9);
           py = Math.max(0.06, py - dt * 2);

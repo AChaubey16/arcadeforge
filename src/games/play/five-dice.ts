@@ -107,7 +107,9 @@ export function create(h: Host): Game {
   function frame() {
     wide = h.w > h.h * 1.1;
     const top = 50;
-    if (wide) {
+    if (h.clean) {
+      V.fit([[-6.2, 0.8, -4.2], [6.2, 0.8, -4.2], [-6.2, 0.8, 4.2], [6.2, 0.8, 4.2]], [0, 1, 0.5], { top: 6, bottom: 6, side: 4 });
+    } else if (wide) {
       const w = clamp(h.w * 0.44, 240, 400);
       box = { x: h.w - w - 10, y: top, w, h: h.h - top - 8 };
       V.fit([[-6.2, 0.8, -4.2], [6.2, 0.8, -4.2], [-6.2, 0.8, 4.2], [6.2, 0.8, 4.2]], [0, 1, 0.5], { top: top + 6, bottom: 70, side: (w + 34) / 2 });

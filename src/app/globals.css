@@ -315,10 +315,15 @@ h2,
   }
 }
 .mosaic .all-cats {
-  grid-column: span 2;
+  display: contents;
+}
+.mosaic .all-cats > div {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: var(--gap);
+}
+.mosaic .all-cats > div:last-child {
+  grid-column: 1 / -1;
 }
 @media (max-width: 1100px) {
   .mosaic .all-cats {

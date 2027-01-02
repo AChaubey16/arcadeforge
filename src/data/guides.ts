@@ -673,35 +673,35 @@ export const GUIDES: Record<string, Guide> = {
 export const CATEGORY_TEXT: Record<CategoryId, [string, string]> = {
   "3d": [
     "All of these are real 3D games with proper light and shadow, and none of them needs an install. They open in the page, usually within a few seconds, and lower their own resolution if your phone or laptop is having a hard time.",
-    "For a calm start try Mini Putt or Sky Stack. Cube Isle is the one to get lost in, Kart Cup and Midnight Drift are for drivers, and Cricket Cup 3D has the most to learn. Most work with a mouse, a keyboard or a finger.",
+    "For a calm start try Mini Putt or Sky Stack. Cube Isle is the one to get lost in, Kart Cup and Midnight Drift are for drivers, and Fourth & Goal puts you in charge of an American football team. Most work with a mouse, a keyboard or a finger.",
   ],
   driving: [
-    "There is a driving game here for each mood. Midnight Drift is about style and holding a slide. Traffic Rush 3D is about nerve. Hill Truck and Moto Flip are about balance, and care more about how you land than how fast you go.",
+    "There is a driving game here for each mood. Midnight Drift is about style and holding a slide, and Corner Drift does the same with a single button. Traffic Rush 3D is about nerve. Hill Truck and Moto Flip are about balance, and care more about how you land than how fast you go.",
     "If you want other people in the way, Kart Cup has seven rivals with rockets and a split screen for a friend, and Bumper Bash is nothing but contact. Parking Jam is the odd one out: no speed at all, just a full car park and a puzzle to solve.",
   ],
   running: [
     "These games have no finish line, or hardly one. You go until something stops you, and then you try to go a little further. That makes them perfect for a short break, since a run lasts from thirty seconds to a few minutes.",
-    "Metro Dash is the classic three-lane runner with trains and ramps. Slope Rush and Snow Sled 3D are faster and need a lighter touch. Road Hopper is slower and more about timing, and Crowd Rush swaps distance for quick sums and a fort to storm.",
+    "Metro Dash is the classic three-lane runner with trains and ramps. Star Tunnel lets you run up the walls and across the ceiling. Slope Rush and Snow Sled 3D are faster and need a lighter touch. Road Hopper is slower and more about timing, and Crowd Rush swaps distance for quick sums and a fort to storm.",
   ],
   skill: [
     "Skill games are easy to explain and hard to be good at. Most of them use one or two buttons, and you improve because your hands learn the timing, not because you unlocked something stronger.",
-    "Start with Helix Drop or Sky Stack if you like a steady rhythm. Go to Wave Dash or Stick Swing when you want to be tested. Oops Level is for people who can laugh at losing, and Sky Obby is the longest climb of them all.",
+    "Start with Helix Drop or Sky Stack if you like a steady rhythm, or with Snack Snake if you want an old friend. Go to Wave Dash or Stick Swing when you want to be tested. Oops Level is for people who can laugh at losing, and Sky Obby is the longest climb of them all.",
   ],
   puzzle: [
     "No clock in most of these, and no luck needed in many. The sudoku, mole and mahjong puzzles are built so they can always be finished by thinking, the solitaire deals have all been played through once, and the potion shelves are checked by a solver.",
-    "For five minutes, try Word Five or Block Pop. For a longer sit, Sudoku Zen has sixty grids that get properly hard and Chess Royal has eight opponents. Sugar Swap and Fruit Drop Merge are lighter, with more going bang.",
+    "For five minutes, try Word Search, Link Lines or Block Pop. For a longer sit, Sudoku Zen has sixty grids that get properly hard and Picture Grid hides forty drawings behind numbers. Jigsaw and Tile Trio are lighter, and Sugar Swap has more going bang.",
   ],
   action: [
-    "Fast games where you have to move, aim or both. Some are over in a minute, such as a round of Bumper Bash or Hole City. Others build up slowly, like Zombie Swarm, where you go from one small gun to a storm of lightning and saw blades.",
+    "Fast games where you have to move, aim or both. Some are over in a minute, such as a round of Bumper Bash or Hole City. Cheese Chase is a maze full of crumbs with cats behind every corner. Others build up slowly, like Zombie Swarm, where you go from one small gun to a storm of lightning and saw blades.",
     "Bullet Pause is the thinking player's choice, since time stands still until you move. Tank Tangle and Kite Fight are best with a friend beside you. None of them is gory: enemies shatter, pop or fall off the edge.",
   ],
   sports: [
-    "Cricket gets special care here. Cricket Cup 3D has full matches with batting, bowling, running and reviews, and Gully Cricket is the street version with roofs and windows. Football comes as five-a-side, penalty kicks and a silly one-on-one with very large heads.",
-    "Indoors there is bowling, table tennis, air hockey, pool and carrom, and all of them can be played by two people on one screen. Each game has a ladder of opponents, so you can start gently and work up to somebody who hardly ever misses.",
+    "Big stadiums first. In Fourth & Goal you throw the pass and run with the catch, Home Run Party is ten pitches and a fence, and Breakaway Hockey has you shooting one minute and in goal the next. Tennis Ace, Hoop Heat, Penalty Stars and Cricket Cup 3D cover the rest of the year.",
+    "Indoors there is darts, bowling, table tennis, air hockey, pool and carrom, and all of them can be played by two people on one screen. Each game has a ladder of opponents, so you can start gently and work up to somebody who hardly ever misses.",
   ],
   casual: [
     "Games for the sofa, the bus or the last ten minutes of lunch. You can play them with one hand, put them down at any moment and pick them up again without having to remember much.",
-    "Happy Mart, Deep Hook and Donut Clicker save as you go and grow a little each visit. Sugar Swap and Bubble Pop have short levels with a clear goal. Solitaire and Mahjong Garden are the quiet corner, with no timer at all.",
+    "Happy Mart, Deep Hook and Donut Clicker save as you go and grow a little each visit. Sugar Swap and Bubble Pop have short levels with a clear goal. Solitaire, Jigsaw and Mahjong Garden are the quiet corner, with no timer at all, and Pinball Nova is the loud one.",
   ],
   horror: [
     "Three games that get under your skin with sound, darkness and waiting, not with blood. They are best with headphones and the lights down. Each has nine nights, and each night is a little less kind than the one before.",
@@ -709,7 +709,7 @@ export const CATEGORY_TEXT: Record<CategoryId, [string, string]> = {
   ],
   duo: [
     "You need one device and somebody next to you. No account, no code to share and no second phone. Open a game, choose 2 players, and it shows you who uses which keys or which side of the screen.",
-    "In the fast games, such as Puck Rush, Big Heads and Tank Tangle, you both play at the same time. On a keyboard Player 1 has WASD and Player 2 has the arrow keys. In the slower ones, such as chess, carrom and pool, you take turns, and ludo and snakes and ladders have room for four.",
+    "In the fast games, such as Puck Rush, Big Heads and Tank Tangle, you both play at the same time. On a keyboard Player 1 has WASD and Player 2 has the arrow keys. In the slower ones, such as chess, darts, backgammon and pool, you take turns, and ludo and snakes and ladders have room for four.",
   ],
   cards: [
     "A tidy green table and a fresh pack, as often as you like. The solitaire deals have all been solved once before you see them, so there is always a way through, and the undo button is free. There is no betting in any of these and nothing to buy.",

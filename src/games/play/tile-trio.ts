@@ -57,7 +57,7 @@ export function create(h: Host): Game {
   let tiles: Tile[] = [], order: number[] = [], tray: Tile[] = [], hist: Tile[] = [], t = 0, pace = 0, done = 0, lost = 0, used = 0, have = { undo: 3, mix: 2, lift: 1 }, mx = 1, my = 1, intro = 0, combo = 0;
   const pile = () => tiles.filter((q) => q.at === "pile"), covered = (q: Tile) => q.at === "pile" && tiles.some((p) => p.at === "pile" && over(p, q));
   function area() {
-    const wide = cv.w > cv.h * 1.1, ts = Math.min((cv.w - 30) / SLOTS, wide ? 58 : 62), ty = cv.h - ts / 2 - (wide ? 16 : 78), top = 62, bottom = ty - ts / 2 - (wide ? 22 : 84), side = wide ? 190 : 16, s = Math.min((cv.w - side) / (mx / 2 + 1), (bottom - top) / (my / 2 + 1.25), 74);
+    const wide = cv.w > cv.h * 1.1, ts = Math.min((cv.w - 30) / SLOTS, wide ? 58 : 62), bare = h.clean, ty = cv.h - ts / 2 - (wide || bare ? 16 : 78), top = bare ? 10 : 62, bottom = ty - ts / 2 - (wide || bare ? 22 : 84), side = wide && !bare ? 190 : 16, s = Math.min((cv.w - side) / (mx / 2 + 1), (bottom - top) / (my / 2 + 1.25), 74);
     return { wide, ts, ty, tx: (i: number) => cv.w / 2 + (i - (SLOTS - 1) / 2) * ts, s, x: cv.w / 2 - (mx / 4) * s, y: (top + bottom) / 2 - (my / 4) * s + s * 0.1, sy: ty - ts - 12, bottom };
   }
   function place() {

@@ -23,7 +23,7 @@ Set these as build-time environment variables. All are optional.
 
 ## Where things are
 
-- `src/data/games.ts`: the catalogue. Titles, text, controls, categories and looks. Home page order is the order here. The mosaic is one big tile plus groups of three, so keep the number of games at one more than a multiple of three.
+- `src/data/games.ts`: the catalogue. Titles, text, controls, categories and looks. Home page order is the order here. The mosaic is one big tile plus groups of three, so keep the number of games at one more than a multiple of three. On wide screens the last corner is filled by categories when that number is 100, 109, 118 and so on.
 - `src/games/play/`: one file per game.
 - `src/games/kit/`: what the games share. Frame loop, input, synthesised sound, 2D and 3D helpers.
 - `src/games/registry.ts`: maps a slug to its file, so each game downloads only when opened.

@@ -44,6 +44,10 @@ export function create(h: Host): Game {
     return b;
   };
   function area() {
+    if (h.clean) {
+      const W = Math.min(cv.w, cv.h) - 24;
+      return { W, s: (W - 12) / 4, x: (cv.w - W) / 2, y: (cv.h - W) / 2, wide: cv.w > cv.h * 1.1 };
+    }
     const W = Math.min(cv.w - 24, cv.h - 82, 560), wide = cv.w > cv.h * 1.1;
     return { W, s: (W - 12) / 4, x: (cv.w - W) / 2, y: wide ? 60 + (cv.h - 70 - W) / 2 : 62 + (cv.h - 62 - 74 - W) * 0.42, wide };
   }

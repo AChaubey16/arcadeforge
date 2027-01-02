@@ -61,7 +61,7 @@ export function create(h: Host): Game {
   const tall = () => cv.h > cv.w * 1.05, foe = () => FOES[h.level - 1] ?? FOES[0];
   /** Where a fleet's map is drawn. big is the one being shot at. */
   function map(of: Who): { x: number; y: number; s: number } {
-    const top = mode === "place" ? 64 : 112;
+    const top = h.clean ? 10 : mode === "place" ? 64 : 112;
     if (mode === "place") {
       const s = Math.min((cv.w - 24) / N, (cv.h - top - 76) / N);
       return { x: cv.w / 2 - s * 5, y: top + (cv.h - top - 76 - s * N) / 2, s };

@@ -17,8 +17,8 @@ export function create(h: Host): Game {
   const cv = new Canvas2(h), bits = new Bits(), btn = new Buttons();
   let N = 5, pic = PICTURES[0], sol: boolean[] = [], rows: number[][] = [], cols: number[][] = [], put: number[] = [], pop: number[] = [], miss = 0, mode = 1, stroke: { v: number; axis: number; x: number; y: number } | null = null, cx = 0, cy = 0, keyed = false, done = 0, t = 0, pace = 0, hurt = 0, hints = 0;
   function area() {
-    const wide = cv.w > cv.h * 1.1, k = N === 5 ? 1.7 : N < 9 ? 2.1 : 2.5, aw = wide ? cv.w - 190 : cv.w - 14, ah = wide ? cv.h - 68 : cv.h - 200, s = Math.min(aw / (N + k), ah / (N + k), 62), W = s * (N + k);
-    return { wide, s, k: k * s, x: (wide ? (cv.w - 170 - W) / 2 : (cv.w - W) / 2 - 2) + k * s, y: 58 + Math.max(0, (ah - W) / 2) + k * s };
+    const wide = cv.w > cv.h * 1.1, k = N === 5 ? 1.7 : N < 9 ? 2.1 : 2.5, bare = h.clean, aw = bare ? cv.w - 14 : wide ? cv.w - 190 : cv.w - 14, ah = bare ? cv.h - 14 : wide ? cv.h - 68 : cv.h - 200, s = Math.min(aw / (N + k), ah / (N + k), 62), W = s * (N + k);
+    return { wide, s, k: k * s, x: (wide && !bare ? (cv.w - 170 - W) / 2 : (cv.w - W) / 2 - 2) + k * s, y: (bare ? 5 : 58) + Math.max(0, (ah - W) / 2) + k * s };
   }
   const line = (r: boolean, i: number) => Array.from({ length: N }, (_, j) => (r ? i * N + j : j * N + i)), full = (q: number[]) => q.every((k) => !sol[k] || put[k] === 1);
   function mark(k: number, v: number) {
@@ -77,7 +77,7 @@ export function create(h: Host): Game {
       }
       h.stat(`${Math.round((put.filter((v) => v === 1).length / sol.filter(Boolean).length) * 100)}%`);
       if (h.auto) {
-        if ((pace += dt) < (N < 6 ? 0.16 : 0.09)) return;
+        if ((pace += dt) < (N < 6 ? 0.2 : 0.13)) return;
         pace = 0;
         const k = sol.findIndex((v, j) => v && put[j] !== 1);
         if (k >= 0) mark(k, 1);

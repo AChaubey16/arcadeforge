@@ -43,10 +43,14 @@ export default function HomePage() {
         {Array.from({ length: Math.ceil(rest.length / 3) }, (_, i) => (
           <Trio key={i} games={rest.slice(i * 3, i * 3 + 3)} flip={i % 3 === 1 || i === 2} eager={i < 7} last={i * 3 + 3 >= rest.length} />
         ))}
-        {/* On a wide screen the last row has room for every category. */}
+        {/* On a wide screen six categories fill the last corner and the rest make one more row. */}
         <nav className="all-cats" aria-label="Browse by type">
-          {CATEGORIES.map((c) => (
-            <CatTile key={c.id} id={c.id} />
+          {[CATEGORIES.slice(0, 6), CATEGORIES.slice(6)].map((row, i) => (
+            <div key={i} style={{ "--n": i ? row.length : 3 } as React.CSSProperties}>
+              {row.map((c) => (
+                <CatTile key={c.id} id={c.id} />
+              ))}
+            </div>
           ))}
         </nav>
       </div>

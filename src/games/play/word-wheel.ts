@@ -15,6 +15,10 @@ export function create(h: Host): Game {
   let letters: string[] = [], ring: { c: string; a: number; ta: number; s: number }[] = [], slots: Slot[] = [], extra = new Set<string>(), bonus: string[] = [], W = 1, H = 1, shown = new Map<string, number>(), path: number[] = [], t = 0, note = { s: "", c: "#fff", t: 0, shake: 0 }, hints = 3, used = 0, done = 0, pace = 0, plan: number[] = [], typed = "", fly: { c: string; x: number; y: number; tx: number; ty: number; t: number; wait: number; key: string }[] = [];
   const word = () => path.map((i) => ring[i].c).join("");
   function area() {
+    if (h.clean && cv.w < cv.h * 1.15) {
+      const R = cv.h * 0.24, gh = cv.h - R * 2 - 66, s = Math.min((cv.w - 30) / W, gh / H, 58);
+      return { R, wx: cv.w / 2, wy: cv.h - R - 10, s, x: (cv.w - s * W) / 2, y: 12 + (gh - s * H) / 2, wide: false };
+    }
     const wide = cv.w > cv.h * 1.15, R = wide ? Math.min(cv.h * 0.31, cv.w * 0.2) : Math.min(cv.w * 0.33, cv.h * 0.19), wx = wide ? cv.w - R - 34 : cv.w / 2, wy = wide ? cv.h * 0.56 : cv.h - R - 30;
     const gx = wide ? 14 : 10, gy = 58, gw = wide ? wx - R - 34 : cv.w - 20, gh = wide ? cv.h - 72 : wy - R - 62 - gy, s = Math.min(gw / W, gh / H, 58);
     return { R, wx, wy, s, x: gx + (gw - s * W) / 2, y: gy + (gh - s * H) / 2, wide };

@@ -16,6 +16,10 @@ export function create(h: Host): Game {
   let list: Entry[] = [], W = 1, H = 1, sol = new Map<number, string>(), put = new Map<number, string>(), good = new Set<number>(), cur = 0, at = 0, t = 0, help = 0, done = 0, pace = 0, bad = new Map<number, number>(), pop = new Map<number, number>(), solved = new Set<Entry>();
   const key = (x: number, y: number) => y * 20 + x, wide = () => cv.w > cv.h * 1.15;
   function area() {
+    if (h.clean) {
+      const s = Math.min((cv.w - 30) / W, (cv.h - 30) / H);
+      return { s, x: (cv.w - s * W) / 2, y: (cv.h - s * H) / 2, cx: 0, cy: 0, cw: 0, ch: 0, kx: 0, ky: 0, kw: 0, kh: 0 };
+    }
     if (wide()) {
       const s = Math.min((cv.h - 76) / H, (cv.w * 0.5 - 24) / W, 54);
       return { s, x: 14 + (cv.w * 0.5 - 24 - s * W) / 2, y: 60 + (cv.h - 72 - s * H) / 2, cx: cv.w * 0.5 + 6, cy: 64, cw: cv.w * 0.5 - 18, ch: 74, kx: cv.w * 0.5 + 6, ky: cv.h - 170, kw: cv.w * 0.5 - 18, kh: 162 };
