@@ -1,7 +1,7 @@
 import { Buttons, INK, Overlay } from "./hud";
 import { Glow, reflections } from "./look";
 import { Stage, THREE, mesh, tex } from "./three";
-import { disc, label, rr } from "./two";
+import { disc, label, rr, type Canvas2 } from "./two";
 import { clamp, ease, seeded, type Host } from "./types";
 
 export interface TopOpts {
@@ -188,7 +188,7 @@ export interface Plate {
   extra?: string;
 }
 /** Two players' cards under the top bar. */
-export function duel(o: Overlay, a: Plate, b: Plate, y = 58) {
+export function duel(o: Canvas2, a: Plate, b: Plate, y = 58) {
   const g = o.g, w = Math.min(270, (o.w - 26) / 2);
   [a, b].forEach((p, k) => {
     const x = k ? o.w / 2 + 5 : o.w / 2 - w - 5, dir = k ? "right" : "left", e = k ? x + w - 46 : x + 46, f = k ? x + w - 24 : x + 24;

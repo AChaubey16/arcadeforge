@@ -111,7 +111,7 @@ export class Buttons {
   at(x: number, y: number) {
     return this.list.find((b) => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3)?.id ?? "";
   }
-  add(o: Overlay, id: string, s: string, x: number, y: number, w: number, h: number, c = "", sub = "", dark = false) {
+  add(o: Canvas2, id: string, s: string, x: number, y: number, w: number, h: number, c = "", sub = "", dark = false) {
     const g = o.g;
     this.list.push({ id, x, y, w, h });
     rr(g, x, y + 4, w, h, 14);

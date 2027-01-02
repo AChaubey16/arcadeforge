@@ -36,7 +36,7 @@ export default function HomePage() {
       <div className="mosaic">
         <div>
           <Tile game={hero} className="s3" eager />
-          {(["duo", "horror", "puzzle"] as const).map((id) => (
+          {(["duo", "cards", "puzzle"] as const).map((id) => (
             <CatTile key={id} id={id} />
           ))}
         </div>
